@@ -245,7 +245,7 @@ input[type=email], input[type=password] { font: inherit; color: var(--fg); backg
     ];
   }
   function empty() {
-    return { v: 2, examples: false, settings: { cur: '$', sound: true, name: '' }, areas: baseAreas(), tasks: [], reminders: [], goals: [], workouts: [], plan: {}, checkins: [], people: [], money: [], budget: 0, fired: {} };
+    return { v: 2, examples: false, settings: { cur: '$', sound: true, name: '' }, areas: baseAreas(), tasks: [], reminders: [], goals: [], workouts: [], plan: {}, checkins: [], people: [], money: [], budget: 0, fired: {}, tomb: {} };
   }
   function seed() {
     var t = today(), ym = t.slice(0, 7), dn = new Date().getDate();
@@ -333,6 +333,7 @@ input[type=email], input[type=password] { font: inherit; color: var(--fg); backg
   function setSync(st, err) {
     sync.state = st; sync.err = err || '';
     document.querySelectorAll('.sync-label').forEach(function (el) { el.textContent = SYNC_TEXT[st]; });
+    var pe = document.getElementById('sb-problem'); if (pe) pe.textContent = (st === 'error' && typeof sb !== 'undefined') ? sb.lastErr : '';
   }
   function queuePush() {
     if (!sync.ref) return;
@@ -350,23 +351,77 @@ input[type=email], input[type=password] { font: inherit; color: var(--fg); backg
       if (sync.again) { sync.again = false; push(); } else setSync('synced');
     }, function (e) { sync.busy = false; setSync('error', e && e.code); });
   }
+  /* ---------- merging two copies of your data (nothing is lost when devices differ) ---------- */
+  var ID_LISTS = ['tasks', 'goals', 'workouts', 'reminders', 'people', 'money'];
+  function canon(o) {
+    var walk = function (v) {
+      if (Array.isArray(v)) {
+        var a = v.map(walk);
+        if (v.length && typeof v[0] !== 'object') return a.slice().sort();
+        if (v.length && v[0] && v[0].id !== undefined) return a.slice().sort(function (x, y) { return String(x.id) < String(y.id) ? -1 : 1; });
+        if (v.length && v[0] && v[0].date !== undefined && v[0].mood !== undefined) return a.slice().sort(function (x, y) { return x.date < y.date ? -1 : 1; });
+        return a;
+      }
+      if (v && typeof v === 'object') { var r = {}; Object.keys(v).sort().forEach(function (k) { if (k !== 'updatedAt' && k !== 'fired') r[k] = walk(v[k]); }); return r; }
+      return v;
+    };
+    return JSON.stringify(walk(o));
+  }
+  function mergeStates(L, R, lu, ru) {
+    var newer = ru > lu ? R : L, older = ru > lu ? L : R;
+    var tomb = Object.assign({}, older.tomb || {}, newer.tomb || {});
+    var out = JSON.parse(JSON.stringify(newer));
+    out.tomb = tomb;
+    ID_LISTS.forEach(function (k) {
+      var map = {};
+      (older[k] || []).forEach(function (x) { map[x.id] = x; });
+      (newer[k] || []).forEach(function (x) { map[x.id] = x; });
+      out[k] = Object.keys(map).filter(function (id) { return !tomb[id]; }).sort().map(function (id) { return map[id]; });
+    });
+    var ci = {};
+    (older.checkins || []).forEach(function (x) { ci[x.date] = x; });
+    (newer.checkins || []).forEach(function (x) { ci[x.date] = x; });
+    out.checkins = Object.keys(ci).filter(function (d) { return !tomb['ci:' + d]; }).sort().map(function (d) { return ci[d]; });
+    var am = {}, order = [];
+    (newer.areas || []).concat(older.areas || []).forEach(function (a) { if (!am[a.id]) { am[a.id] = a; order.push(a.id); } });
+    out.areas = order.filter(function (id) { return !tomb[id] || am[id].core; }).map(function (id) { return am[id]; });
+    return out;
+  }
   function onRemote(snap) {
     if (!snap.exists) {
       if (snap.metadata && snap.metadata.fromCache) return;
       S.updatedAt = S.updatedAt || Date.now(); persistLocal(); push(); return;
     }
-    var d = snap.data() || {}, ru = +d.updatedAt || 0, lu = S.updatedAt || 0;
-    if (ru > lu) {
-      try {
-        var o = JSON.parse(d.json);
-        if (o && Array.isArray(o.tasks)) { S = normalize(o); var cl = normalize.cleaned; S.updatedAt = ru; persistLocal(); setSync('synced'); render(); if (cl) save(); }
-      } catch (e) { setSync('error', 'bad_data'); }
-    } else if (ru < lu) { queuePush(); }
-    else if (!sync.busy) setSync('synced');
+    var d = snap.data() || {}, ru = +d.updatedAt || 0, lu = S.updatedAt || 0, R;
+    if (ru === lu) { if (!sync.busy) setSync('synced'); return; }
+    try { R = JSON.parse(d.json); } catch (e) { R = null; }
+    if (!R || !Array.isArray(R.tasks)) { sb.lastErr = 'The saved copy in the database could not be read.'; setSync('error', 'bad_data'); return; }
+    R = normalize(R);
+    var M = mergeStates(S, R, lu, ru);
+    var cM = canon(M), sameRemote = cM === canon(R), sameLocal = cM === canon(S);
+    S = normalize(M);
+    if (sameRemote) {
+      S.updatedAt = ru; persistLocal(); setSync('synced');
+      if (!sameLocal) render();
+      return;
+    }
+    S.updatedAt = Math.max(lu, ru) + 1; persistLocal();
+    if (!sameLocal) render();
+    queuePush();
   }
+
   /* ---------- sync through your own Supabase project (installed apps) ---------- */
   var SB_CFG_KEY = 'ascension-sb-cfg', SB_SESS_KEY = 'ascension-sb-session';
-  var sb = { cfg: null, sess: null, msg: '', poll: null, pulling: false };
+  var sb = { cfg: null, sess: null, msg: '', poll: null, pulling: false, lastErr: '' };
+  function sbDescribe(e) {
+    var m = (e && e.message) || 'Unknown problem', st = e && e.status ? ' (code ' + e.status + ')' : '';
+    if (/schema cache|does not exist|relation|PGRST205|Could not find the table/i.test(m)) return 'The database table is missing. In Supabase, open SQL Editor and run supabase-setup.sql. ' + m + st;
+    if (/row-level security|permission denied|violates/i.test(m)) return 'Supabase refused the save. Run supabase-setup.sql again in the SQL Editor. ' + m + st;
+    if (/failed to fetch|networkerror|load failed/i.test(m)) return 'Cannot reach Supabase. Check your internet connection and the Project URL.' + st;
+    if (/invalid api key|apikey|no api key/i.test(m)) return 'Supabase did not accept the key. Re-copy the anon key from Project Settings, then use Change project.' + st;
+    if (/jwt/i.test(m)) return 'Your sign-in expired. Sign out and sign in again. ' + m + st;
+    return m + st;
+  }
 
   function sbLoad() {
     var d = window.ASCENSION_SUPABASE || {};
@@ -417,11 +472,13 @@ input[type=email], input[type=password] { font: inherit; color: var(--fg); backg
     set: function (p) {
       var uid = sb.sess && sb.sess.user && sb.sess.user.id;
       return sbAuthed('/rest/v1/ascension_state?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
-        body: JSON.stringify({ user_id: uid, data: JSON.parse(p.json), updated_at: p.updatedAt }) });
+        body: JSON.stringify({ user_id: uid, data: JSON.parse(p.json), updated_at: p.updatedAt }) }).catch(function (e) { sb.lastErr = sbDescribe(e); throw e; });
     }
   };
   function sbFail(e) {
-    if (!sb.sess || (e && e.status === 401)) setSync('signedout'); else setSync('error', 'net');
+    sb.lastErr = sbDescribe(e);
+    if (!sb.sess || (e && e.status === 401 && !/jwt/i.test((e && e.message) || ''))) setSync('signedout'); else setSync('error', 'net');
+    var el = document.getElementById('sb-problem'); if (el) el.textContent = sb.lastErr;
   }
   function sbPull() {
     if (!sync.ref || sync.busy || sb.pulling) return;
@@ -471,7 +528,8 @@ input[type=email], input[type=password] { font: inherit; color: var(--fg); backg
         '<div class="row"><button class="tiny ghost" data-sb="reset-cfg">Change project</button></div>' + msg;
     }
     return head + '<div class="small">Signed in as <b>' + esc(sb.sess.user.email || 'your account') + '</b></div>' +
-      '<div class="small muted">Changes sync within seconds and work offline. If two devices had separate data before you signed in, the most recently edited copy wins, so set up sync on an empty device first.</div>' +
+      '<div class="small" id="sb-problem" style="color:var(--danger)">' + (sync.state === 'error' ? esc(sb.lastErr) : '') + '</div>' +
+      '<div class="small muted">Changes sync within seconds and work offline. If two devices already hold different data when you sign in, the two copies are combined so nothing is lost.</div>' +
       '<div class="row"><button class="tiny" data-sb="sync-now">Sync now</button><button class="tiny ghost" data-sb="signout">Sign out</button><button class="tiny ghost danger" data-sb="reset-cfg">Change project</button></div>' + msg;
   }
 
@@ -978,8 +1036,8 @@ input[type=email], input[type=password] { font: inherit; color: var(--fg); backg
       if (item) { snoozed.push({ d: item, until: Date.now() + 600000 }); alerts = alerts.filter(function (x) { return x.k !== kk; }); renderAlerts(); toast('Snoozed for 10 minutes.'); }
       return;
     }
-    else if (a === 'del') { var c = b.getAttribute('data-coll'); S[c] = S[c].filter(function (x) { return x.id !== id; }); }
-    else if (a === 'del-area') { S.areas = S.areas.filter(function (x) { return x.id !== id; }); if (ui.gfilter === id) ui.gfilter = 'all'; }
+    else if (a === 'del') { var c = b.getAttribute('data-coll'); S[c] = S[c].filter(function (x) { return x.id !== id; }); S.tomb = S.tomb || {}; S.tomb[id] = Date.now(); }
+    else if (a === 'del-area') { S.tomb = S.tomb || {}; S.tomb[id] = Date.now(); S.areas = S.areas.filter(function (x) { return x.id !== id; }); if (ui.gfilter === id) ui.gfilter = 'all'; }
     else if (a === 'goal-add') {
       var g = S.goals.filter(function (x) { return x.id === id; })[0], inp = document.getElementById('gi-' + id), v = inp ? num(inp.value) : 0;
       if (!g || !v) return; g.current = Math.max(0, g.current + v); g.log = g.log || []; g.log.push({ d: t, a: v }); toast(g.title + ' updated.');
@@ -1005,7 +1063,7 @@ input[type=email], input[type=password] { font: inherit; color: var(--fg); backg
       ['tasks', 'goals', 'workouts', 'reminders', 'checkins', 'people', 'money'].forEach(function (n) { S[n] = S[n].filter(function (x) { return !x.ex; }); }); S.examples = false;
     } else if (a === 'reset') { ui.armed = true; render(); return; }
     else if (a === 'reset-no') { ui.armed = false; render(); return; }
-    else if (a === 'reset-yes') { S = empty(); ui.armed = false; ui.exportText = ''; }
+    else if (a === 'reset-yes') { var tb = Object.assign({}, S.tomb || {}), nowT = Date.now(); ['tasks', 'goals', 'workouts', 'reminders', 'people', 'money'].forEach(function (n) { S[n].forEach(function (x) { tb[x.id] = nowT; }); }); S.checkins.forEach(function (x) { tb['ci:' + x.date] = nowT; }); S.areas.forEach(function (x) { if (!x.core) tb[x.id] = nowT; }); S = empty(); S.tomb = tb; ui.armed = false; ui.exportText = ''; }
     save(); render();
   });
 
