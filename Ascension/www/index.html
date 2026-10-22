@@ -1,0 +1,1073 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0B0F17">
+<title>Ascension</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+body{margin:0}[hidden]{display:none!important}
+/* Layout: sunrise-ember brand on a deep slate ground. Fixed sidebar on desktop, bottom bar on phones; content in auto-fitting panel columns. */
+:root {
+  --bg: #0B0F17;
+  --surface: #141A25;
+  --surface2: #1B2331;
+  --fg: #F3F5F9;
+  --muted: #99A4B7;
+  --line: #263044;
+  --b1: #FF6A3D;
+  --b2: #F2B93B;
+  --brand: linear-gradient(135deg, var(--b1) 0%, var(--b2) 100%);
+  --ink: #1B1208;
+  --focus: #F2B93B;
+  --good: #4CC795;
+  --danger: #FF7B72;
+  --display: "Syne", "Arial Black", system-ui, sans-serif;
+  --body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #F2F3F8; --surface: #FFFFFF; --surface2: #F5F6FB; --fg: #121826; --muted: #5A6579; --line: #DEE2EC;
+    --b1: #E94E1B; --b2: #E5A00D; --focus: #C2410C; --good: #15803D; --danger: #C42B20;
+    color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #F2F3F8; --surface: #FFFFFF; --surface2: #F5F6FB; --fg: #121826; --muted: #5A6579; --line: #DEE2EC;
+  --b1: #E94E1B; --b2: #E5A00D; --focus: #C2410C; --good: #15803D; --danger: #C42B20;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-block: 18px 110px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.main { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 800; letter-spacing: .16em; font-size: 15px; text-transform: uppercase; }
+.brand svg { width: 30px; height: 30px; }
+.date { font-family: var(--mono); font-size: 12px; color: var(--muted); letter-spacing: .05em; text-transform: uppercase; }
+h2 { font-family: var(--display); font-weight: 700; font-size: 24px; line-height: 1.1; margin: 0; letter-spacing: -.01em; }
+h3 { font-size: 12px; font-weight: 700; margin: 0; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; min-width: 0; }
+.row > * { min-width: 0; }
+.between { justify-content: space-between; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.hero { border-radius: 20px; padding: 20px; background: var(--brand); color: var(--ink); display: flex; flex-direction: column; gap: 14px; position: relative; overflow: hidden; }
+.hero::after { content: ""; position: absolute; right: -40px; top: -40px; width: 180px; height: 180px; border-radius: 50%; background: rgba(255,255,255,.22); pointer-events: none; }
+.hero .hi { font-weight: 600; font-size: 14px; opacity: .85; }
+.hero .lv { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; position: relative; z-index: 1; }
+.hero .lv b { font-family: var(--display); font-weight: 800; font-size: 56px; line-height: .9; letter-spacing: -.03em; }
+.hero .lv span { font-family: var(--display); font-weight: 700; font-size: 18px; text-transform: uppercase; letter-spacing: .1em; }
+.xpbar { height: 10px; border-radius: 99px; background: rgba(27,18,8,.22); overflow: hidden; position: relative; z-index: 1; }
+.xpbar i { display: block; height: 100%; background: var(--ink); border-radius: 99px; }
+.hero .meta { display: flex; gap: 18px; flex-wrap: wrap; font-size: 13px; font-weight: 600; position: relative; z-index: 1; }
+.hero .meta b { font-family: var(--mono); }
+label.f { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--muted); font-weight: 600; flex: 1 1 130px; min-width: 0; }
+input[type=text], input[type=number], input[type=time], input[type=date], select, textarea {
+  font: inherit; color: var(--fg); background: var(--surface2); border: 1px solid var(--line); border-radius: 10px;
+  padding: 10px 12px; min-height: 44px; width: 100%; min-width: 0;
+}
+textarea { min-height: 84px; resize: vertical; }
+textarea.mono { font-size: 12px; min-height: 120px; }
+input[type=checkbox], input[type=radio] { accent-color: var(--b1); width: 18px; height: 18px; flex: none; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: var(--surface2); color: var(--fg); padding: 10px 14px; min-height: 44px; font-weight: 600; }
+button:hover { border-color: var(--muted); }
+button.primary { background: var(--brand); color: var(--ink); border-color: transparent; font-weight: 700; }
+button.ghost { background: transparent; }
+button.danger { color: var(--danger); }
+button.tiny { min-height: 34px; padding: 5px 11px; font-size: 13px; }
+.chip { --c: var(--b1); display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 99px; color: var(--fg); white-space: nowrap;
+  background: color-mix(in srgb, var(--c) 16%, transparent); border: 1px solid color-mix(in srgb, var(--c) 45%, transparent); }
+.chip::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+button.chip { min-height: 32px; cursor: pointer; padding: 4px 12px; }
+button.chip[aria-pressed=true] { background: var(--c); color: var(--ink); }
+button.chip[aria-pressed=true]::before { background: var(--ink); }
+label.chip { cursor: pointer; }
+label.chip input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+label.chip:has(input:checked) { background: var(--c); color: var(--ink); }
+label.chip:has(input:checked)::before { background: var(--ink); }
+label.chip:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tag { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--surface2); color: var(--muted); white-space: nowrap; border: 1px solid var(--line); }
+.tag.hot { color: var(--b2); border-color: var(--b2); background: transparent; }
+.list { display: flex; flex-direction: column; }
+.item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.item:first-child { border-top: 0; padding-top: 2px; }
+.item .time { font-family: var(--mono); font-size: 12px; color: var(--muted); width: 42px; flex: none; }
+.item .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.item.done .txt { color: var(--muted); text-decoration: line-through; }
+.item.past .txt { color: var(--muted); }
+.check { --c: var(--b1); width: 28px; height: 28px; min-height: 28px; padding: 0; border-radius: 50%; border: 2px solid var(--c); background: transparent; flex: none; display: grid; place-items: center; color: var(--ink); }
+.check svg { width: 14px; height: 14px; opacity: 0; }
+.check[aria-pressed=true] { background: var(--c); }
+.check[aria-pressed=true] svg { opacity: 1; }
+.bell { width: 28px; height: 28px; flex: none; display: grid; place-items: center; color: var(--muted); }
+.bell svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; }
+.stat { background: var(--surface2); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+.stat b { font-family: var(--display); font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.stat span { font-size: 12px; color: var(--muted); }
+.bar { --c: var(--b1); height: 10px; background: var(--surface2); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
+.bar i { display: block; height: 100%; background: var(--c); border-radius: 99px; }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.seg button { border: 0; background: transparent; min-height: 40px; color: var(--muted); }
+.seg button[aria-pressed=true] { background: var(--brand); color: var(--ink); }
+.item.block { flex-direction: column; align-items: stretch; gap: 10px; }
+.mood { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+.mood button { display: flex; flex-direction: column; gap: 2px; padding: 8px 2px; align-items: center; font-size: 11px; font-weight: 600; color: var(--muted); }
+.mood button b { font-family: var(--display); font-size: 20px; color: var(--fg); }
+.mood button[aria-pressed=true] { background: var(--brand); border-color: transparent; color: var(--ink); }
+.mood button[aria-pressed=true] b { color: var(--ink); }
+.chart { display: grid; grid-template-columns: repeat(var(--n, 7), 1fr); gap: 6px; height: 130px; align-items: end; border-bottom: 1px solid var(--line); }
+.chart .col { height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; }
+.chart .col i { display: block; width: 100%; max-width: 30px; background: var(--brand); border-radius: 5px 5px 0 0; min-height: 2px; }
+.chart .col i.zero { background: var(--line); }
+.chart .col em { font-style: normal; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.axis { display: grid; grid-template-columns: repeat(var(--n, 7), 1fr); gap: 6px; text-align: center; font-family: var(--mono); font-size: 10px; color: var(--muted); }
+.axis .t { color: var(--b2); font-weight: 700; }
+.notice { border-radius: 12px; padding: 12px 14px; background: var(--surface2); border: 1px solid var(--line); font-size: 14px; }
+.alert { border-radius: 14px; padding: 14px; background: var(--surface); border: 2px solid var(--b2); display: flex; flex-direction: column; gap: 10px; }
+.alerts { display: flex; flex-direction: column; gap: 10px; }
+.empty { color: var(--muted); font-size: 14px; }
+.radar { width: 100%; max-width: 420px; height: auto; margin: 0 auto; display: block; }
+.radar .ring { fill: none; stroke: var(--line); stroke-width: 1; }
+.radar .axisl { stroke: var(--line); stroke-width: 1; }
+.radar .shape { fill: color-mix(in srgb, var(--b1) 28%, transparent); stroke: var(--b1); stroke-width: 2; stroke-linejoin: round; }
+.radar text { fill: var(--muted); font-size: 11px; font-family: var(--body); font-weight: 600; }
+.swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.swatches label { width: 34px; height: 34px; border-radius: 50%; background: var(--c); cursor: pointer; display: grid; place-items: center; border: 3px solid transparent; }
+.swatches label:has(input:checked) { border-color: var(--fg); }
+.swatches input { position: absolute; opacity: 0; }
+.toast { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(84px + env(safe-area-inset-bottom, 0px)); background: var(--fg); color: var(--bg); padding: 10px 16px; border-radius: 99px; font-weight: 600; font-size: 14px; z-index: 20; max-width: 90vw; }
+nav { position: fixed; z-index: 10; left: 0; right: 0; bottom: 0; background: var(--surface); border-top: 1px solid var(--line);
+  padding: 6px max(8px, env(safe-area-inset-right, 0px)) calc(6px + env(safe-area-inset-bottom, 0px)) max(8px, env(safe-area-inset-left, 0px)); }
+nav .side-brand, nav .side-foot { display: none; }
+nav .links { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
+nav .links button { border: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; font-size: 11px; font-weight: 600; min-height: 50px; }
+nav .links button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+nav .links button[aria-current=page] { color: var(--b2); }
+nav .links button[aria-current=page] svg { stroke: var(--b1); }
+@media (min-width: 900px) {
+  body { padding-left: max(260px, env(safe-area-inset-left, 0px)); padding-block: 28px 40px; }
+  .top .brand { display: none; }
+  .top { justify-content: flex-end; }
+  nav { top: 0; right: auto; bottom: 0; width: 232px; border-top: 0; border-right: 1px solid var(--line); padding: 24px 14px 20px max(14px, env(safe-area-inset-left, 0px)); display: flex; flex-direction: column; gap: 22px; }
+  nav .side-brand { display: flex; }
+  nav .side-foot { display: block; margin-top: auto; }
+  nav .links { grid-template-columns: 1fr; width: 100%; max-width: none; margin: 0; gap: 4px; }
+  nav .links button { flex-direction: row; justify-content: flex-start; gap: 12px; font-size: 15px; padding: 10px 12px; border-radius: 10px; }
+  nav .links button[aria-current=page] { background: color-mix(in srgb, var(--b1) 15%, transparent); color: var(--fg); }
+  .toast { bottom: 28px; }
+}
+@media (prefers-reduced-motion: no-preference) { .bar i, .xpbar i, .chart .col i { transition: width .35s ease, height .35s ease; } }
+input[type=email], input[type=password] { font: inherit; color: var(--fg); background: var(--surface2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 44px; width: 100%; min-width: 0; }
+</style>
+<script src="config.js"></script>
+
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="asc" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF6A3D"/><stop offset="1" stop-color="#F2B93B"/></linearGradient></defs></svg>
+<nav aria-label="Sections">
+  <div class="brand side-brand"><svg viewBox="0 0 32 32" fill="none" stroke="url(#asc)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 25l11-10 11 10"/><path d="M5 15L16 5l11 10"/></svg>Ascension</div>
+  <div class="links" id="nav"></div>
+  <div class="side-foot small muted" id="side-foot"></div>
+</nav>
+<div class="main">
+  <header class="top">
+    <div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="url(#asc)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 25l11-10 11 10"/><path d="M5 15L16 5l11 10"/></svg>Ascension</div>
+    <div class="row"><span class="tag sync-label" id="sync-pill">This device only</span><span class="date" id="today-label"></span><button class="tiny ghost" data-act="theme" id="theme-btn" aria-label="Switch between light and dark">Theme</button></div>
+  </header>
+  <div class="alerts" id="alerts" role="alert"></div>
+  <main id="view"></main>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+(function () {
+  'use strict';
+  var KEY = 'ascension-v1', THEME_KEY = 'ascension-theme';
+  var PALETTE = ['#FF6A3D', '#A78BFA', '#2EC4B6', '#F2B93B', '#4DA3FF', '#F472B6', '#84CC16', '#FB923C'];
+  var TYPES = ['Run', 'Walk', 'Cycle', 'Swim', 'Strength', 'HIIT', 'Yoga', 'Rest'];
+  var DIST = { Run: 1, Walk: 1, Cycle: 1, Swim: 1 };
+  var DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var MOODS = ['Low', 'Meh', 'Okay', 'Good', 'Great'];
+  var CATS = ['Food', 'Transport', 'Bills', 'Health', 'Fun', 'Learning', 'Giving', 'Salary', 'Side income', 'Savings', 'Other'];
+  var RANKS = ['Initiate', 'Climber', 'Trailblazer', 'Vanguard', 'Pathfinder', 'Summiteer', 'Ascendant', 'Luminary', 'Paragon', 'Apex'];
+  var WEEK_TARGET = 70;
+  var IDEAS = {
+    physical: ['Walk for 20 minutes', 'Stretch for 10 minutes', 'Drink 2 litres of water', 'Lights out by 23:00'],
+    mental: ['Meditate for 10 minutes', 'Read 15 pages', 'Write in a journal', 'No phone for the first hour'],
+    social: ['Message a friend', 'Call a family member', 'Plan a meetup', 'Thank someone today'],
+    financial: ['Log today’s spending', 'Check account balance', 'Move money to savings', 'Review subscriptions'],
+    career: ['90 minutes of deep work', 'Learn one new skill', 'Update CV or portfolio', 'Reach out to a mentor']
+  };
+  var TABS = [
+    ['today', 'Today', '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'],
+    ['goals', 'Goals', '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/>'],
+    ['life', 'Life', '<path d="M12 20.5s-7-4.3-7-9.7A4 4 0 0112 8a4 4 0 017 2.8c0 5.4-7 9.7-7 9.7z"/>'],
+    ['reminders', 'Reminders', '<path d="M6 16v-5a6 6 0 1112 0v5l1.5 2h-15zM10 20.5a2 2 0 004 0"/>'],
+    ['insights', 'Insights', '<path d="M12 3l8 5v8l-8 5-8-5V8z"/><path d="M12 8l4 2.5v4L12 17l-4-2.5v-4z"/>']
+  ];
+
+  var pad = function (n) { return String(n).padStart(2, '0'); };
+  var key = function (d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+  var today = function () { return key(new Date()); };
+  var parse = function (k) { var p = k.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); };
+  var shift = function (k, n) { var d = parse(k); d.setDate(d.getDate() + n); return key(d); };
+  var diff = function (a, b) { return Math.round((parse(a) - parse(b)) / 864e5); };
+  var uid = function () { return Math.random().toString(36).slice(2, 9); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var short = function (k) { return parse(k).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }); };
+  var num = function (v) { var n = parseFloat(v); return isFinite(n) ? n : 0; };
+  var toMin = function (s) { var p = (s || '0:0').split(':'); return (+p[0]) * 60 + (+p[1]); };
+  var $ = function (s) { return document.querySelector(s); };
+  var lastDays = function (n) { var a = [], t = today(); for (var i = n - 1; i >= 0; i--) a.push(shift(t, -i)); return a; };
+
+  /* ---------- data ---------- */
+  function baseAreas() {
+    return [
+      { id: 'physical', name: 'Physical', color: '#FF6A3D', core: 1 },
+      { id: 'mental', name: 'Mental', color: '#A78BFA', core: 1 },
+      { id: 'social', name: 'Social', color: '#2EC4B6', core: 1 },
+      { id: 'financial', name: 'Financial', color: '#F2B93B', core: 1 },
+      { id: 'career', name: 'Career', color: '#4DA3FF', core: 1 }
+    ];
+  }
+  function empty() {
+    return { v: 2, examples: false, settings: { cur: '$', sound: true, name: '' }, areas: baseAreas(), tasks: [], reminders: [], goals: [], workouts: [], plan: {}, checkins: [], people: [], money: [], budget: 0, fired: {} };
+  }
+  function seed() {
+    var t = today(), ym = t.slice(0, 7), dn = new Date().getDate();
+    var md = function (n) { return ym + '-' + pad(Math.max(1, Math.min(n, dn))); };
+    var bd = shift(t, 9).slice(5);
+    var s = empty();
+    s.examples = true;
+    s.settings.name = '';
+    s.plan = { 0: 'Rest', 1: 'Run', 2: 'Strength', 3: 'Run', 4: 'Yoga', 5: 'Run', 6: 'Cycle' };
+    s.tasks = [
+      { id: uid(), text: 'Drink 2 litres of water', area: 'physical', prio: 1, time: '', repeat: true, created: shift(t, -6), doneDates: [shift(t, -1), shift(t, -2), shift(t, -4), shift(t, -5)], ex: 1 },
+      { id: uid(), text: 'Meditate for 10 minutes', area: 'mental', prio: 2, time: '06:30', remind: true, repeat: true, created: shift(t, -6), doneDates: [shift(t, -1), shift(t, -2), shift(t, -3)], ex: 1 },
+      { id: uid(), text: 'Log today’s spending', area: 'financial', prio: 2, time: '20:30', remind: true, repeat: true, created: shift(t, -6), doneDates: [shift(t, -1), shift(t, -3)], ex: 1 },
+      { id: uid(), text: 'Deep work on the project proposal', area: 'career', prio: 3, time: '09:00', remind: true, repeat: false, date: t, done: false, ex: 1 },
+      { id: uid(), text: 'Message a friend you have not spoken to', area: 'social', prio: 2, time: '', repeat: false, date: t, done: false, ex: 1 },
+      { id: uid(), text: 'Book a physio check-up', area: 'physical', prio: 2, time: '', repeat: false, date: shift(t, -1), done: false, ex: 1 }
+    ];
+    s.reminders = [
+      { id: uid(), text: 'Stand up and stretch', time: '15:30', days: [1, 2, 3, 4, 5], area: 'physical', on: true, ex: 1 },
+      { id: uid(), text: 'Wind down. Phone away.', time: '22:00', days: [0, 1, 2, 3, 4, 5, 6], area: 'mental', on: true, ex: 1 },
+      { id: uid(), text: 'Weekly money review', time: '18:00', days: [0], area: 'financial', on: true, ex: 1 }
+    ];
+    s.goals = [
+      { id: uid(), title: 'Run 60 km this month', area: 'physical', target: 60, unit: 'km', current: 24.5, due: shift(t, 18), log: [{ d: shift(t, -5), a: 4.8 }, { d: shift(t, -1), a: 5.6 }], ex: 1 },
+      { id: uid(), title: 'Save an emergency fund', area: 'financial', target: 1000, unit: 'USD', current: 350, due: '', log: [{ d: shift(t, -3), a: 150 }], ex: 1 },
+      { id: uid(), title: 'Read 12 books this year', area: 'mental', target: 12, unit: 'books', current: 7, due: '', log: [], ex: 1 },
+      { id: uid(), title: 'Finish a certification', area: 'career', target: 100, unit: '%', current: 35, due: shift(t, 60), log: [], ex: 1 }
+    ];
+    s.workouts = [
+      { id: uid(), type: 'Run', date: shift(t, -1), min: 32, km: 5.6, note: 'Easy pace', ex: 1 },
+      { id: uid(), type: 'Strength', date: shift(t, -3), min: 40, km: 0, note: 'Legs and core', ex: 1 },
+      { id: uid(), type: 'Run', date: shift(t, -5), min: 28, km: 4.8, note: '', ex: 1 }
+    ];
+    s.checkins = [
+      { date: shift(t, -4), mood: 4, sleep: 7, note: '', ex: 1 },
+      { date: shift(t, -3), mood: 3, sleep: 6.5, note: 'Busy day, low energy.', ex: 1 },
+      { date: shift(t, -2), mood: 4, sleep: 7.5, note: '', ex: 1 },
+      { date: shift(t, -1), mood: 5, sleep: 8, note: 'Great run, clear head.', ex: 1 }
+    ];
+    s.people = [
+      { id: uid(), name: 'Mum', every: 7, last: shift(t, -3), bday: '', log: [shift(t, -3)], ex: 1 },
+      { id: uid(), name: 'Tendai', every: 14, last: shift(t, -16), bday: '', log: [shift(t, -16)], ex: 1 },
+      { id: uid(), name: 'Sam', every: 30, last: shift(t, -10), bday: bd, log: [shift(t, -10)], ex: 1 }
+    ];
+    s.money = [
+      { id: uid(), date: md(1), kind: 'income', amt: 1200, cat: 'Salary', note: '', ex: 1 },
+      { id: uid(), date: md(2), kind: 'spend', amt: 220, cat: 'Bills', note: 'Rent share', ex: 1 },
+      { id: uid(), date: md(3), kind: 'save', amt: 150, cat: 'Savings', note: 'Emergency fund', ex: 1 },
+      { id: uid(), date: md(5), kind: 'spend', amt: 64.5, cat: 'Food', note: '', ex: 1 },
+      { id: uid(), date: md(8), kind: 'spend', amt: 28, cat: 'Transport', note: '', ex: 1 },
+      { id: uid(), date: md(30), kind: 'spend', amt: 35, cat: 'Fun', note: '', ex: 1 }
+    ];
+    s.budget = 600;
+    return s;
+  }
+  function normalize(o) {
+    var b = empty();
+    Object.keys(b).forEach(function (k) { if (o[k] === undefined || o[k] === null) o[k] = b[k]; });
+    o.settings = Object.assign(b.settings, o.settings);
+    if (!Array.isArray(o.areas) || !o.areas.length) o.areas = baseAreas();
+    o.areas.forEach(function (a) { if (!/^#[0-9a-fA-F]{6}$/.test(a.color || '')) a.color = '#FF6A3D'; });
+    normalize.cleaned = false;
+    if (o.examples) {
+      ['tasks', 'goals', 'workouts', 'reminders', 'checkins', 'people', 'money'].forEach(function (n) { o[n] = o[n].filter(function (x) { return !x.ex; }); });
+      o.examples = false; o.plan = {}; if (o.budget === 600) o.budget = 0; normalize.cleaned = true;
+    }
+    return o;
+  }
+  function load() {
+    try { var r = localStorage.getItem(KEY); if (r) { var o = JSON.parse(r); if (o && Array.isArray(o.tasks)) { var n = normalize(o); if (normalize.cleaned) { n.updatedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(n)); } catch (e) {} } return n; } } } catch (e) {}
+    return empty();
+  }
+  var S = load();
+  function persistLocal() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+  function save() { S.updatedAt = Date.now(); persistLocal(); queuePush(); try { scheduleNative(); } catch (e) {} }
+
+  /* Reminder bookkeeping stays on each device, so a reminder rings on every device. */
+  var FIRED_KEY = 'ascension-fired', FIRED = {};
+  try { FIRED = JSON.parse(localStorage.getItem(FIRED_KEY) || '{}') || {}; } catch (e) { FIRED = {}; }
+  function saveFired() { try { localStorage.setItem(FIRED_KEY, JSON.stringify(FIRED)); } catch (e) {} }
+
+  /* ---------- sync: one private copy in your Claude account, shared by every device you sign in on ---------- */
+  var sync = { state: 'local', ref: null, timer: null, busy: false, again: false, err: '' };
+  var SYNC_TEXT = { local: 'This device only', connecting: 'Connecting…', syncing: 'Saving…', synced: 'Synced', error: 'Sync paused', signedout: 'Sign in to sync' };
+  function setSync(st, err) {
+    sync.state = st; sync.err = err || '';
+    document.querySelectorAll('.sync-label').forEach(function (el) { el.textContent = SYNC_TEXT[st]; });
+  }
+  function queuePush() {
+    if (!sync.ref) return;
+    clearTimeout(sync.timer); setSync('syncing');
+    sync.timer = setTimeout(push, 800);
+  }
+  function push() {
+    if (!sync.ref) return;
+    if (sync.busy) { sync.again = true; return; }
+    var json = JSON.stringify(S);
+    if (json.length > 240000) { setSync('error', 'too_large'); return; }
+    sync.busy = true;
+    sync.ref.set({ updatedAt: S.updatedAt || Date.now(), json: json }).then(function () {
+      sync.busy = false;
+      if (sync.again) { sync.again = false; push(); } else setSync('synced');
+    }, function (e) { sync.busy = false; setSync('error', e && e.code); });
+  }
+  function onRemote(snap) {
+    if (!snap.exists) {
+      if (snap.metadata && snap.metadata.fromCache) return;
+      S.updatedAt = S.updatedAt || Date.now(); persistLocal(); push(); return;
+    }
+    var d = snap.data() || {}, ru = +d.updatedAt || 0, lu = S.updatedAt || 0;
+    if (ru > lu) {
+      try {
+        var o = JSON.parse(d.json);
+        if (o && Array.isArray(o.tasks)) { S = normalize(o); var cl = normalize.cleaned; S.updatedAt = ru; persistLocal(); setSync('synced'); render(); if (cl) save(); }
+      } catch (e) { setSync('error', 'bad_data'); }
+    } else if (ru < lu) { queuePush(); }
+    else if (!sync.busy) setSync('synced');
+  }
+  /* ---------- sync through your own Supabase project (installed apps) ---------- */
+  var SB_CFG_KEY = 'ascension-sb-cfg', SB_SESS_KEY = 'ascension-sb-session';
+  var sb = { cfg: null, sess: null, msg: '', poll: null, pulling: false };
+
+  function sbLoad() {
+    var d = window.ASCENSION_SUPABASE || {};
+    try { var c = JSON.parse(localStorage.getItem(SB_CFG_KEY) || 'null'); sb.cfg = c && c.url && c.key ? c : null; } catch (e) { sb.cfg = null; }
+    if (!sb.cfg && d.url && d.anonKey) sb.cfg = { url: String(d.url).replace(/\/+$/, ''), key: d.anonKey };
+    try { sb.sess = JSON.parse(localStorage.getItem(SB_SESS_KEY) || 'null'); } catch (e) { sb.sess = null; }
+  }
+  function sbSaveSess(s) {
+    sb.sess = s;
+    try { if (s) localStorage.setItem(SB_SESS_KEY, JSON.stringify(s)); else localStorage.removeItem(SB_SESS_KEY); } catch (e) {}
+  }
+  function sbStore(j) {
+    var s = { access_token: j.access_token, refresh_token: j.refresh_token,
+      expires_at: j.expires_at || (Math.floor(Date.now() / 1000) + (j.expires_in || 3600)),
+      user: { id: j.user && j.user.id, email: j.user && j.user.email } };
+    sbSaveSess(s); return s;
+  }
+  function sbFetch(path, opts) {
+    opts = opts || {};
+    var h = Object.assign({ apikey: sb.cfg.key, 'Content-Type': 'application/json' }, opts.headers || {});
+    return fetch(sb.cfg.url + path, { method: opts.method || 'GET', headers: h, body: opts.body }).then(function (r) {
+      return r.text().then(function (t) {
+        var j = null; try { j = t ? JSON.parse(t) : null; } catch (e) {}
+        if (!r.ok) {
+          var err = new Error((j && (j.msg || j.message || j.error_description || j.error)) || ('HTTP ' + r.status));
+          err.status = r.status; throw err;
+        }
+        return j;
+      });
+    });
+  }
+  function sbSession() {
+    var s = sb.sess;
+    if (!s) return Promise.reject(Object.assign(new Error('Not signed in'), { status: 401 }));
+    if (s.expires_at * 1000 - Date.now() > 60000) return Promise.resolve(s);
+    return sbFetch('/auth/v1/token?grant_type=refresh_token', { method: 'POST', body: JSON.stringify({ refresh_token: s.refresh_token }) }).then(sbStore, function (e) {
+      if (e.status === 400 || e.status === 401 || e.status === 403) sbSaveSess(null);
+      throw e;
+    });
+  }
+  function sbAuthed(path, opts) {
+    return sbSession().then(function (s) {
+      opts = opts || {}; opts.headers = Object.assign({ Authorization: 'Bearer ' + s.access_token }, opts.headers || {});
+      return sbFetch(path, opts);
+    });
+  }
+  var sbRef = {
+    set: function (p) {
+      var uid = sb.sess && sb.sess.user && sb.sess.user.id;
+      return sbAuthed('/rest/v1/ascension_state?on_conflict=user_id', { method: 'POST', headers: { Prefer: 'resolution=merge-duplicates,return=minimal' },
+        body: JSON.stringify({ user_id: uid, data: JSON.parse(p.json), updated_at: p.updatedAt }) });
+    }
+  };
+  function sbFail(e) {
+    if (!sb.sess || (e && e.status === 401)) setSync('signedout'); else setSync('error', 'net');
+  }
+  function sbPull() {
+    if (!sync.ref || sync.busy || sb.pulling) return;
+    sb.pulling = true;
+    sbAuthed('/rest/v1/ascension_state?select=data,updated_at&limit=1').then(function (rows) {
+      sb.pulling = false;
+      var r = rows && rows[0];
+      onRemote(r
+        ? { exists: true, data: function () { return { updatedAt: r.updated_at, json: JSON.stringify(r.data) }; }, metadata: { fromCache: false } }
+        : { exists: false, data: function () { return undefined; }, metadata: { fromCache: false } });
+    }, function (e) { sb.pulling = false; sbFail(e); });
+  }
+  function startSync() {
+    clearInterval(sb.poll); sync.ref = null;
+    sbLoad();
+    if (!sb.cfg) { setSync('local'); return; }
+    if (!sb.sess) { setSync('signedout'); return; }
+    sync.ref = sbRef; setSync('connecting'); sbPull();
+    sb.poll = setInterval(sbPull, 20000);
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) sbPull(); });
+  window.addEventListener('online', function () { sbPull(); });
+
+  function sbMsg(m) { sb.msg = m; var el = document.getElementById('sb-msg'); if (el) el.textContent = m; }
+  function sbFriendly(e) {
+    var m = (e && e.message) || '';
+    if (/invalid login/i.test(m)) return 'Wrong email or password.';
+    if (/already registered|already been registered/i.test(m)) return 'That email already has an account. Use Sign in instead.';
+    if (/failed to fetch|networkerror|load failed/i.test(m)) return 'Cannot reach the server. Check your internet and the project URL.';
+    if (/invalid api key|apikey/i.test(m)) return 'That key was not accepted. Copy the anon or publishable key again.';
+    return m || 'Something went wrong. Try again.';
+  }
+  function syncPanel() {
+    var head = '<section class="panel"><h3>Sync between your devices</h3><div class="row between"><b class="sync-label">' + SYNC_TEXT[sync.state] + '</b></div>';
+    var msg = '<div class="small" role="status" id="sb-msg">' + esc(sb.msg) + '</div></section>';
+    if (!sb.cfg) {
+      return head + '<div class="small muted">Connect Ascension to your free Supabase project so your laptop and phone share one set of data. Paste the two values from your Supabase project here.</div>' +
+        '<form data-form="sbconfig" class="row"><label class="f" style="flex-basis:100%">Project URL<input type="text" id="sb-url" placeholder="https://abcdefgh.supabase.co" autocomplete="off" autocapitalize="off"></label>' +
+        '<label class="f" style="flex-basis:100%">Anon (publishable) key<input type="text" id="sb-key" placeholder="eyJ... or sb_publishable_..." autocomplete="off" autocapitalize="off"></label>' +
+        '<button class="primary" type="submit">Save connection</button></form>' + msg;
+    }
+    if (!sb.sess) {
+      return head + '<div class="small muted">Use the same email and password on every device. New here? Choose Create account once, then Sign in on your other devices.</div>' +
+        '<form data-form="sblogin" class="row"><label class="f">Email<input type="email" id="sb-email" autocomplete="email" autocapitalize="off"></label>' +
+        '<label class="f">Password (6+ characters)<input type="password" id="sb-pw" autocomplete="current-password"></label>' +
+        '<button class="primary" type="submit" data-sb-mode="signin">Sign in</button><button type="submit" data-sb-mode="signup">Create account</button></form>' +
+        '<div class="row"><button class="tiny ghost" data-sb="reset-cfg">Change project</button></div>' + msg;
+    }
+    return head + '<div class="small">Signed in as <b>' + esc(sb.sess.user.email || 'your account') + '</b></div>' +
+      '<div class="small muted">Changes sync within seconds and work offline. If two devices had separate data before you signed in, the most recently edited copy wins, so set up sync on an empty device first.</div>' +
+      '<div class="row"><button class="tiny" data-sb="sync-now">Sync now</button><button class="tiny ghost" data-sb="signout">Sign out</button><button class="tiny ghost danger" data-sb="reset-cfg">Change project</button></div>' + msg;
+  }
+
+  document.addEventListener('submit', function (e) {
+    var f = e.target.getAttribute('data-form');
+    if (f !== 'sbconfig' && f !== 'sblogin') return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    var val = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+    if (f === 'sbconfig') {
+      var u = val('sb-url').replace(/\/+$/, ''), k = val('sb-key');
+      if (!/^https:\/\/[^\s]+$/i.test(u) || !k) { sbMsg('Enter the project URL (it starts with https://) and the key.'); return; }
+      sb.cfg = { url: u, key: k };
+      try { localStorage.setItem(SB_CFG_KEY, JSON.stringify(sb.cfg)); } catch (x) {}
+      sb.msg = 'Saved. Now create your account or sign in.'; startSync(); render(); return;
+    }
+    var mode = (e.submitter && e.submitter.getAttribute('data-sb-mode')) || 'signin', signup = mode === 'signup';
+    var email = val('sb-email'), pw = (document.getElementById('sb-pw') || {}).value || '';
+    if (!email || pw.length < 6) { sbMsg('Enter your email and a password of at least 6 characters.'); return; }
+    sbMsg(signup ? 'Creating your account…' : 'Signing in…');
+    var body = JSON.stringify({ email: email, password: pw });
+    var p = signup ? sbFetch('/auth/v1/signup', { method: 'POST', body: body }) : sbFetch('/auth/v1/token?grant_type=password', { method: 'POST', body: body });
+    p.then(function (j) {
+      if (!j || !j.access_token) { sbMsg('Account created. Check your email for a confirmation link, then come back and tap Sign in.'); return; }
+      sbStore(j); sb.msg = ''; startSync(); render(); toast('Signed in. Syncing…');
+    }, function (err) { sbMsg(sbFriendly(err)); });
+  });
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sb]'); if (!b) return;
+    var a = b.getAttribute('data-sb');
+    if (a === 'sync-now') { if (sync.ref) { setSync('syncing'); sbPull(); } }
+    else if (a === 'signout') { sbSaveSess(null); clearInterval(sb.poll); sync.ref = null; setSync('signedout'); sb.msg = 'Signed out. Your data stays on this device.'; render(); }
+    else if (a === 'reset-cfg') {
+      try { localStorage.removeItem(SB_CFG_KEY); } catch (x) {}
+      sbSaveSess(null); clearInterval(sb.poll); sync.ref = null; sb.cfg = null; window.ASCENSION_SUPABASE = null; setSync('local'); sb.msg = ''; render();
+    }
+  });
+
+  var ui = { tab: 'today', sub: 'body', gfilter: 'all', exportText: '', armed: false };
+  var alerts = [], snoozed = [];
+  try { var h0 = location.hash.replace('#', ''); if (TABS.some(function (x) { return x[0] === h0; })) ui.tab = h0; } catch (e) {}
+
+  /* ---------- helpers ---------- */
+  function area(id) { return S.areas.filter(function (a) { return a.id === id; })[0] || S.areas[0]; }
+  function areaOpts(sel) { return S.areas.map(function (a) { return '<option value="' + a.id + '"' + (a.id === sel ? ' selected' : '') + '>' + esc(a.name) + '</option>'; }).join(''); }
+  function chip(id, extra) { var a = area(id); return '<span class="chip" style="--c:' + a.color + '">' + esc(a.name) + (extra || '') + '</span>'; }
+  function fmt(n) { return esc(S.settings.cur) + (Math.round(n * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 }); }
+  function toast(m) { var t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(function () { t.hidden = true; }, 2600); }
+
+  function isDone(t, day) { return t.repeat ? (t.doneDates || []).indexOf(day) > -1 : !!t.done; }
+  function tasksFor(day) {
+    var now = today();
+    return S.tasks.filter(function (t) {
+      if (t.repeat) return t.created <= day;
+      if (t.date === day) return true;
+      return day === now && t.date < now && !t.done;
+    });
+  }
+
+  /* XP is derived from what you have done, so it never drifts out of sync. */
+  function events() {
+    var ev = [];
+    S.tasks.forEach(function (t) {
+      var xp = [0, 5, 10, 20][t.prio || 2];
+      if (t.repeat) (t.doneDates || []).forEach(function (d) { ev.push({ d: d, a: t.area, xp: xp }); });
+      else if (t.done) ev.push({ d: t.doneOn || t.date, a: t.area, xp: xp });
+    });
+    S.workouts.forEach(function (w) { ev.push({ d: w.date, a: 'physical', xp: 15 + Math.min(25, Math.round(w.min / 3)) }); });
+    S.checkins.forEach(function (c) { ev.push({ d: c.date, a: 'mental', xp: 5 + (c.note ? 5 : 0) }); });
+    S.people.forEach(function (p) { (p.log || []).forEach(function (d) { ev.push({ d: d, a: 'social', xp: 8 }); }); });
+    S.money.forEach(function (m) { ev.push({ d: m.date, a: 'financial', xp: m.kind === 'save' ? 6 : 3 }); });
+    S.goals.forEach(function (g) { (g.log || []).forEach(function (l) { ev.push({ d: l.d, a: g.area, xp: 5 }); }); });
+    return ev;
+  }
+  function levelInfo(xp) {
+    var L = Math.floor((1 + Math.sqrt(1 + xp * 0.08)) / 2);
+    var cur = 50 * (L - 1) * L, nxt = 50 * L * (L + 1);
+    return { L: L, rank: RANKS[Math.min(L - 1, RANKS.length - 1)], pct: Math.round((xp - cur) / (nxt - cur) * 100), toNext: nxt - xp };
+  }
+  function streakOf(ev) {
+    var set = {}; ev.forEach(function (e) { set[e.d] = 1; });
+    var d = today(), n = 0; if (!set[d]) d = shift(d, -1);
+    while (set[d]) { n++; d = shift(d, -1); }
+    return n;
+  }
+  function areaWeek(ev) {
+    var days = lastDays(7), out = {};
+    S.areas.forEach(function (a) { out[a.id] = 0; });
+    ev.forEach(function (e) { if (days.indexOf(e.d) > -1) { var id = out[e.a] === undefined ? S.areas[0].id : e.a; out[id] += e.xp; } });
+    return out;
+  }
+  function pace(w) {
+    if (!w.km || !w.min) return '';
+    var p = w.min / w.km, m = Math.floor(p), s = Math.round((p - m) * 60); if (s === 60) { m++; s = 0; }
+    return m + ':' + pad(s) + ' /km';
+  }
+  function weekStats() {
+    var days = lastDays(7), ws = S.workouts.filter(function (w) { return days.indexOf(w.date) > -1; });
+    var min = 0, km = 0, pm = 0, pk = 0;
+    ws.forEach(function (w) { min += w.min; km += w.km || 0; if (w.km && w.min) { pm += w.min; pk += w.km; } });
+    var avg = '–';
+    if (pk) { var p = pm / pk, m = Math.floor(p), s = Math.round((p - m) * 60); if (s === 60) { m++; s = 0; } avg = m + ':' + pad(s); }
+    return { n: ws.length, min: min, km: km, avg: avg };
+  }
+  function monthMoney() {
+    var ym = today().slice(0, 7), r = { income: 0, spend: 0, save: 0, cats: {} };
+    S.money.forEach(function (m) {
+      if (m.date.slice(0, 7) !== ym) return;
+      r[m.kind] += m.amt;
+      if (m.kind === 'spend') r.cats[m.cat] = (r.cats[m.cat] || 0) + m.amt;
+    });
+    return r;
+  }
+
+
+  /* ---------- Android: real reminders that ring even when the app is closed ---------- */
+  function scheduleNative() {
+    var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
+    if (!LN) return;
+    clearTimeout(scheduleNative.t);
+    scheduleNative.t = setTimeout(function () {
+      try {
+        LN.requestPermissions().then(function (p) {
+          if (!p || p.display !== 'granted') return null;
+          return LN.getPending().then(function (r) {
+            var pend = (r && r.notifications) || [];
+            return pend.length ? LN.cancel({ notifications: pend }) : null;
+          }).then(function () {
+            var out = [], id = 1, now = Date.now(), base = today();
+            for (var i = 0; i < 14 && out.length < 180; i++) {
+              var day = shift(base, i), dow = parse(day).getDay();
+              var at = function (time, text) {
+                var hm = (time || '').split(':'); if (hm.length < 2) return;
+                var d = parse(day); d.setHours(+hm[0], +hm[1], 0, 0);
+                if (d.getTime() > now) out.push({ id: id++, title: 'Ascension', body: text, schedule: { at: d, allowWhileIdle: true } });
+              };
+              S.reminders.forEach(function (r) { if (r.on && (!r.days || r.days.indexOf(dow) > -1)) at(r.time, r.text); });
+              tasksFor(day).forEach(function (x) { if (x.time && x.remind && !isDone(x, day)) at(x.time, x.text); });
+            }
+            return out.length ? LN.schedule({ notifications: out }) : null;
+          });
+        }).catch(function () {});
+      } catch (e) {}
+    }, 1500);
+  }
+
+  /* ---------- reminders engine (works while the app is open) ---------- */
+  function dueList() {
+    var t = today(), dow = new Date().getDay(), out = [];
+    S.reminders.forEach(function (r) { if (r.on && (!r.days || r.days.indexOf(dow) > -1)) out.push({ k: 'r' + r.id, id: r.id, text: r.text, area: r.area, time: r.time }); });
+    tasksFor(t).forEach(function (x) { if (x.time && x.remind && !isDone(x, t)) out.push({ k: 't' + x.id, id: x.id, text: x.text, area: x.area, time: x.time, task: true }); });
+    return out;
+  }
+  function beep() {
+    if (!S.settings.sound) return;
+    try {
+      var C = window.AudioContext || window.webkitAudioContext; if (!C) return;
+      beep.c = beep.c || new C(); var c = beep.c, o = c.createOscillator(), g = c.createGain();
+      o.type = 'sine'; o.frequency.value = 880; g.gain.setValueAtTime(0.0001, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.25, c.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.5);
+      o.connect(g); g.connect(c.destination); o.start(); o.stop(c.currentTime + 0.5);
+    } catch (e) {}
+  }
+  function notify(text) {
+    try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Ascension', { body: text }); } catch (e) {}
+  }
+  function tick() {
+    var now = new Date(), t = today(), mins = now.getHours() * 60 + now.getMinutes(), changed = false;
+    Object.keys(FIRED).forEach(function (k) { if (FIRED[k] !== t) { delete FIRED[k]; changed = true; } });
+    dueList().forEach(function (d) {
+      var m = toMin(d.time), fk = d.k + '@' + d.time;
+      if (m <= mins && mins - m <= 15 && FIRED[fk] !== t) {
+        FIRED[fk] = t; changed = true;
+        if (!alerts.some(function (a) { return a.k === d.k; })) alerts.push(d);
+        notify(d.text); beep();
+      }
+    });
+    snoozed = snoozed.filter(function (s) { if (s.until <= Date.now()) { alerts.push(s.d); notify(s.d.text); beep(); changed = true; return false; } return true; });
+    if (changed) { saveFired(); renderAlerts(); }
+  }
+  function renderAlerts() {
+    $('#alerts').innerHTML = alerts.map(function (a) {
+      return '<div class="alert"><div class="row between"><b>' + esc(a.text) + '</b><span class="tag hot">' + esc(a.time) + '</span></div>' +
+        '<div class="row">' + chip(a.area) + '<span class="small muted">Reminder</span></div>' +
+        '<div class="row">' + (a.task ? '<button class="primary tiny" data-act="al-done" data-k="' + a.k + '" data-id="' + a.id + '">Mark done</button>' : '<button class="primary tiny" data-act="al-ok" data-k="' + a.k + '">Got it</button>') +
+        '<button class="tiny" data-act="al-snz" data-k="' + a.k + '">Snooze 10 min</button><button class="tiny ghost" data-act="al-ok" data-k="' + a.k + '">Dismiss</button></div></div>';
+    }).join('');
+  }
+
+  /* ---------- views ---------- */
+  var tick_svg = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5l3.2 3.2L13 5"/></svg>';
+  var bell_svg = '<svg viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1112 0v5l1.5 2h-15zM10 20.5a2 2 0 004 0"/></svg>';
+
+  function ideas(aid) {
+    var c = area(aid).color;
+    return '<section class="panel"><h3>Quick habits</h3><div class="row">' + (IDEAS[aid] || []).map(function (i) {
+      return '<button class="chip" style="--c:' + c + '" data-act="idea" data-area="' + aid + '" data-text="' + esc(i) + '">+ ' + esc(i) + '</button>';
+    }).join('') + '</div><div class="small muted">One tap adds it to Today as a daily habit.</div></section>';
+  }
+
+  function welcome() {
+    var blank = !(S.tasks.length || S.goals.length || S.workouts.length || S.reminders.length || S.checkins.length || S.people.length || S.money.length);
+    if (!blank) return '';
+    return '<section class="panel"><h2>Welcome to Ascension</h2><div class="muted">You are starting from zero. Nothing here is pre-filled. Add what matters to you, and your level grows as you act.</div>' +
+      '<div class="row"><label class="f" style="max-width:320px">What should we call you?<input type="text" id="wel-name" data-set="name" maxlength="30" value="' + esc(S.settings.name) + '" placeholder="Your name"></label></div>' +
+      '<div class="small muted">Start with one small thing: a task for today, a goal you care about, or a habit from the Life tab. Add reminders when you are ready.</div>' +
+      '<div class="row"><button class="primary" data-act="focus-task">Add my first task</button><button data-act="tab" data-tab="goals">Set a goal</button><button data-act="tab" data-tab="life">Track body, mind, people, money</button></div>' +
+      '<div class="row small muted"><span>Want to see how it works first?</span><button class="tiny ghost" data-act="sample">Load sample data</button></div></section>';
+  }
+
+  function viewToday() {
+    var t = today(), now = new Date(), dow = now.getDay(), ev = events(), xp = ev.reduce(function (a, e) { return a + e.xp; }, 0), li = levelInfo(xp);
+    var xpToday = ev.filter(function (e) { return e.d === t; }).reduce(function (a, e) { return a + e.xp; }, 0);
+    var list = tasksFor(t), done = list.filter(function (x) { return isDone(x, t); }).length;
+    var rows = [];
+    list.forEach(function (x) { rows.push({ k: 't', x: x, time: x.time || '', done: isDone(x, t) }); });
+    S.reminders.forEach(function (r) { if (r.on && (!r.days || r.days.indexOf(dow) > -1)) rows.push({ k: 'r', r: r, time: r.time, done: false }); });
+    rows.sort(function (a, b) { return (a.done - b.done) || ((a.time || '99:99') < (b.time || '99:99') ? -1 : 1); });
+    var nm = now.getHours() * 60 + now.getMinutes();
+    var items = rows.map(function (r) {
+      if (r.k === 'r') {
+        var past = toMin(r.time) < nm;
+        return '<div class="item' + (past ? ' past' : '') + '"><span class="time">' + esc(r.time) + '</span><span class="bell">' + bell_svg + '</span><span class="txt">' + esc(r.r.text) + '</span>' + chip(r.r.area) + '</div>';
+      }
+      var x = r.x, d = r.done, a = area(x.area);
+      return '<div class="item' + (d ? ' done' : '') + '"><span class="time">' + esc(x.time || '') + '</span>' +
+        '<button class="check" style="--c:' + a.color + '" data-act="toggle" data-id="' + x.id + '" aria-pressed="' + d + '" aria-label="Mark ' + esc(x.text) + ' as done">' + tick_svg + '</button>' +
+        '<span class="txt">' + esc(x.text) + (x.prio === 3 ? ' <span class="tag hot">high</span>' : '') + '</span>' +
+        (x.repeat ? '<span class="tag">daily</span>' : (x.date < t ? '<span class="tag hot">from ' + short(x.date) + '</span>' : '')) + chip(x.area) +
+        '<button class="ghost tiny danger" data-act="del" data-coll="tasks" data-id="' + x.id + '" aria-label="Delete task">✕</button></div>';
+    }).join('');
+    var ci = S.checkins.filter(function (c) { return c.date === t; })[0];
+    var wk = areaWeek(ev), low = S.areas[0];
+    S.areas.forEach(function (a) { if (wk[a.id] < wk[low.id]) low = a; });
+    var idea = (IDEAS[low.id] || [])[0];
+    var nudge = idea ? '<div class="notice"><div class="row between"><span><b>' + esc(low.name) + '</b> has had the least attention this week.</span>' + chip(low.id) + '</div>' +
+      '<div class="row" style="margin-top:8px"><button class="tiny" data-act="idea" data-area="' + low.id + '" data-text="' + esc(idea) + '">Add habit: ' + esc(idea) + '</button></div></div>' : '';
+    var planned = S.plan[dow], logged = S.workouts.some(function (w) { return w.date === t; });
+    var plan = planned && planned !== 'Rest' ? '<div class="notice row between"><span>Workout planned today: <b>' + esc(planned) + '</b>' + (logged ? ' (logged)' : '') + '</span>' + (logged ? '' : '<button class="tiny primary" data-act="log-planned" data-type="' + esc(planned) + '">Log it</button>') + '</div>' : (planned === 'Rest' ? '<div class="notice">Rest day in your plan. Recovery counts too.</div>' : '');
+    var hr = now.getHours(), greet = hr < 12 ? 'Good morning' : hr < 18 ? 'Good afternoon' : 'Good evening';
+    return '<div class="stack">' + welcome() +
+      '<section class="hero"><div class="hi">' + greet + (S.settings.name ? ', ' + esc(S.settings.name) : '') + '</div>' +
+      '<div class="lv"><b>' + li.L + '</b><span>' + li.rank + '</span></div>' +
+      '<div class="xpbar" role="img" aria-label="' + li.pct + ' percent to next level"><i style="width:' + li.pct + '%"></i></div>' +
+      '<div class="meta"><span><b>' + xp + '</b> XP total</span><span><b>' + li.toNext + '</b> to level ' + (li.L + 1) + '</span><span><b>+' + xpToday + '</b> today</span><span><b>' + streakOf(ev) + '</b> day streak</span></div></section>' +
+      '<div class="cols"><div class="stack">' +
+      '<section class="panel"><div class="row between"><h2>Your day</h2><span class="small muted">' + done + ' of ' + list.length + ' tasks done</span></div>' +
+      (items ? '<div class="list">' + items + '</div>' : '<div class="empty">Nothing scheduled yet. Add your first task.</div>') + '</section>' +
+      '<section class="panel"><h3>Add to your day</h3><form data-form="task" class="row">' +
+      '<label class="f" style="flex-basis:100%">What needs doing<input type="text" id="t-text" required maxlength="140" autocomplete="off" placeholder="e.g. Pay the electricity bill"></label>' +
+      '<label class="f">Time (optional)<input type="time" id="t-time"></label>' +
+      '<label class="f">Life area<select id="t-area">' + areaOpts('') + '</select></label>' +
+      '<label class="f">Priority<select id="t-prio"><option value="1">Low</option><option value="2" selected>Normal</option><option value="3">High</option></select></label>' +
+      '<label class="row small" style="flex:1 1 150px;gap:8px"><input type="checkbox" id="t-repeat"> Repeat every day</label>' +
+      '<label class="row small" style="flex:1 1 150px;gap:8px"><input type="checkbox" id="t-remind"> Remind me at the time</label>' +
+      '<button class="primary" type="submit">Add</button></form></section></div>' +
+      '<div class="stack">' + plan + nudge +
+      '<section class="panel"><h3>How are you today?</h3><div class="mood">' + MOODS.map(function (m, i) {
+        return '<button data-act="mood" data-v="' + (i + 1) + '" aria-pressed="' + (!!ci && ci.mood === i + 1) + '"><b>' + (i + 1) + '</b>' + m + '</button>';
+      }).join('') + '</div><div class="small muted">Add sleep and a note in Life, then Mind.</div></section></div></div></div>';
+  }
+
+  function viewGoals() {
+    var f = ui.gfilter;
+    var filters = '<button class="chip" style="--c:var(--b2)" data-act="gfilter" data-area="all" aria-pressed="' + (f === 'all') + '">All</button>' + S.areas.map(function (a) {
+      return '<button class="chip" style="--c:' + a.color + '" data-act="gfilter" data-area="' + a.id + '" aria-pressed="' + (f === a.id) + '">' + esc(a.name) + '</button>';
+    }).join('');
+    var t = today();
+    var items = S.goals.filter(function (g) { return f === 'all' || g.area === f; }).map(function (g) {
+      var a = area(g.area), p = g.target ? Math.min(100, Math.round(g.current / g.target * 100)) : 0;
+      var left = g.due ? diff(g.due, t) : null;
+      var when = left === null ? '' : (left < 0 ? '<span class="tag hot">overdue ' + (-left) + 'd</span>' : '<span class="tag">' + left + 'd left</span>');
+      return '<div class="item block"><div class="row between"><b>' + esc(g.title) + '</b><span class="row">' + chip(g.area) + when + '</span></div>' +
+        '<div class="bar" style="--c:' + a.color + '"><i style="width:' + p + '%"></i></div>' +
+        '<div class="row between"><span class="mono small">' + (Math.round(g.current * 100) / 100) + ' / ' + g.target + ' ' + esc(g.unit) + ' · ' + p + '%' + (p >= 100 ? ' · reached' : '') + '</span>' +
+        '<span class="row" style="gap:6px"><input type="number" step="any" id="gi-' + g.id + '" style="width:92px;min-height:34px;padding:6px 8px" placeholder="+ amount" aria-label="Amount to add to ' + esc(g.title) + '">' +
+        '<button class="tiny primary" data-act="goal-add" data-id="' + g.id + '">Add</button><button class="tiny ghost danger" data-act="del" data-coll="goals" data-id="' + g.id + '" aria-label="Delete goal">✕</button></span></div></div>';
+    }).join('');
+    return '<div class="cols"><section class="panel"><h2>Goals</h2><div class="row">' + filters + '</div>' +
+      (items ? '<div class="list">' + items + '</div>' : '<div class="empty">No goals here yet. Add one on this page.</div>') + '</section>' +
+      '<section class="panel"><h3>New goal</h3><form data-form="goal" class="row">' +
+      '<label class="f" style="flex-basis:100%">Goal<input type="text" id="g-title" required maxlength="100" placeholder="e.g. Run a 10 km race"></label>' +
+      '<label class="f">Life area<select id="g-area">' + areaOpts(f === 'all' ? '' : f) + '</select></label>' +
+      '<label class="f">Target<input type="number" id="g-target" step="any" min="0.01" required placeholder="10"></label>' +
+      '<label class="f">Unit<input type="text" id="g-unit" maxlength="14" required placeholder="km"></label>' +
+      '<label class="f">Deadline (optional)<input type="date" id="g-due"></label>' +
+      '<button class="primary" type="submit">Add goal</button></form></section></div>';
+  }
+
+  function typeOptions(sel) { return TYPES.map(function (x) { return '<option' + (x === sel ? ' selected' : '') + '>' + x + '</option>'; }).join(''); }
+  function chart(vals, labels, max, show, days) {
+    var t = today(), n = days.length;
+    var cols = vals.map(function (v) { return '<div class="col"><em>' + (v ? show(v) : '') + '</em><i class="' + (!v ? 'zero' : '') + '" style="height:' + (v ? Math.max(4, v / max * 80) : 2) + '%"></i></div>'; }).join('');
+    var axis = days.map(function (d) { return '<span class="' + (d === t ? 't' : '') + '">' + (n > 7 ? parse(d).getDate() : DOW[parse(d).getDay()].slice(0, 2)) + '</span>'; }).join('');
+    return '<div class="chart" style="--n:' + n + '" role="img" aria-label="' + labels + '">' + cols + '</div><div class="axis" style="--n:' + n + '">' + axis + '</div>';
+  }
+
+  function subBody() {
+    var st = weekStats(), nowD = new Date().getDay(), pf = ui.prefill || {};
+    var plan = [1, 2, 3, 4, 5, 6, 0].map(function (d) {
+      return '<label class="f" style="flex:1 1 90px;font-family:var(--mono);text-transform:uppercase;' + (d === nowD ? 'color:var(--b2)' : '') + '">' + DOW[d] + '<select data-plan="' + d + '" id="plan-' + d + '" aria-label="Workout planned for ' + DOW[d] + '"><option value="">–</option>' + typeOptions(S.plan[d]) + '</select></label>';
+    }).join('');
+    var logs = S.workouts.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 12).map(function (w) {
+      return '<div class="item"><div class="txt"><b>' + esc(w.type) + '</b> <span class="muted small">' + short(w.date) + (w.note ? ' · ' + esc(w.note) : '') + '</span></div>' +
+        '<div class="mono small" style="text-align:right">' + w.min + ' min' + (w.km ? ' · ' + w.km + ' km<br>' + pace(w) : '') + '</div>' +
+        '<button class="ghost tiny danger" data-act="del" data-coll="workouts" data-id="' + w.id + '" aria-label="Delete workout">✕</button></div>';
+    }).join('');
+    return '<div class="cols"><div class="stack"><section class="panel"><h2>Body, last 7 days</h2><div class="stats">' +
+      '<div class="stat"><b>' + st.n + '</b><span>sessions</span></div><div class="stat"><b>' + st.min + '</b><span>minutes</span></div>' +
+      '<div class="stat"><b>' + (Math.round(st.km * 10) / 10) + '</b><span>km covered</span></div><div class="stat"><b>' + st.avg + '</b><span>avg pace, min/km</span></div></div></section>' +
+      '<section class="panel"><h3>Log a workout</h3><form data-form="workout" class="row">' +
+      '<label class="f">Type<select id="w-type">' + typeOptions(pf.type || 'Run') + '</select></label>' +
+      '<label class="f">Date<input type="date" id="w-date" value="' + today() + '" required></label>' +
+      '<label class="f">Minutes<input type="number" id="w-min" min="1" step="any" required placeholder="30"></label>' +
+      '<label class="f">Distance km (optional)<input type="number" id="w-km" min="0" step="any" placeholder="5"></label>' +
+      '<label class="f" style="flex-basis:100%">Note<input type="text" id="w-note" maxlength="80" placeholder="How did it feel?"></label>' +
+      '<button class="primary" type="submit">Save workout</button></form></section>' + ideas('physical') + '</div>' +
+      '<div class="stack"><section class="panel"><h3>Weekly plan</h3><div class="row">' + plan + '</div><div class="small muted">Today’s planned workout appears on the Today tab.</div></section>' +
+      '<section class="panel"><h3>History</h3>' + (logs ? '<div class="list">' + logs + '</div>' : '<div class="empty">No workouts logged yet.</div>') + '</section></div></div>';
+  }
+
+  function subMind() {
+    var t = today(), ci = S.checkins.filter(function (c) { return c.date === t; })[0] || {};
+    var days = lastDays(7), moods = days.map(function (d) { var c = S.checkins.filter(function (x) { return x.date === d; })[0]; return c ? c.mood : 0; });
+    var ms = moods.filter(Boolean), avgM = ms.length ? (ms.reduce(function (a, b) { return a + b; }, 0) / ms.length).toFixed(1) : '–';
+    var sl = S.checkins.filter(function (c) { return days.indexOf(c.date) > -1 && c.sleep; }), avgS = sl.length ? (sl.reduce(function (a, c) { return a + c.sleep; }, 0) / sl.length).toFixed(1) : '–';
+    var recent = S.checkins.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 8).map(function (c) {
+      return '<div class="item"><span class="time" style="width:54px">' + short(c.date) + '</span><div class="txt"><b>' + MOODS[c.mood - 1] + '</b>' + (c.sleep ? ' <span class="muted small">· ' + c.sleep + ' h sleep</span>' : '') + (c.note ? '<div class="small muted">' + esc(c.note) + '</div>' : '') + '</div></div>';
+    }).join('');
+    return '<div class="cols"><div class="stack"><section class="panel"><h2>Mind</h2><div class="stats"><div class="stat"><b>' + avgM + '</b><span>avg mood, 7 days</span></div><div class="stat"><b>' + avgS + '</b><span>avg sleep, hours</span></div></div>' +
+      '<h3>Mood this week</h3>' + chart(moods, 'Mood by day, 1 to 5', 5, function (v) { return v; }, days) + '</section>' +
+      '<section class="panel"><h3>Today’s check-in</h3><div class="mood">' + MOODS.map(function (m, i) { return '<button data-act="mood" data-v="' + (i + 1) + '" aria-pressed="' + (ci.mood === i + 1) + '"><b>' + (i + 1) + '</b>' + m + '</button>'; }).join('') + '</div>' +
+      '<form data-form="checkin" class="row"><label class="f">Hours slept<input type="number" id="ci-sleep" step="0.5" min="0" max="24" value="' + (ci.sleep || '') + '" placeholder="7.5"></label>' +
+      '<label class="f" style="flex-basis:100%">Journal or gratitude note<textarea id="ci-note" maxlength="400" placeholder="One thing that went well today">' + esc(ci.note || '') + '</textarea></label>' +
+      '<button class="primary" type="submit">Save check-in</button></form></section></div>' +
+      '<div class="stack">' + ideas('mental') + '<section class="panel"><h3>Recent entries</h3>' + (recent ? '<div class="list">' + recent + '</div>' : '<div class="empty">Your check-ins will show here.</div>') + '</section></div></div>';
+  }
+
+  function subPeople() {
+    var t = today();
+    var rows = S.people.map(function (p) { var due = p.last ? shift(p.last, p.every) : t; return { p: p, due: due, d: diff(due, t) }; }).sort(function (a, b) { return a.d - b.d; });
+    var items = rows.map(function (r) {
+      var p = r.p, tag = r.d < 0 ? '<span class="tag hot">' + (-r.d) + 'd overdue</span>' : r.d === 0 ? '<span class="tag hot">reach out today</span>' : '<span class="tag">in ' + r.d + 'd</span>';
+      var bday = '';
+      if (p.bday) { var by = new Date().getFullYear() + '-' + p.bday, bdiff = diff(by, t); if (bdiff < 0) bdiff = diff((new Date().getFullYear() + 1) + '-' + p.bday, t); if (bdiff <= 14) bday = '<span class="tag hot">birthday ' + (bdiff === 0 ? 'today' : 'in ' + bdiff + 'd') + '</span>'; }
+      return '<div class="item"><div class="txt"><b>' + esc(p.name) + '</b><div class="small muted">Every ' + p.every + ' days · last ' + (p.last ? short(p.last) : 'never') + '</div></div>' + bday + tag +
+        '<button class="tiny primary" data-act="contact" data-id="' + p.id + '">Contacted</button><button class="ghost tiny danger" data-act="del" data-coll="people" data-id="' + p.id + '" aria-label="Remove ' + esc(p.name) + '">✕</button></div>';
+    }).join('');
+    return '<div class="cols"><div class="stack"><section class="panel"><h2>People</h2>' + (items ? '<div class="list">' + items + '</div>' : '<div class="empty">Add the people you want to stay close to.</div>') + '</section></div>' +
+      '<div class="stack"><section class="panel"><h3>Add a person</h3><form data-form="person" class="row">' +
+      '<label class="f" style="flex-basis:100%">Name<input type="text" id="p-name" required maxlength="60" placeholder="e.g. Grandma"></label>' +
+      '<label class="f">Reach out every (days)<input type="number" id="p-every" min="1" max="365" value="14" required></label>' +
+      '<label class="f">Birthday MM-DD (optional)<input type="text" id="p-bday" maxlength="5" pattern="[0-9]{2}-[0-9]{2}" placeholder="03-14"></label>' +
+      '<button class="primary" type="submit">Add person</button></form></section>' + ideas('social') + '</div></div>';
+  }
+
+  function subMoney() {
+    var m = monthMoney(), left = m.income - m.spend - m.save, bp = S.budget ? Math.min(100, Math.round(m.spend / S.budget * 100)) : 0;
+    var cats = Object.keys(m.cats).sort(function (a, b) { return m.cats[b] - m.cats[a]; });
+    var cmax = cats.length ? m.cats[cats[0]] : 1;
+    var catRows = cats.map(function (c) { return '<div><div class="row between small"><span>' + esc(c) + '</span><span class="mono">' + fmt(m.cats[c]) + '</span></div><div class="bar" style="--c:var(--b2)"><i style="width:' + Math.round(m.cats[c] / cmax * 100) + '%"></i></div></div>'; }).join('');
+    var rec = S.money.slice().sort(function (a, b) { return a.date < b.date ? 1 : -1; }).slice(0, 12).map(function (e) {
+      var sign = e.kind === 'income' ? '+' : '-';
+      return '<div class="item"><span class="time" style="width:54px">' + short(e.date) + '</span><div class="txt">' + esc(e.cat) + (e.note ? ' <span class="muted small">· ' + esc(e.note) + '</span>' : '') + '</div>' +
+        '<span class="tag">' + (e.kind === 'save' ? 'saved' : e.kind) + '</span><span class="mono" style="color:' + (e.kind === 'income' ? 'var(--good)' : 'var(--fg)') + '">' + sign + fmt(e.amt) + '</span>' +
+        '<button class="ghost tiny danger" data-act="del" data-coll="money" data-id="' + e.id + '" aria-label="Delete entry">✕</button></div>';
+    }).join('');
+    return '<div class="cols"><div class="stack"><section class="panel"><h2>Money, this month</h2><div class="stats">' +
+      '<div class="stat"><b>' + fmt(m.income) + '</b><span>income</span></div><div class="stat"><b>' + fmt(m.spend) + '</b><span>spent</span></div>' +
+      '<div class="stat"><b>' + fmt(m.save) + '</b><span>saved</span></div><div class="stat"><b style="color:' + (left < 0 ? 'var(--danger)' : 'var(--good)') + '">' + fmt(left) + '</b><span>left over</span></div></div>' +
+      '<div><div class="row between small"><span>Spending budget</span><span class="mono">' + fmt(m.spend) + ' / ' + (S.budget ? fmt(S.budget) : 'not set') + '</span></div><div class="bar" style="--c:' + (bp >= 100 ? 'var(--danger)' : 'var(--b1)') + ';margin-top:6px"><i style="width:' + bp + '%"></i></div></div>' +
+      '<label class="f" style="flex:none;max-width:240px">Monthly budget<input type="number" min="0" step="any" data-set="budget" id="m-budget" value="' + (S.budget || '') + '" placeholder="600"></label></section>' +
+      '<section class="panel"><h3>Add an entry</h3><form data-form="money" class="row">' +
+      '<label class="f">Type<select id="m-kind"><option value="spend">Spend</option><option value="income">Income</option><option value="save">Save</option></select></label>' +
+      '<label class="f">Amount<input type="number" id="m-amt" min="0.01" step="any" required placeholder="25"></label>' +
+      '<label class="f">Category<select id="m-cat">' + CATS.map(function (c) { return '<option>' + c + '</option>'; }).join('') + '</select></label>' +
+      '<label class="f">Date<input type="date" id="m-date" value="' + today() + '" required></label>' +
+      '<label class="f" style="flex-basis:100%">Note<input type="text" id="m-note" maxlength="80" placeholder="Optional"></label>' +
+      '<button class="primary" type="submit">Add entry</button></form></section></div>' +
+      '<div class="stack"><section class="panel"><h3>Where it went</h3>' + (catRows ? '<div class="stack" style="gap:10px">' + catRows + '</div>' : '<div class="empty">No spending logged this month.</div>') + '</section>' + ideas('financial') +
+      '<section class="panel"><h3>Recent</h3>' + (rec ? '<div class="list">' + rec + '</div>' : '<div class="empty">Nothing yet.</div>') + '</section></div></div>';
+  }
+
+  function viewLife() {
+    var subs = [['body', 'Body'], ['mind', 'Mind'], ['people', 'People'], ['money', 'Money']];
+    var seg = '<div class="seg" role="tablist">' + subs.map(function (s) { return '<button data-act="sub" data-sub="' + s[0] + '" aria-pressed="' + (ui.sub === s[0]) + '">' + s[1] + '</button>'; }).join('') + '</div>';
+    var body = ui.sub === 'body' ? subBody() : ui.sub === 'mind' ? subMind() : ui.sub === 'people' ? subPeople() : subMoney();
+    return '<div class="stack">' + seg + body + '</div>';
+  }
+
+  function notifState() { try { return 'Notification' in window ? Notification.permission : 'unsupported'; } catch (e) { return 'unsupported'; } }
+  function viewReminders() {
+    var ns = notifState();
+    var nsText = ns === 'granted' ? 'Notifications are on.' : ns === 'denied' ? 'Notifications are blocked in this browser. Reminders still appear inside Ascension.' : ns === 'unsupported' ? 'This browser does not support notifications. Reminders still appear inside Ascension.' : 'Notifications are off.';
+    var items = S.reminders.slice().sort(function (a, b) { return a.time < b.time ? -1 : 1; }).map(function (r) {
+      var days = !r.days || r.days.length === 7 ? 'Every day' : r.days.slice().sort().map(function (d) { return DOW[d]; }).join(', ');
+      return '<div class="item"><span class="time">' + esc(r.time) + '</span><div class="txt"><b>' + esc(r.text) + '</b><div class="small muted">' + days + '</div></div>' + chip(r.area) +
+        '<button class="tiny" data-act="rem-toggle" data-id="' + r.id + '" aria-pressed="' + r.on + '">' + (r.on ? 'On' : 'Off') + '</button>' +
+        '<button class="ghost tiny danger" data-act="del" data-coll="reminders" data-id="' + r.id + '" aria-label="Delete reminder">✕</button></div>';
+    }).join('');
+    var dayBoxes = [1, 2, 3, 4, 5, 6, 0].map(function (d) { return '<label class="chip" style="--c:var(--b2)"><input type="checkbox" id="r-d' + d + '" checked>' + DOW[d] + '</label>'; }).join('');
+    var timed = S.tasks.filter(function (x) { return x.time && x.remind; }).length;
+    return '<div class="cols"><section class="panel"><h2>Reminders</h2>' + (items ? '<div class="list">' + items + '</div>' : '<div class="empty">No reminders yet.</div>') +
+      '<div class="small muted">' + timed + ' timed task' + (timed === 1 ? '' : 's') + ' also remind you. Reminders ring while Ascension is open on your phone or laptop.</div></section>' +
+      '<div class="stack"><section class="panel"><h3>New reminder</h3><form data-form="reminder" class="row">' +
+      '<label class="f" style="flex-basis:100%">Remind me to<input type="text" id="r-text" required maxlength="100" placeholder="e.g. Take vitamins"></label>' +
+      '<label class="f">Time<input type="time" id="r-time" required value="08:00"></label>' +
+      '<label class="f">Life area<select id="r-area">' + areaOpts('') + '</select></label>' +
+      '<div class="row" style="flex-basis:100%">' + dayBoxes + '</div><button class="primary" type="submit">Add reminder</button></form></section>' +
+      '<section class="panel"><h3>Alerts on this device</h3><div class="small">' + nsText + '</div><div class="row"><button data-act="notif">Turn on notifications</button><button data-act="test">Test alert</button></div>' +
+      '<div class="small muted">Browsers only run reminders while the app is open. For alerts when it is closed, also set a phone alarm for the important ones.</div></section></div></div>';
+  }
+
+  function radar(vals) {
+    var n = S.areas.length, cx = 180, cy = 165, R = 100;
+    var pt = function (i, r) { var a = -Math.PI / 2 + i * 2 * Math.PI / n; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r]; };
+    var rings = [.25, .5, .75, 1].map(function (f) { return '<polygon class="ring" points="' + S.areas.map(function (_, i) { return pt(i, R * f).map(function (v) { return v.toFixed(1); }).join(','); }).join(' ') + '"/>'; }).join('');
+    var axes = S.areas.map(function (_, i) { var p = pt(i, R); return '<line class="axisl" x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) + '" y2="' + p[1].toFixed(1) + '"/>'; }).join('');
+    var shape = '<polygon class="shape" points="' + S.areas.map(function (a, i) { return pt(i, R * Math.max(0.05, vals[a.id])).map(function (v) { return v.toFixed(1); }).join(','); }).join(' ') + '"/>';
+    var dots = S.areas.map(function (a, i) { var p = pt(i, R * Math.max(0.05, vals[a.id])); return '<circle cx="' + p[0].toFixed(1) + '" cy="' + p[1].toFixed(1) + '" r="5" fill="' + a.color + '"/>'; }).join('');
+    var labels = S.areas.map(function (a, i) {
+      var p = pt(i, R + 18), c = Math.cos(-Math.PI / 2 + i * 2 * Math.PI / n), anchor = c > 0.25 ? 'start' : c < -0.25 ? 'end' : 'middle';
+      var nm = a.name.length > 11 ? a.name.slice(0, 10) + '…' : a.name;
+      return '<text x="' + p[0].toFixed(1) + '" y="' + (p[1] + 4).toFixed(1) + '" text-anchor="' + anchor + '">' + esc(nm) + '</text>';
+    }).join('');
+    return '<svg class="radar" viewBox="0 0 360 330" role="img" aria-label="Life balance chart, last 7 days">' + rings + axes + shape + dots + labels + '</svg>';
+  }
+
+  function viewInsights() {
+    var ev = events(), xp = ev.reduce(function (a, e) { return a + e.xp; }, 0), li = levelInfo(xp), wk = areaWeek(ev), vals = {};
+    S.areas.forEach(function (a) { vals[a.id] = Math.min(1, wk[a.id] / WEEK_TARGET); });
+    var days = lastDays(14), dxp = days.map(function (d) { return ev.filter(function (e) { return e.d === d; }).reduce(function (a, e) { return a + e.xp; }, 0); });
+    var tasksDone = S.tasks.reduce(function (a, t) { return a + (t.repeat ? (t.doneDates || []).length : (t.done ? 1 : 0)); }, 0);
+    var bars = S.areas.map(function (a) { return '<div><div class="row between small"><span>' + chip(a.id) + '</span><span class="mono">' + wk[a.id] + ' / ' + WEEK_TARGET + ' XP</span></div><div class="bar" style="--c:' + a.color + ';margin-top:6px"><i style="width:' + Math.round(vals[a.id] * 100) + '%"></i></div></div>'; }).join('');
+    var areaRows = S.areas.map(function (a) { return '<div class="item">' + chip(a.id) + '<span class="txt"></span>' + (a.core ? '<span class="tag">built in</span>' : '<button class="ghost tiny danger" data-act="del-area" data-id="' + a.id + '">Remove</button>') + '</div>'; }).join('');
+    var sw = PALETTE.map(function (c, i) { return '<label style="--c:' + c + '"><input type="radio" name="a-color" value="' + c + '"' + (i === 4 ? '' : '') + (i === S.areas.length % PALETTE.length ? ' checked' : '') + ' aria-label="Colour ' + (i + 1) + '"></label>'; }).join('');
+    var hasEx = [S.tasks, S.goals, S.workouts, S.reminders, S.checkins, S.people, S.money].some(function (l) { return l.some(function (x) { return x.ex; }); });
+    var th = ''; try { th = localStorage.getItem(THEME_KEY) || ''; } catch (e) {}
+    return '<div class="cols"><div class="stack"><section class="panel"><h2>Life balance</h2><div class="small muted">XP earned in each area over the last 7 days. A full ring is ' + WEEK_TARGET + ' XP.</div>' + radar(vals) + '<div class="stack" style="gap:12px">' + bars + '</div></section>' +
+      '<section class="panel"><h3>XP per day, last 14 days</h3>' + chart(dxp, 'XP earned per day', Math.max(40, Math.max.apply(null, dxp)), function (v) { return v; }, days) + '</section></div>' +
+      '<div class="stack"><section class="panel"><h3>Your climb</h3><div class="stats"><div class="stat"><b>' + li.L + '</b><span>level, ' + li.rank + '</span></div><div class="stat"><b>' + xp + '</b><span>total XP</span></div><div class="stat"><b>' + streakOf(ev) + '</b><span>day streak</span></div><div class="stat"><b>' + tasksDone + '</b><span>tasks completed</span></div></div></section>' +
+      '<section class="panel"><h3>Life areas</h3><div class="list">' + areaRows + '</div><form data-form="area" class="row"><label class="f" style="flex-basis:100%">Add an area (e.g. Spiritual, Family, Learning)<input type="text" id="a-name" maxlength="24" required placeholder="Area name"></label><div class="swatches" role="radiogroup" aria-label="Colour">' + sw + '</div><button class="primary" type="submit">Add area</button></form></section>' +
+      '<section class="panel"><h3>Settings</h3><div class="row"><label class="f">Your name<input type="text" id="s-name" data-set="name" maxlength="30" value="' + esc(S.settings.name) + '" placeholder="Optional"></label>' +
+      '<label class="f">Currency symbol<input type="text" id="s-cur" data-set="cur" maxlength="4" value="' + esc(S.settings.cur) + '"></label></div>' +
+      '<label class="row small" style="gap:8px"><input type="checkbox" id="s-sound" data-set="sound"' + (S.settings.sound ? ' checked' : '') + '> Play a sound with reminders</label>' +
+      '<div class="row"><span class="small muted">Theme</span><button class="tiny" data-act="theme-set" data-t="" aria-pressed="' + (th === '') + '">Auto</button><button class="tiny" data-act="theme-set" data-t="light" aria-pressed="' + (th === 'light') + '">Light</button><button class="tiny" data-act="theme-set" data-t="dark" aria-pressed="' + (th === 'dark') + '">Dark</button></div></section>' +
+      syncPanel() +
+      '<section class="panel"><h3>Backup</h3><div class="small muted">A manual copy of everything, useful as a safety net or to give a friend a starter setup.</div>' +
+      '<div class="row"><button data-act="export">Create backup text</button><button data-act="import">Restore from text below</button></div>' +
+      '<textarea class="mono" id="backup" aria-label="Backup text" placeholder="Backup text appears here. Paste a backup here to restore it.">' + esc(ui.exportText) + '</textarea>' +
+      '<div class="row">' + (ui.exportText ? '<button class="tiny" data-act="copy">Copy text</button>' : '') + (hasEx ? '<button class="tiny" data-act="clear-ex">Remove example data</button>' : '') +
+      (ui.armed ? '<button class="tiny danger" data-act="reset-yes">Yes, erase everything</button><button class="tiny ghost" data-act="reset-no">Cancel</button>' : '<button class="tiny ghost danger" data-act="reset">Erase all data</button>') + '</div><div id="msg" class="small muted" role="status"></div></section></div></div>';
+  }
+
+  /* ---------- render ---------- */
+  function render() {
+    var saved = {}, y = window.scrollY;
+    document.querySelectorAll('#view [id]').forEach(function (el) {
+      if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') saved[el.id] = el.type === 'checkbox' ? el.checked : el.value;
+    });
+    var v = ui.tab === 'today' ? viewToday() : ui.tab === 'goals' ? viewGoals() : ui.tab === 'life' ? viewLife() : ui.tab === 'reminders' ? viewReminders() : viewInsights();
+    $('#view').innerHTML = v;
+    Object.keys(saved).forEach(function (id) {
+      var el = document.getElementById(id); if (!el || id === 'backup' || el.hasAttribute('data-plan') || el.hasAttribute('data-set')) return;
+      if (ui.prefill && id === 'w-type') return;
+      if (el.type === 'checkbox') el.checked = saved[id]; else if (el.type !== 'radio') el.value = saved[id];
+    });
+    ui.prefill = null;
+    $('#nav').innerHTML = TABS.map(function (t) {
+      return '<button data-act="tab" data-tab="' + t[0] + '"' + (t[0] === ui.tab ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + t[2] + '</svg>' + t[1] + '</button>';
+    }).join('');
+    var li = levelInfo(events().reduce(function (a, e) { return a + e.xp; }, 0));
+    $('#side-foot').textContent = 'Level ' + li.L + ' · ' + li.rank;
+    $('#today-label').textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
+    window.scrollTo(0, y);
+  }
+  function go(t) { ui.tab = t; try { history.replaceState(null, '', '#' + t); } catch (e) {} render(); window.scrollTo(0, 0); }
+  function msg(m) { var e = $('#msg'); if (e) e.textContent = m; }
+  function setTheme(t) {
+    try { if (t) localStorage.setItem(THEME_KEY, t); else localStorage.removeItem(THEME_KEY); } catch (e) {}
+    if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
+  }
+  try { var th0 = localStorage.getItem(THEME_KEY); if (th0) document.documentElement.setAttribute('data-theme', th0); } catch (e) {}
+
+  /* ---------- events ---------- */
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-act]'); if (!b) return;
+    var a = b.getAttribute('data-act'), id = b.getAttribute('data-id'), t = today();
+    if (a === 'tab') return go(b.getAttribute('data-tab'));
+    if (a === 'sub') { ui.sub = b.getAttribute('data-sub'); render(); return; }
+    if (a === 'focus-task') { var ti = document.getElementById('t-text'); if (ti) { ti.scrollIntoView({ behavior: 'smooth', block: 'center' }); ti.focus(); } return; }
+    if (a === 'sample') { S = seed(); save(); render(); toast('Sample data loaded. Remove it any time in Insights.'); return; }
+    if (a === 'gfilter') { ui.gfilter = b.getAttribute('data-area'); render(); return; }
+    if (a === 'theme') { var cur = document.documentElement.getAttribute('data-theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); setTheme(cur === 'dark' ? 'light' : 'dark'); render(); return; }
+    if (a === 'theme-set') { setTheme(b.getAttribute('data-t')); render(); return; }
+    if (a === 'toggle' || a === 'al-done') {
+      var k = S.tasks.filter(function (x) { return x.id === id; })[0]; if (!k) return;
+      if (k.repeat) { k.doneDates = k.doneDates || []; var i = k.doneDates.indexOf(t); if (i > -1) k.doneDates.splice(i, 1); else k.doneDates.push(t); }
+      else { k.done = !k.done; k.doneOn = k.done ? t : null; }
+      if (a === 'al-done') alerts = alerts.filter(function (x) { return x.k !== b.getAttribute('data-k'); });
+      renderAlerts();
+    } else if (a === 'al-ok') { alerts = alerts.filter(function (x) { return x.k !== b.getAttribute('data-k'); }); renderAlerts(); return; }
+    else if (a === 'al-snz') {
+      var kk = b.getAttribute('data-k'), item = alerts.filter(function (x) { return x.k === kk; })[0];
+      if (item) { snoozed.push({ d: item, until: Date.now() + 600000 }); alerts = alerts.filter(function (x) { return x.k !== kk; }); renderAlerts(); toast('Snoozed for 10 minutes.'); }
+      return;
+    }
+    else if (a === 'del') { var c = b.getAttribute('data-coll'); S[c] = S[c].filter(function (x) { return x.id !== id; }); }
+    else if (a === 'del-area') { S.areas = S.areas.filter(function (x) { return x.id !== id; }); if (ui.gfilter === id) ui.gfilter = 'all'; }
+    else if (a === 'goal-add') {
+      var g = S.goals.filter(function (x) { return x.id === id; })[0], inp = document.getElementById('gi-' + id), v = inp ? num(inp.value) : 0;
+      if (!g || !v) return; g.current = Math.max(0, g.current + v); g.log = g.log || []; g.log.push({ d: t, a: v }); toast(g.title + ' updated.');
+    } else if (a === 'mood') {
+      var ci = S.checkins.filter(function (x) { return x.date === t; })[0]; if (!ci) { ci = { date: t, mood: 0, sleep: 0, note: '' }; S.checkins.push(ci); } ci.mood = +b.getAttribute('data-v'); toast('Check-in saved.');
+    } else if (a === 'idea') {
+      S.tasks.push({ id: uid(), text: b.getAttribute('data-text'), area: b.getAttribute('data-area'), prio: 2, time: '', repeat: true, created: t, doneDates: [] }); toast('Added to Today as a daily habit.');
+    } else if (a === 'contact') {
+      var p = S.people.filter(function (x) { return x.id === id; })[0]; if (!p) return; p.log = p.log || []; if (p.log.indexOf(t) < 0) p.log.push(t); p.last = t; toast('Logged. Nice work staying connected.');
+    } else if (a === 'rem-toggle') { var r = S.reminders.filter(function (x) { return x.id === id; })[0]; if (r) r.on = !r.on; }
+    else if (a === 'log-planned') { ui.prefill = { type: b.getAttribute('data-type') }; ui.tab = 'life'; ui.sub = 'body'; save(); render(); window.scrollTo(0, 0); return; }
+    else if (a === 'notif') { try { Notification.requestPermission().then(function () { render(); }, function () { render(); }); } catch (x) { toast('Notifications are not available here.'); } return; }
+    else if (a === 'test') { alerts.push({ k: 'test' + Date.now(), id: '', text: 'This is how a reminder looks.', area: S.areas[0].id, time: new Date().toTimeString().slice(0, 5) }); notify('This is how a reminder looks.'); beep(); renderAlerts(); return; }
+    else if (a === 'export') { ui.exportText = JSON.stringify(S); render(); return; }
+    else if (a === 'copy') {
+      var ta = $('#backup'); ta.select();
+      try { navigator.clipboard.writeText(ta.value).then(function () { msg('Copied.'); }, function () { msg('Text selected. Press Ctrl+C or long-press to copy.'); }); } catch (x) { msg('Text selected. Press Ctrl+C or long-press to copy.'); }
+      return;
+    } else if (a === 'import') {
+      try { var o = JSON.parse($('#backup').value); if (!o || !Array.isArray(o.tasks) || !Array.isArray(o.goals)) throw 0; S = normalize(o); ui.exportText = ''; toast('Backup restored.'); }
+      catch (x) { msg('That text is not a valid backup. Create a backup first, then paste the whole text.'); return; }
+    } else if (a === 'clear-ex') {
+      ['tasks', 'goals', 'workouts', 'reminders', 'checkins', 'people', 'money'].forEach(function (n) { S[n] = S[n].filter(function (x) { return !x.ex; }); }); S.examples = false;
+    } else if (a === 'reset') { ui.armed = true; render(); return; }
+    else if (a === 'reset-no') { ui.armed = false; render(); return; }
+    else if (a === 'reset-yes') { S = empty(); ui.armed = false; ui.exportText = ''; }
+    save(); render();
+  });
+
+  document.addEventListener('change', function (e) {
+    var el = e.target, p = el.getAttribute && el.getAttribute('data-plan');
+    if (p !== null && p !== undefined) { S.plan[p] = el.value; save(); render(); return; }
+    var s = el.getAttribute && el.getAttribute('data-set');
+    if (s) {
+      if (s === 'budget') S.budget = num(el.value); else if (s === 'sound') S.settings.sound = el.checked; else S.settings[s] = el.value.trim();
+      save(); render();
+    }
+  });
+
+  document.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var f = e.target.getAttribute('data-form'), t = today(), v = function (id) { return document.getElementById(id).value.trim(); };
+    if (f === 'task') {
+      if (!v('t-text')) return;
+      var rep = document.getElementById('t-repeat').checked;
+      var tk = { id: uid(), text: v('t-text'), area: v('t-area') || S.areas[0].id, prio: +v('t-prio') || 2, time: v('t-time'), remind: document.getElementById('t-remind').checked && !!v('t-time'), repeat: rep };
+      if (rep) { tk.created = t; tk.doneDates = []; } else { tk.date = t; tk.done = false; }
+      S.tasks.push(tk); ['t-text', 't-time'].forEach(function (i) { document.getElementById(i).value = ''; });
+      document.getElementById('t-repeat').checked = false; document.getElementById('t-remind').checked = false;
+    } else if (f === 'goal') {
+      var tg = num(v('g-target')); if (!v('g-title') || !tg) return;
+      S.goals.push({ id: uid(), title: v('g-title'), area: v('g-area') || S.areas[0].id, target: tg, unit: v('g-unit'), current: 0, due: v('g-due'), log: [] });
+      ['g-title', 'g-target', 'g-unit', 'g-due'].forEach(function (i) { document.getElementById(i).value = ''; });
+    } else if (f === 'workout') {
+      var mn = num(v('w-min')); if (!mn) return; var ty = v('w-type');
+      S.workouts.push({ id: uid(), type: ty, date: v('w-date') || t, min: mn, km: DIST[ty] ? num(v('w-km')) : 0, note: v('w-note') });
+      ['w-min', 'w-km', 'w-note'].forEach(function (i) { document.getElementById(i).value = ''; }); toast('Workout saved.');
+    } else if (f === 'checkin') {
+      var ci = S.checkins.filter(function (x) { return x.date === t; })[0]; if (!ci) { ci = { date: t, mood: 3, sleep: 0, note: '' }; S.checkins.push(ci); }
+      ci.sleep = num(v('ci-sleep')); ci.note = v('ci-note'); toast('Check-in saved.');
+    } else if (f === 'person') {
+      var bd = v('p-bday'); if (bd && !/^\d{2}-\d{2}$/.test(bd)) bd = '';
+      S.people.push({ id: uid(), name: v('p-name'), every: Math.max(1, Math.round(num(v('p-every'))) || 14), last: '', bday: bd, log: [] });
+      ['p-name', 'p-bday'].forEach(function (i) { document.getElementById(i).value = ''; });
+    } else if (f === 'money') {
+      var am = num(v('m-amt')); if (!am) return;
+      S.money.push({ id: uid(), date: v('m-date') || t, kind: v('m-kind'), amt: am, cat: v('m-cat'), note: v('m-note') });
+      ['m-amt', 'm-note'].forEach(function (i) { document.getElementById(i).value = ''; });
+    } else if (f === 'reminder') {
+      var days = [0, 1, 2, 3, 4, 5, 6].filter(function (d) { return document.getElementById('r-d' + d).checked; }); if (!days.length || !v('r-text')) return;
+      S.reminders.push({ id: uid(), text: v('r-text'), time: v('r-time'), days: days, area: v('r-area') || S.areas[0].id, on: true });
+      document.getElementById('r-text').value = ''; toast('Reminder added.'); setTimeout(tick, 50);
+    } else if (f === 'area') {
+      var nm = v('a-name'); if (!nm) return; var col = e.target.querySelector('input[name="a-color"]:checked');
+      S.areas.push({ id: 'c_' + uid(), name: nm, color: col ? col.value : PALETTE[0] }); document.getElementById('a-name').value = ''; toast(nm + ' added as a life area.');
+    }
+    save(); render();
+  });
+  window.addEventListener('hashchange', function () { var h = location.hash.replace('#', ''); if (TABS.some(function (x) { return x[0] === h; }) && h !== ui.tab) { ui.tab = h; render(); } });
+
+  render();
+  tick();
+  startSync();
+  scheduleNative();
+  setInterval(tick, 15000);
+  setInterval(function () { if (ui.tab === 'today') { var a = document.activeElement; if (!a || a === document.body) render(); } }, 60000);
+})();
+</script>
+
+</body>
+</html>
