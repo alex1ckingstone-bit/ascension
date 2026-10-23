@@ -1,0 +1,40 @@
+{
+  "name": "ascension",
+  "productName": "Ascension",
+  "version": "2.0.0",
+  "description": "Ascension: your daily progress system for body, mind, people and money.",
+  "author": "Ascension",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.0",
+    "@capacitor/assets": "^3.0.5",
+    "@capacitor/cli": "^6.2.0",
+    "@capacitor/core": "^6.2.0",
+    "@capacitor/local-notifications": "^6.1.0",
+    "electron": "^33.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.ascension.app",
+    "productName": "Ascension",
+    "artifactName": "Ascension-Setup-${version}.${ext}",
+    "directories": { "output": "dist" },
+    "files": ["main.js", "package.json", "www/**/*", "build/icon.png"],
+    "win": {
+      "target": "nsis",
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Ascension"
+    }
+  }
+}
