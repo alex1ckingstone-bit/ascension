@@ -21,7 +21,7 @@
   "build": {
     "appId": "com.ascension.app",
     "productName": "Ascension",
-    "artifactName": "Ascension-Setup-${version}.${ext}",
+    "artifactName": "Ascension-Setup.${ext}",
     "directories": { "output": "dist" },
     "files": ["main.js", "package.json", "www/**/*", "build/icon.png"],
     "win": {

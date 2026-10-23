@@ -217,10 +217,12 @@ nav .links { grid-template-columns: repeat(var(--tabs, 5), 1fr); }
 .lesson-body h4 { font-family: var(--display); font-size: 17px; margin: 1em 0 .4em; }
 .reply { border-left: 2px solid var(--line); padding: 4px 0 4px 12px; font-size: 14px; overflow-wrap: anywhere; }
 textarea.tall { min-height: 220px; }
-.gate { position: fixed; inset: 0; z-index: 30; overflow: auto; background: var(--bg); display: flex; align-items: flex-start; justify-content: center; padding: max(24px, 6vh) 16px 40px; }
+.gate { color-scheme: dark; --bg: #0B0F17; --surface: #141A25; --surface2: #1B2331; --fg: #F3F5F9; --muted: #99A4B7; --line: #263044; color: var(--fg); position: fixed; inset: 0; z-index: 30; overflow: auto; background: linear-gradient(rgba(5,6,22,.55), rgba(5,6,22,.93) 62%), url(hero.jpg) center 12% / cover no-repeat, #0B0F17; display: flex; align-items: flex-start; justify-content: center; padding: max(24px, 6vh) 16px 40px; }
 .gate .card { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px; }
 .gate .brand { justify-content: center; font-size: 18px; }
 .gate .brand svg { width: 40px; height: 40px; }
+.gate .brand-icon { width: 72px; height: 72px; border-radius: 18px; margin: 0 auto; display: block; box-shadow: 0 0 28px rgba(122,92,255,.55); }
+.gate .brand-line { text-align: center; font-family: var(--display); text-transform: uppercase; letter-spacing: .28em; font-size: 11px; color: #bba9ff; margin-top: -6px; }
 .gate .tagline { text-align: center; color: var(--muted); }
 .gate h2 { text-align: center; }
 .linkbtn { background: none; border: 0; padding: 0; min-height: 0; color: var(--b2); text-decoration: underline; font-weight: 600; cursor: pointer; }
@@ -237,8 +239,60 @@ details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted);
 .hist .item { padding: 6px 0; }
 @media (max-width: 899px) { .main .top .acct { display: none; } }
 
+/* Tips that appear, stay a few seconds, then fade away */
+.hint { position: fixed; left: 50%; bottom: calc(142px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 8px); z-index: 19; width: min(440px, calc(100vw - 32px)); display: flex; gap: 10px; align-items: flex-start; background: var(--surface2); color: var(--fg); border: 1px solid var(--line); border-left: 4px solid var(--b2); border-radius: 14px; padding: 12px 8px 12px 14px; font-size: 14px; line-height: 1.45; box-shadow: 0 10px 30px rgba(0,0,0,.35); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s; }
+.hint.show { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, 0); transition-delay: 0s; }
+.hint .hint-ic { color: var(--b2); font-size: 16px; line-height: 1.3; }
+.hint #hint-t { flex: 1; }
+.hint button { border: 0; background: transparent; color: var(--muted); font-size: 22px; line-height: 1; min-width: 36px; min-height: 36px; margin: -6px 0; cursor: pointer; }
+@media (min-width: 900px) { .hint { left: calc(50% + 130px); bottom: 84px; } }
+@media (prefers-reduced-motion: reduce) { .hint, .hint.show { transition: none; transform: translate(-50%, 0); } }
+
+/* Pillar pictures, banners and the climber photo */
+.banner, .hero-photo, .pcard { position: relative; display: block; overflow: hidden; border-radius: 16px; border: 1px solid var(--line); background: #070a1c; color: #fff; }
+.banner { margin-bottom: 16px; height: 148px; }
+.banner.big { margin-bottom: 0; height: 190px; }
+.banner .scene, .pcard .scene { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.banner::after, .hero-photo::after, .pcard::after { content: ""; position: absolute; inset: 0; background: linear-gradient(0deg, rgba(5,6,20,.82) 0%, rgba(5,6,20,.25) 55%, rgba(5,6,20,0) 100%); pointer-events: none; }
+.bn-cap, .hp-cap, .pc-cap { position: absolute; z-index: 1; left: 14px; right: 14px; bottom: 12px; display: flex; align-items: center; gap: 12px; }
+.bn-cap b, .hp-cap b, .pc-cap b { display: block; font-family: var(--display); text-transform: uppercase; letter-spacing: .14em; font-size: 15px; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+.bn-cap span, .hp-cap span, .pc-cap i { display: block; font-style: normal; font-size: 13px; color: #d9d6f5; text-shadow: 0 1px 8px rgba(0,0,0,.6); }
+.medal { flex: none; width: var(--s, 44px); height: var(--s, 44px); border-radius: 50%; display: grid; place-items: center; background: rgba(20,14,60,.72); border: 1.5px solid #9a86ff; box-shadow: 0 0 14px rgba(122,92,255,.6); }
+.medal svg { width: 56%; height: 56%; stroke: #e4dcff; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.hero-photo { height: 220px; margin-bottom: 16px; }
+.hero-photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 24%; }
+.hero-photo .hp-cap { display: block; text-align: center; bottom: 14px; }
+.hero-photo .hp-cap b { font-size: 14px; letter-spacing: .16em; }
+.hero-photo .hp-cap span { font-family: var(--display); text-transform: uppercase; letter-spacing: .3em; font-size: 15px; color: #cbbcff; text-shadow: 0 0 14px rgba(150,120,255,.9); }
+.hero-intro .hero-photo { margin-bottom: 0; }
+.pgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.pcard { height: 128px; padding: 0; text-align: left; cursor: pointer; font: inherit; transition: transform .15s ease, border-color .15s ease; }
+.pcard:hover { transform: translateY(-2px); border-color: var(--c); }
+.pcard:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.pcard .pc-cap { bottom: 14px; gap: 10px; }
+.pcard .pc-cap b { font-size: 13px; }
+.pcard .pc-cap i { font-size: 12px; }
+.pc-bar { position: absolute; z-index: 1; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255,255,255,.12); }
+.pc-bar i { display: block; height: 100%; background: var(--c); box-shadow: 0 0 10px var(--c); }
+.gate-bg { position: absolute; inset: 0; z-index: -1; background: #05061a center 18% / cover no-repeat; opacity: .5; }
+@media (prefers-reduced-motion: reduce) { .pcard { transition: none; } .pcard:hover { transform: none; } }
+
+@media (min-width: 700px) { .hero-photo { height: 320px; } .hero-photo img { object-position: 50@media (min-width: 700px) { .hero-photo { height: 320px; } .hero-photo img { object-position: 50% 6%; } }
+
 </style>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ascension">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script src="config.js"></script>
+<script>
+// Only the hosted web version registers the offline helper (not the Android or Windows apps).
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !window.Capacitor) {
+  window.addEventListener('load', function () { try { navigator.serviceWorker.register('sw.js'); } catch (e) {} });
+}
+</script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="asc" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF6A3D"/><stop offset="1" stop-color="#F2B93B"/></linearGradient></defs></svg>
@@ -258,6 +312,7 @@ details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted);
   <main id="view"></main>
 </div>
 </div>
+<div class="hint" id="hint" role="status" aria-live="polite"><span class="hint-ic" aria-hidden="true">✦</span><span id="hint-t"></span><button data-act="hint-x" aria-label="Dismiss tip">×</button></div>
 <div class="toast" id="toast" hidden></div>
 <script>
 /* Ascension engine: pure functions only (no screen, no network). Unit-tested in node. */
@@ -295,11 +350,16 @@ details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted);
   /* ---------- state shape ---------- */
   function baseAreas() {
     return [
-      { id: 'physical', name: 'Physical', color: '#FF6A3D', core: 1 },
-      { id: 'mental', name: 'Mental', color: '#A78BFA', core: 1 },
+      { id: 'physical', name: 'Fitness', color: '#FF6A3D', core: 1 },
+      { id: 'mental', name: 'Mentality', color: '#A78BFA', core: 1 },
       { id: 'social', name: 'Social', color: '#2EC4B6', core: 1 },
-      { id: 'financial', name: 'Financial', color: '#F2B93B', core: 1 },
-      { id: 'career', name: 'Career', color: '#4DA3FF', core: 1 }
+      { id: 'financial', name: 'Money', color: '#F2B93B', core: 1 },
+      { id: 'career', name: 'Career', color: '#4DA3FF', core: 1 },
+      { id: 'knowledge', name: 'Knowledge', color: '#818CF8', core: 1 },
+      { id: 'health', name: 'Health', color: '#34D399', core: 1 },
+      { id: 'lifestyle', name: 'Lifestyle', color: '#F472B6', core: 1 },
+      { id: 'spiritual', name: 'Spirituality', color: '#C084FC', core: 1 },
+      { id: 'growth', name: 'Personal Growth', color: '#22D3EE', core: 1 }
     ];
   }
   function empty(today) {
@@ -314,6 +374,11 @@ details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted);
     o.settings = Object.assign(b.settings, o.settings);
     if (!Array.isArray(o.areas) || !o.areas.length) o.areas = baseAreas();
     o.areas.forEach(function (a) { if (!/^#[0-9a-fA-F]{6}$/.test(a.color || '')) a.color = '#FF6A3D'; });
+    // every copy carries the same ten built-in life areas (older copies get the new ones added and the new names)
+    baseAreas().forEach(function (b) {
+      var f = o.areas.filter(function (a) { return a.id === b.id; })[0];
+      if (!f) o.areas.push(b); else { f.core = 1; f.name = b.name; }
+    });
     if (!o.tomb || typeof o.tomb !== 'object') o.tomb = {};
     if (!o.rest || typeof o.rest !== 'object') o.rest = {};
     if (!/^\d{4}-\d{2}-\d{2}$/.test(o.startDate || '')) o.startDate = today;
@@ -751,7 +816,12 @@ details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted);
     mental: ['Meditate for 10 minutes', 'Read 15 pages', 'Write in a journal', 'No phone for the first hour'],
     social: ['Message a friend', 'Call a family member', 'Plan a meetup', 'Thank someone today'],
     financial: ['Log today’s spending', 'Check account balance', 'Move money to savings', 'Review subscriptions'],
-    career: ['90 minutes of deep work', 'Learn one new skill', 'Update CV or portfolio', 'Reach out to a mentor']
+    career: ['90 minutes of deep work', 'Learn one new skill', 'Update CV or portfolio', 'Reach out to a mentor'],
+    knowledge: ['Read 15 pages', 'Watch one lesson', 'Write down one thing you learned', 'Learn 5 new words'],
+    health: ['Sleep 8 hours', 'Eat a proper breakfast', 'Walk for 10 minutes after a meal', 'No sugary drinks today'],
+    lifestyle: ['Try something new this week', 'Plan a weekend outing', 'Tidy your space for 10 minutes', 'Cook a new meal'],
+    spiritual: ['5 minutes of stillness', 'Write 3 things you are grateful for', 'Read something that centres you', 'Walk without your phone'],
+    growth: ['Write one lesson from today', 'Do one thing that scares you', 'Review your goals', 'Ask for honest feedback']
   };
 
   var pad = E.pad, key = E.key, parse = E.parse, shift = E.shift, diff = E.diff, uid = E.uid, num = E.num;
@@ -771,7 +841,7 @@ details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted);
 
   /* ---------- who is using the app ---------- */
   var acct = { id: 'guest', email: '', handle: '', admin: false, guest: true, ready: true, hasProfile: false, share: true };
-  var ui = { tab: 'today', sub: 'body', psub: 'trackers', csub: 'learn', msub: 'reminders', crsub: 'members', gfilter: 'all', exportText: '', armed: false, guest: false, gate: '', gateMsg: '', busy: false, lesson: '', topic: 'all', feedKind: 'all', openPost: '', open: {}, member: '', hideYest: '' };
+  var ui = { tab: 'today', sub: 'pillars', pillar: '', psub: 'trackers', csub: 'learn', msub: 'reminders', crsub: 'members', gfilter: 'all', exportText: '', armed: false, guest: false, gate: '', gateMsg: '', busy: false, lesson: '', topic: 'all', feedKind: 'all', openPost: '', open: {}, member: '', hideYest: '' };
   var TABS_BASE = [
     ['today', 'Today', '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'],
     ['progress', 'Progress', '<path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/>'],
@@ -889,6 +959,210 @@ details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted);
       else { closeList(); out.push('<p>' + esc(ln) + '</p>'); }
     });
     closeList(); return out.join('');
+  }
+
+  /* ---------- the ten pillars: scene artwork, icons and taglines ---------- */
+  var PILLARS = [
+    { id: 'physical', name: 'Fitness', tag: 'A stronger you. Every day.', art: 'fitness', go: ['life', 'body'], goText: 'Open workouts' },
+    { id: 'mental', name: 'Mentality', tag: 'A calmer mind. A sharper you.', art: 'mentality', go: ['life', 'mind'], goText: 'Open check-ins and journal' },
+    { id: 'social', name: 'Social', tag: 'Better connections. Bigger opportunities.', art: 'social', go: ['life', 'people'], goText: 'Open people' },
+    { id: 'financial', name: 'Money', tag: 'More freedom. More choices.', art: 'money', go: ['life', 'money'], goText: 'Open money' },
+    { id: 'career', name: 'Career', tag: 'Build the future you want.', art: 'career', go: ['progress', 'trackers'], goText: 'Open trackers' },
+    { id: 'knowledge', name: 'Knowledge', tag: 'Learn today. Lead tomorrow.', art: 'knowledge', go: ['community', 'learn'], goText: 'Open lessons' },
+    { id: 'health', name: 'Health', tag: 'More energy. More life.', art: 'health', go: ['progress', 'trackers'], goText: 'Open trackers' },
+    { id: 'lifestyle', name: 'Lifestyle', tag: 'Experience more. Live fully.', art: 'lifestyle', go: ['progress', 'goals'], goText: 'Open goals' },
+    { id: 'spiritual', name: 'Spirituality', tag: 'Higher awareness. Deeper purpose.', art: 'spiritual', go: ['life', 'mind'], goText: 'Open check-ins and journal' },
+    { id: 'growth', name: 'Personal Growth', tag: 'A better you. In every way.', art: 'growth', go: ['progress', 'growth'], goText: 'Open growth' }
+  ];
+  function pillar(areaId) { return PILLARS.filter(function (p) { return p.id === areaId; })[0] || null; }
+
+  /* small line icons for the round medals (24 x 24) */
+  var MEDAL = {
+    fitness: '<path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/>',
+    mentality: '<path d="M9.5 4.5a3 3 0 0 0-3 3 3 3 0 0 0-2 2.8 3 3 0 0 0 1.5 2.6 3 3 0 0 0 2 3.6 2.7 2.7 0 0 0 5.2-.6V6.6a2.2 2.2 0 0 0-3.7-2.1zM14.5 4.5a3 3 0 0 1 3 3 3 3 0 0 1 2 2.8 3 3 0 0 1-1.5 2.6 3 3 0 0 1-2 3.6 2.7 2.7 0 0 1-2.5 1.6"/>',
+    social: '<circle cx="12" cy="8" r="3"/><circle cx="5.5" cy="10" r="2.2"/><circle cx="18.5" cy="10" r="2.2"/><path d="M6.5 19v-1.5a5.5 5.5 0 0 1 11 0V19M1.5 17.5a4 4 0 0 1 3.5-3.8M22.5 17.5a4 4 0 0 0-3.5-3.8"/>',
+    money: '<path d="M4 18l5-5 3.5 3.5L20 8.5M14.5 8H20v5.5"/>',
+    career: '<rect x="3.5" y="7.5" width="17" height="12" rx="2"/><path d="M9 7.5V6a1.5 1.5 0 0 1 1.5-1.5h3A1.5 1.5 0 0 1 15 6v1.5M3.5 13h17"/>',
+    knowledge: '<path d="M12 6.5C10 5 7 4.5 3.5 5v13c3.5-.5 6.5 0 8.5 1.5 2-1.500 5-2 8.500-1.500V5c-3.500-.5-6.500 0-8.500 1.500zM12 6.500v13"/>',
+    health: '<path d="M12 20s-7.500-4.500-7.500-10A4.300 4.300 0 0 1 12 7.300 4.300 4.300 0 0 1 19.500 10c0 5.500-7.500 10-7.500 10z"/><path d="M6 12h3l1.500-2.500L13 14l1.500-2H18"/>',
+    lifestyle: '<path d="M21 4l-8 16-2.500-6.500L4 11z"/><path d="M10.500 13.500L21 4"/>',
+    spiritual: '<path d="M12 18c-4.500 0-7.500-2.500-8.500-6 3 .200 5.500 1.500 8.500 6zM12 18c4.500 0 7.500-2.500 8.500-6-3 .200-5.500 1.500-8.500 6zM12 18C9.500 14.500 9.500 8.500 12 4.500c2.500 4 2.500 10 0 13.500z"/>',
+    growth: '<path d="M20 12a8 8 0 0 1-13.700 5.600M4 12A8 8 0 0 1 17.700 6.400"/><path d="M17.800 3v3.500h-3.500M6.200 21v-3.500h3.500"/>',
+    brand: '<path d="M12 3.500l8 16.500h-4.500L12 12.500 8.500 20H4z"/>'
+  };
+  function medal(id, size) {
+    return '<span class="medal" style="--s:' + (size || 44) + 'px"><svg viewBox="0 0 24 24" aria-hidden="true">' + (MEDAL[id] || MEDAL.brand) + '</svg></span>';
+  }
+
+  /* scenes: 400 x 160, drawn in the poster's violet-and-sunrise style */
+  function sceneStars(n, seed, maxY) {
+    var s = '', x = seed; for (var i = 0; i < n; i++) { x = (x * 9301 + 49297) % 233280; var px = (x / 233280) * 400; x = (x * 9301 + 49297) % 233280; var py = (x / 233280) * maxY; s += '<circle cx="' + px.toFixed(0) + '" cy="' + py.toFixed(0) + '" r="' + (i % 4 === 0 ? 1.3 : 0.8) + '" fill="#fff" opacity="' + (0.35 + (i % 5) * 0.12).toFixed(2) + '"/>'; }
+    return s;
+  }
+  function skyline(x0, x1, base, seed, col, lit) {
+    var s = '', x = x0, r = seed; while (x < x1) { r = (r * 9301 + 49297) % 233280; var w = 12 + (r % 16), h = 18 + ((r >> 3) % 50); s += '<rect x="' + x + '" y="' + (base - h) + '" width="' + w + '" height="' + h + '" fill="' + col + '"/>'; if (lit) for (var k = 0; k < Math.floor(h / 9); k++) { r = (r * 9301 + 49297) % 233280; if (r % 3) s += '<rect x="' + (x + 2 + (r % Math.max(1, w - 6))) + '" y="' + (base - h + 4 + k * 8) + '" width="2" height="2" fill="#FFD27A" opacity=".85"/>'; } x += w + 2; }
+    return s;
+  }
+  function man(x, y, h, col) { // a simple standing silhouette; (x,y) is the feet
+    var u = h / 100;
+    return '<g fill="' + col + '"><circle cx="' + x + '" cy="' + (y - 92 * u) + '" r="' + (7 * u) + '"/><path d="M' + (x - 13 * u) + ' ' + (y - 80 * u) + 'q' + (13 * u) + ' ' + (-5 * u) + ' ' + (26 * u) + ' 0l' + (4 * u) + ' ' + (36 * u) + 'h' + (-8 * u) + 'l' + (-1 * u) + ' ' + (44 * u) + 'h' + (-8 * u) + 'l' + (-1 * u) + ' ' + (-44 * u) + 'h' + (-8 * u) + 'z"/></g>';
+  }
+  var SCENE = {
+    fitness: function () {
+      return '<defs><linearGradient id="fa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b1130"/><stop offset="1" stop-color="#1a2a6c"/></linearGradient><radialGradient id="fb" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5b7cff" stop-opacity=".55"/><stop offset="1" stop-color="#5b7cff" stop-opacity="0"/></radialGradient></defs>' +
+        '<rect width="400" height="160" fill="url(#fa)"/><ellipse cx="200" cy="90" rx="190" ry="80" fill="url(#fb)"/>' +
+        '<g stroke="#2a3a85" stroke-width="2" opacity=".7"><path d="M40 0v115M120 0v115M280 0v115M360 0v115M0 40h400M0 80h400"/></g>' + skyline(10, 390, 118, 7, '#0a0f2a', true).replace(/opacity=".85"/g, 'opacity=".6"') +
+        '<rect x="0" y="118" width="400" height="42" fill="#070a1c"/>' +
+        '<g fill="#05060f"><circle cx="200" cy="40" r="11"/><path d="M158 64q42-14 84 0l-6 30-8 40h-18l-3-38h-12l-3 38h-18l-8-40z"/><path d="M162 66l-12 38 6 3 14-36zM238 66l12 38-6 3-14-36z"/></g>' +
+        '<rect x="66" y="104" width="268" height="5" rx="2.500" fill="#cfd6ff"/>' +
+        '<g fill="#e7ebff"><rect x="58" y="80" width="10" height="54" rx="3"/><rect x="72" y="88" width="8" height="38" rx="3"/><rect x="332" y="80" width="10" height="54" rx="3"/><rect x="320" y="88" width="8" height="38" rx="3"/></g>';
+    },
+    mentality: function () {
+      return '<defs><linearGradient id="ma" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1850"/><stop offset=".55" stop-color="#8a4fb8"/><stop offset="1" stop-color="#ff9a5a"/></linearGradient><radialGradient id="mb" cx=".5" cy="1" r=".6"><stop offset="0" stop-color="#ffd28a" stop-opacity=".9"/><stop offset="1" stop-color="#ffd28a" stop-opacity="0"/></radialGradient></defs>' +
+        '<rect width="400" height="160" fill="url(#ma)"/>' + sceneStars(18, 11, 60) + '<ellipse cx="200" cy="124" rx="170" ry="80" fill="url(#mb)"/><circle cx="200" cy="118" r="26" fill="#ffe6b0"/>' +
+        '<path d="M0 160V118l50-26 38 30 46-44 60 52 50-40 56 36 60-30 40 20v44z" fill="#3a2a6e" opacity=".85"/><path d="M0 160v-22l70-34 58 34 72-46 80 56 60-26 60 22v16z" fill="#1c1442"/>' +
+        '<g fill="#07061a"><circle cx="205" cy="82" r="8"/><path d="M193 118q-1-20 12-24 13 4 12 24 12 4 16 12h-56q4-8 16-12z"/></g>' +
+        '<g stroke="#ffd9a0" stroke-width="1" fill="none" opacity=".5"><circle cx="205" cy="96" r="30"/><circle cx="205" cy="96" r="42"/></g>';
+    },
+    social: function () {
+      return '<defs><linearGradient id="sa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241b5c"/><stop offset=".6" stop-color="#c0527a"/><stop offset="1" stop-color="#ffb066"/></linearGradient></defs>' +
+        '<rect width="400" height="160" fill="url(#sa)"/><circle cx="200" cy="112" r="34" fill="#ffd6a0" opacity=".85"/>' + skyline(0, 400, 130, 5, '#2c1b52', false) + skyline(0, 400, 138, 21, '#170f33', true) +
+        '<rect y="136" width="400" height="24" fill="#0c0820"/>' +
+        man(150, 160, 78, '#0a0719') + man(182, 160, 86, '#0a0719') + man(218, 160, 82, '#0a0719') + man(252, 160, 90, '#0a0719') +
+        '<g fill="none" stroke="#ffd6a0" stroke-width="1.200" opacity=".6"><path d="M130 74q70-26 140 0"/></g>';
+    },
+    money: function () {
+      return '<defs><linearGradient id="oa" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070b24"/><stop offset="1" stop-color="#26307a"/></linearGradient><linearGradient id="ob" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2b93b" stop-opacity="0"/><stop offset="1" stop-color="#ffd978"/></linearGradient></defs>' +
+        '<rect width="400" height="160" fill="url(#oa)"/>' + sceneStars(30, 3, 70) + skyline(120, 400, 160, 9, '#0d1440', true) + skyline(160, 400, 160, 31, '#080d2c', true) +
+        '<path d="M10 140C80 134 120 110 170 96S270 50 380 28" fill="none" stroke="url(#ob)" stroke-width="3.500" stroke-linecap="round"/><path d="M370 20l16 6-10 14z" fill="#ffd978"/>' +
+        '<path d="M10 140C80 134 120 110 170 96S270 50 380 28" fill="none" stroke="#ffd978" stroke-width="9" opacity=".12" stroke-linecap="round"/>';
+    },
+    career: function () {
+      return '<defs><linearGradient id="ca" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0a1030"/><stop offset="1" stop-color="#1a2260"/></linearGradient><linearGradient id="cb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4da3ff"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs>' +
+        '<rect width="400" height="160" fill="url(#ca)"/>' + skyline(0, 400, 100, 17, '#101a52', true) +
+        '<rect x="0" y="100" width="400" height="60" fill="#080b22"/>' +
+        '<g><rect x="96" y="62" width="96" height="58" rx="4" fill="#05081c"/><rect x="100" y="66" width="88" height="48" rx="2" fill="url(#cb)" opacity=".9"/><rect x="204" y="62" width="96" height="58" rx="4" fill="#05081c"/><rect x="208" y="66" width="88" height="48" rx="2" fill="url(#cb)" opacity=".75"/></g>' +
+        '<g stroke="#bcd6ff" stroke-width="2" opacity=".7"><path d="M108 78h40M108 88h56M108 98h30M216 78h56M216 88h30M216 98h48"/></g>' +
+        '<rect x="70" y="124" width="260" height="6" rx="3" fill="#0c1038"/>' +
+        '<g fill="#04050f"><circle cx="248" cy="82" r="9"/><path d="M232 126q-2-26 16-30 18 4 16 30z"/></g>';
+    },
+    knowledge: function () {
+      var books = '', cols = ['#4a3aa8', '#6a4fd0', '#3a2a80', '#8a62e0', '#2d2470'], x = 0, i = 0, r = 4;
+      [[0, 140], [300, 400]].forEach(function (rg) { x = rg[0]; while (x < rg[1]) { r = (r * 9301 + 49297) % 233280; var w = 7 + (r % 8), h = 50 + ((r >> 4) % 36); books += '<rect x="' + x + '" y="' + (150 - h) + '" width="' + w + '" height="' + h + '" fill="' + cols[i++ % 5] + '"/>'; x += w + 1; } });
+      return '<defs><linearGradient id="ka" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b0c2a"/><stop offset="1" stop-color="#1c1a52"/></linearGradient><linearGradient id="kb" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#7ab6ff" stop-opacity=".9"/><stop offset="1" stop-color="#7ab6ff" stop-opacity="0"/></linearGradient></defs>' +
+        '<rect width="400" height="160" fill="url(#ka)"/>' + books + '<path d="M170 128L150 0h100l-20 128z" fill="url(#kb)" opacity=".6"/>' +
+        '<path d="M200 138C180 128 152 126 128 132v10c24-6 52-4 72 6 20-10 48-12 72-6v-10c-24-6-52-4-72 6z" fill="#f4f1ff"/><path d="M200 138v10" stroke="#9a8cff" stroke-width="2"/>' + sceneStars(14, 5, 110) + '<rect y="148" width="400" height="12" fill="#07071a"/>';
+    },
+    health: function () {
+      return '<defs><linearGradient id="ha" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2a6e"/><stop offset=".7" stop-color="#f09a7a"/><stop offset="1" stop-color="#ffd7a0"/></linearGradient><radialGradient id="hb"><stop offset="0" stop-color="#fff2c8"/><stop offset="1" stop-color="#fff2c8" stop-opacity="0"/></radialGradient></defs>' +
+        '<rect width="400" height="160" fill="url(#ha)"/><circle cx="230" cy="86" r="60" fill="url(#hb)" opacity=".8"/><circle cx="230" cy="88" r="14" fill="#fff6d8"/>' +
+        '<path d="M0 160V104l60-38 50 40 50-30 70 56 60-44 110 60v12z" fill="#43529a" opacity=".7"/><path d="M0 160v-34l90-30 70 50 80-40 160 60v-6z" fill="#243070"/>' +
+        '<g fill="#101a3e"><path d="M20 160l12-44 12 44zM42 160l10-34 10 34zM330 160l13-46 13 46zM356 160l11-38 11 38z"/></g>' +
+        '<g fill="#080c22"><circle cx="150" cy="73" r="4.500"/><path d="M144 98l2-20q4-3 8 0l2 20z"/></g>';
+    },
+    lifestyle: function () {
+      return '<defs><linearGradient id="la" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b2a7e"/><stop offset=".55" stop-color="#e57a9a"/><stop offset="1" stop-color="#ffc58a"/></linearGradient><linearGradient id="lb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb888"/><stop offset="1" stop-color="#1b2a7a"/></linearGradient></defs>' +
+        '<rect width="400" height="160" fill="url(#la)"/><circle cx="170" cy="96" r="24" fill="#ffe6b8"/><rect y="98" width="400" height="62" fill="url(#lb)"/>' +
+        '<g stroke="#ffe6b8" stroke-width="1.500" opacity=".5"><path d="M140 106h60M150 114h40M158 122h24"/></g>' +
+        '<path d="M300 160c4-30 6-60 0-96" stroke="#080a22" stroke-width="4" fill="none"/><path d="M300 64c-18-6-34 2-44 14 14-8 28-8 44-2zM300 64c14-12 34-14 48-6-16-2-30 2-44 10zM300 66c-6-14-4-28 6-38-2 14 0 26-4 38z" fill="#080a22"/>' +
+        '<path d="M30 70q110-60 250-40" fill="none" stroke="#ffffff" stroke-width="1.200" stroke-dasharray="3 4" opacity=".6"/><path d="M280 30l-10 6 3 3-8 3 2 4 14-4 8 6 2-3-6-8z" fill="#fff"/>' +
+        '<rect y="140" width="400" height="20" fill="#0a0d2c" opacity=".7"/>';
+    },
+    spiritual: function () {
+      return '<defs><radialGradient id="pa" cx=".5" cy=".5" r=".7"><stop offset="0" stop-color="#6a3fd8"/><stop offset=".6" stop-color="#2a1a78"/><stop offset="1" stop-color="#080620"/></radialGradient><radialGradient id="pb"><stop offset="0" stop-color="#e6d4ff" stop-opacity=".9"/><stop offset="1" stop-color="#9a6aff" stop-opacity="0"/></radialGradient></defs>' +
+        '<rect width="400" height="160" fill="url(#pa)"/>' + sceneStars(46, 13, 150) +
+        '<circle cx="200" cy="82" r="62" fill="url(#pb)" opacity=".7"/><g fill="none" stroke="#d8c4ff" stroke-width="1" opacity=".55"><circle cx="200" cy="82" r="34"/><circle cx="200" cy="82" r="48"/><circle cx="200" cy="82" r="62"/></g>' +
+        '<g fill="#060418"><circle cx="200" cy="58" r="9"/><path d="M186 100q-2-26 14-30 16 4 14 30z"/><path d="M168 118q32-14 64 0-6 10-32 10t-32-10z"/></g>' +
+        '<path d="M200 140c-16 0-26-8-30-18 12 2 22 8 30 18zM200 140c16 0 26-8 30-18-12 2-22 8-30 18z" fill="#f0d9ff" opacity=".8"/>';
+    },
+    growth: function () {
+      return '<defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0b2c"/><stop offset="1" stop-color="#241a66"/></linearGradient><linearGradient id="gb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a8f0ff"/><stop offset="1" stop-color="#6a7cff"/></linearGradient></defs>' +
+        '<rect width="400" height="160" fill="url(#ga)"/>' + sceneStars(20, 8, 90) +
+        '<rect x="126" y="22" width="64" height="116" rx="3" fill="#05061a"/><rect x="132" y="28" width="52" height="108" fill="url(#gb)" opacity=".85"/>' +
+        '<g fill="#04051a"><circle cx="158" cy="64" r="7"/><path d="M148 92q-1-20 10-24 11 4 10 24l-2 44h-16z"/></g>' +
+        man(250, 138, 84, '#05061a') + '<g fill="none" stroke="#7cf0ff" stroke-width="2.500" stroke-linecap="round" opacity=".85"><path d="M296 60a26 26 0 0 1 20 40"/><path d="M96 100a26 26 0 0 1-20-40"/></g><path d="M318 92l-4 12-9-8zM74 68l4-12 9 8z" fill="#7cf0ff"/>' +
+        '<rect y="138" width="400" height="22" fill="#08091f"/>';
+    },
+    brand: function () {
+      return '<defs><linearGradient id="ba" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#070722"/><stop offset="1" stop-color="#1c1660"/></linearGradient><linearGradient id="bb" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#7a5cff"/><stop offset=".5" stop-color="#b8e6ff"/><stop offset="1" stop-color="#7a5cff"/></linearGradient></defs>' +
+        '<rect width="400" height="160" fill="url(#ba)"/>' + sceneStars(28, 2, 150) +
+        '<path d="M200 80C170 40 110 40 96 80s74 40 104 0 94-40 108 0-74 40-108 0z" fill="none" stroke="url(#bb)" stroke-width="3" stroke-linecap="round"/><path d="M200 80C170 40 110 40 96 80s74 40 104 0 94-40 108 0-74 40-108 0z" fill="none" stroke="#9a8cff" stroke-width="10" opacity=".18" stroke-linecap="round"/><circle cx="200" cy="80" r="5" fill="#fff"/>';
+    }
+  };
+  function art(name) {
+    var f = SCENE[name] || SCENE.brand;
+    return '<svg class="scene" viewBox="0 0 400 160" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' + f() + '</svg>';
+  }
+  /* a wide picture with the medal, name and line over it */
+  function banner(artName, medalId, title, line, cls) {
+    return '<div class="banner' + (cls ? ' ' + cls : '') + '">' + art(artName) + '<div class="bn-cap">' + medal(medalId, 44) + '<div><b>' + esc(title) + '</b><span>' + esc(line) + '</span></div></div></div>';
+  }
+  var BRAND_LINE = 'Track · Improve · Evolve · Ascend';
+  /* the picture of the climber looking at the infinity sign */
+  function heroPhoto(title, line) {
+    return '<div class="hero-photo"><img src="hero.jpg" alt="" loading="eager"><div class="hp-cap"><b>' + esc(title) + '</b><span>' + esc(line) + '</span></div></div>';
+  }
+  function tabBanner() {
+    var t = ui.tab;
+    if (t === 'today') return heroPhoto('Your potential isn’t limited…', 'It’s infinite.');
+    if (t === 'progress') return banner('growth', 'growth', 'Personal Growth', 'A better you. In every way.');
+    if (t === 'life') {
+      if (ui.sub === 'body') return banner('fitness', 'fitness', 'Fitness', 'A stronger you. Every day.');
+      if (ui.sub === 'mind') return banner('mentality', 'mentality', 'Mentality', 'A calmer mind. A sharper you.');
+      if (ui.sub === 'people') return banner('social', 'social', 'Social', 'Better connections. Bigger opportunities.');
+      if (ui.sub === 'money') return banner('money', 'money', 'Money', 'More freedom. More choices.');
+      return '';
+    }
+    if (t === 'community') return ui.csub === 'learn' ? banner('knowledge', 'knowledge', 'Knowledge', 'Learn today. Lead tomorrow.') : ui.csub === 'ranks' ? banner('brand', 'brand', 'Ranks', 'Beat your own last week first.') : banner('social', 'social', 'Community', 'Better connections. Bigger opportunities.');
+    if (t === 'creator') return banner('career', 'career', 'Creator', 'Build the future you want.');
+    return banner('brand', 'brand', 'Ascension', BRAND_LINE);
+  }
+
+  /* ---------- small tips: appear, stay a few seconds, fade away. Each one is shown once. ---------- */
+  var HINT_OFF_KEY = 'ascension-hints-off', HINT_SEEN = 'ascension-hints:';
+  var hintT = 0, hintHideT = 0, hintLast = 0, hintCount = 0;
+  function hintOff() { try { return localStorage.getItem(HINT_OFF_KEY) === '1'; } catch (e) { return false; } }
+  function hintSetOff(v) { try { if (v) localStorage.setItem(HINT_OFF_KEY, '1'); else localStorage.removeItem(HINT_OFF_KEY); } catch (e) {} if (v) hintHide(); }
+  function hintSeen() { try { return JSON.parse(localStorage.getItem(HINT_SEEN + (acct.id || 'guest')) || '{}') || {}; } catch (e) { return {}; } }
+  function hintMark(id) { var s = hintSeen(); s[id] = 1; try { localStorage.setItem(HINT_SEEN + (acct.id || 'guest'), JSON.stringify(s)); } catch (e) {} }
+  function hintHide() { clearTimeout(hintHideT); var h = $('#hint'); if (h) h.classList.remove('show'); }
+  function hintList() {
+    var t = today(), done = S.tasks.filter(function (x) { return isDone(x, t); }).length, open = S.tasks.length - done, hr = new Date().getHours();
+    return [
+      ['today-start', ui.tab === 'today' && isBlank(), 'Start small. Type one task for today in the box and press Add.'],
+      ['today-tick', ui.tab === 'today' && S.tasks.length > 0 && done === 0, 'Tick a task when it is done. Three actions in a day keeps your level safe.'],
+      ['today-min', ui.tab === 'today' && done >= E.DAILY_MIN, 'That is today’s minimum done. Anything more is a bonus.'],
+      ['today-late', ui.tab === 'today' && hr >= 20 && open > 0, 'A few hours left today. Finish one more thing to protect your XP.'],
+      ['today-rest', ui.tab === 'today' && S.tasks.length > 2 && done >= 1, 'Need a break? You can take one rest day a week. No XP is lost on it.'],
+      ['trk-start', ui.tab === 'progress' && ui.psub === 'trackers' && !S.trackers.length, 'Track something you want to grow, like your bench press, pages read or clients landed. Tap a template to begin.'],
+      ['trk-log', ui.tab === 'progress' && ui.psub === 'trackers' && S.trackers.length > 0, 'Log a new number each time you train or study. The app shows your next target.'],
+      ['goal-start', ui.tab === 'progress' && ui.psub === 'goals' && !S.goals.length, 'A goal checks itself when you link it to a tracker. Pick one and set the number you want to reach.'],
+      ['life', ui.tab === 'life' && ui.sub === 'pillars' && !ui.pillar, 'Tap a pillar to see its tasks, trackers and goals, and add a quick habit with one tap.'],
+      ['learn', ui.tab === 'community' && ui.csub === 'learn', 'Lessons from the creator live here. Know something useful? Send in a lesson.'],
+      ['feed', ui.tab === 'community' && ui.csub === 'feed', 'Share a tip, a win or a question. Everyone grows faster together.'],
+      ['ranks', ui.tab === 'community' && ui.csub === 'ranks', 'Ranks show this week’s XP. Beat your own last week first.'],
+      ['remind', ui.tab === 'more' && ui.msub === 'reminders', 'Add a reminder and the app nudges you before a task slips.']
+    ];
+  }
+  function hintPick() {
+    var seen = hintSeen(), l = hintList();
+    for (var i = 0; i < l.length; i++) if (l[i][1] && !seen[l[i][0]]) return l[i];
+    return null;
+  }
+  function hintSoon() {
+    if (hintOff() || hintCount >= 5 || hintT) return;
+    if (typeof shellVisible === 'function' && !shellVisible()) return;
+    hintT = setTimeout(function () {
+      hintT = 0;
+      if (hintOff() || !shellVisible()) return;
+      var a = document.activeElement; if (a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) return;
+      if (Date.now() - hintLast < 15000) return;
+      var h = hintPick(); if (!h) return;
+      hintMark(h[0]); hintLast = Date.now(); hintCount++;
+      $('#hint-t').textContent = h[2];
+      var el = $('#hint'); el.classList.add('show');
+      clearTimeout(hintHideT); hintHideT = setTimeout(hintHide, 8000);
+    }, 1500);
   }
 
   /* ---------- connection to your Supabase project ---------- */
@@ -1127,7 +1401,7 @@ details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted);
   /* ---------- gate screens (before you are inside) ---------- */
   var LOGO = '<svg viewBox="0 0 32 32" fill="none" stroke="url(#asc)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 25l11-10 11 10"/><path d="M5 15L16 5l11 10"/></svg>';
   function gateHtml(m) {
-    var head = '<div class="gate"><div class="card"><div class="brand">' + LOGO + 'Ascension</div>';
+    var head = '<div class="gate"><div class="card"><img class="brand-icon" src="icon-192.png" alt=""><div class="brand" style="margin-top:-4px">Ascension</div><div class="brand-line">' + BRAND_LINE + '</div>';
     var msg = '<div class="small" role="status" id="gate-msg" style="color:' + (ui.gateErr ? 'var(--danger)' : 'var(--muted)') + ';text-align:center">' + esc(ui.gateMsg) + '</div>';
     var foot = '</div></div>';
     if (m === 'loading') return head + '<div class="tagline">Opening your account…</div>' + foot;
@@ -1317,7 +1591,7 @@ details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted);
       '<div class="notice"><b>How it works:</b> each day, finish at least <b>' + E.DAILY_MIN + ' actions</b> (tasks, workouts, check-ins, tracker entries and more). Miss that, skip tasks, or skip days and you <b>lose XP</b>. You get a 2-day warm-up first.</div>' +
       '<div class="small muted">Start with one small thing: a task for today, a tracker for something you want to grow (like your bench press, pages read or clients landed), or a goal.</div>' +
       '<div class="row"><button class="primary" data-act="focus-task">Add my first task</button><button data-act="goto" data-tab="progress" data-sub="trackers">Track my growth</button><button data-act="goto" data-tab="progress" data-sub="goals">Set a goal</button></div>' +
-      '<div class="row small muted"><span>Want to see how it works first?</span><button class="tiny ghost" data-act="sample">Load sample data</button></div></section>';
+      '</section>';
   }
   function canRestToday(L) {
     var t = today(); if (L.rest[t]) return false;
@@ -1616,9 +1890,43 @@ details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted);
       '<div class="stack"><section class="panel"><h3>Where it went</h3>' + (catRows ? '<div class="stack" style="gap:10px">' + catRows + '</div>' : '<div class="empty">No spending logged this month.</div>') + '</section>' + ideas('financial') +
       '<section class="panel"><h3>Recent</h3>' + (rec ? '<div class="list">' + rec + '</div>' : '<div class="empty">Nothing yet.</div>') + '</section></div></div>';
   }
+  /* ---------- the ten pillars ---------- */
+  function pillarCard(p) {
+    var a = area(p.id), wk = E.areaXp(LG(), S.areas, today(), 7, 0)[p.id] || 0, pc = Math.round(Math.min(1, wk / WEEK_TARGET) * 100);
+    return '<button class="pcard" data-act="pillar" data-id="' + p.id + '" style="--c:' + a.color + '" aria-label="Open ' + esc(p.name) + '">' + art(p.art) +
+      '<span class="pc-cap">' + medal(p.art, 36) + '<span><b>' + esc(p.name) + '</b><i>' + esc(p.tag) + '</i></span></span>' +
+      '<span class="pc-bar"><i style="width:' + pc + '%"></i></span></button>';
+  }
+  function subPillars() {
+    if (ui.pillar) return pillarPage(ui.pillar);
+    var hero = '<section class="panel hero-intro">' + heroPhoto('Your potential isn\u2019t limited\u2026', 'It\u2019s infinite.') +
+      '<div class="small muted" style="margin-top:10px">Ten pillars make a whole life. Tap one to see your tasks, trackers and goals for it. The bar on each card is this week\u2019s effort.</div></section>';
+    return hero + '<div class="pgrid">' + PILLARS.map(pillarCard).join('') + '</div>';
+  }
+  function pillarPage(id) {
+    var p = pillar(id), a = area(id), t = today(), L = LG();
+    if (!p) { ui.pillar = ''; return ''; }
+    var wk = E.areaXp(L, S.areas, t, 7, 0)[id] || 0, pc = Math.round(Math.min(1, wk / WEEK_TARGET) * 100);
+    var tasks = tasksFor(t).filter(function (x) { return x.area === id; });
+    var rows = tasks.map(function (x) {
+      var d = isDone(x, t);
+      return '<div class="item' + (d ? ' done' : '') + '"><button class="check" style="--c:' + a.color + '" data-act="toggle" data-id="' + x.id + '" aria-pressed="' + d + '" aria-label="Mark ' + esc(x.text) + ' as done">' + tick_svg + '</button><span class="txt">' + esc(x.text) + '</span></div>';
+    }).join('');
+    var trk = S.trackers.filter(function (x) { return x.area === id; });
+    var gl = S.goals.filter(function (g) { return g.area === id; }).map(function (g) {
+      var pr = E.goalProgress(g, S, t), q = Math.round(pr.pct * 100);
+      return '<div class="item block"><div class="row between"><b>' + esc(g.title) + '</b><span class="mono small">' + q + '%</span></div><div class="bar" style="--c:' + (pr.done ? 'var(--good)' : a.color) + '"><i style="width:' + q + '%"></i></div></div>';
+    }).join('');
+    return '<div class="stack"><button class="tiny ghost" data-act="pillar-back">\u2190 All pillars</button>' + banner(p.art, p.art, p.name, p.tag, 'big') +
+      '<section class="panel"><div class="row between"><b>This week</b><span class="mono small">' + wk + ' / ' + WEEK_TARGET + ' XP</span></div><div class="bar" style="--c:' + a.color + '"><i style="width:' + pc + '%"></i></div>' +
+      '<div class="small muted">' + (wk >= WEEK_TARGET ? 'Strong week here. Keep it going.' : wk === 0 ? 'Nothing yet this week. One small action starts it.' : 'Keep adding small actions to fill the bar.') + '</div></section>' +
+      '<div class="cols"><div class="stack"><section class="panel"><h3>Today in ' + esc(p.name) + '</h3>' + (rows ? '<div class="list">' + rows + '</div>' : '<div class="empty">No tasks for this pillar today.</div>') + '</section>' + ideas(id) + '</div>' +
+      '<div class="stack"><section class="panel"><h3>Trackers</h3>' + (trk.length ? trk.map(trackerCard).join('') : '<div class="empty">No trackers here yet.</div>') + '<div class="row"><button class="tiny" data-act="pillar-new" data-id="' + id + '" data-v="trackers">Add a tracker</button></div></section>' +
+      '<section class="panel"><h3>Goals</h3>' + (gl ? '<div class="list">' + gl + '</div>' : '<div class="empty">No goals here yet.</div>') + '<div class="row"><button class="tiny" data-act="pillar-new" data-id="' + id + '" data-v="goals">Set a goal</button><button class="tiny ghost" data-act="goto" data-tab="' + p.go[0] + '" data-sub="' + p.go[1] + '">' + esc(p.goText) + '</button></div></section></div></div></div>';
+  }
   function viewLife() {
-    var subs = [['body', 'Body'], ['mind', 'Mind'], ['people', 'People'], ['money', 'Money']];
-    var body = ui.sub === 'body' ? subBody() : ui.sub === 'mind' ? subMind() : ui.sub === 'people' ? subPeople() : subMoney();
+    var subs = [['pillars', 'Pillars'], ['body', 'Body'], ['mind', 'Mind'], ['people', 'People'], ['money', 'Money']];
+    var body = ui.sub === 'pillars' ? subPillars() : ui.sub === 'body' ? subBody() : ui.sub === 'mind' ? subMind() : ui.sub === 'people' ? subPeople() : subMoney();
     return '<div class="stack">' + seg(subs, ui.sub, 'sub') + body + '</div>';
   }
 
@@ -1669,6 +1977,7 @@ details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted);
       '<label class="f">Currency symbol<input type="text" id="s-cur" data-set="cur" maxlength="4" value="' + esc(S.settings.cur) + '"></label></div>' +
       '<label class="row small" style="gap:8px"><input type="checkbox" id="s-sound" data-set="sound"' + (S.settings.sound ? ' checked' : '') + '> Play a sound with reminders</label>' +
       '<div class="row"><span class="small muted">Theme</span><button class="tiny" data-act="theme-set" data-t="" aria-pressed="' + (th === '') + '">Auto</button><button class="tiny" data-act="theme-set" data-t="light" aria-pressed="' + (th === 'light') + '">Light</button><button class="tiny" data-act="theme-set" data-t="dark" aria-pressed="' + (th === 'dark') + '">Dark</button></div>' +
+      '<div class="row"><span class="small muted">Tips that pop up and fade away</span><button class="tiny" data-act="tips-toggle" aria-pressed="' + (!hintOff()) + '">' + (hintOff() ? 'Off' : 'On') + '</button></div>' +
       '<div class="small muted">Started ' + short(L.start) + '. Rest days used: ' + (restList || 'none') + '. You can take one per week from the Today tab.</div></section></div>' +
       '<div class="stack"><section class="panel"><h3>Life areas</h3><div class="list">' + areaRows + '</div><form data-form="area" class="row"><label class="f" style="flex-basis:100%">Add an area (e.g. Spiritual, Family, Learning)<input type="text" id="a-name" maxlength="24" required placeholder="Area name"></label><div class="swatches" role="radiogroup" aria-label="Colour">' + sw + '</div><button class="primary" type="submit">Add area</button></form></section>' +
       '<section class="panel"><h3>Backup</h3><div class="small muted">A manual copy of everything, useful as a safety net.</div>' +
@@ -1935,49 +2244,6 @@ details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted);
     p.catch(function (e) { r.mine = was; r.n += was ? 1 : -1; softRender(); toast(sbDescribe(e)); });
   }
 
-  /* ---------- sample data (only when you press the button) ---------- */
-  function seed() {
-    var t = today(), ym = t.slice(0, 7), dn = new Date().getDate();
-    var md = function (n) { return ym + '-' + pad(Math.max(1, Math.min(n, dn))); };
-    var bd = shift(t, 9).slice(5);
-    var s = E.empty(t);
-    s.examples = true;
-    s.plan = { 0: 'Rest', 1: 'Run', 2: 'Strength', 3: 'Run', 4: 'Yoga', 5: 'Run', 6: 'Cycle' };
-    s.tasks = [
-      { id: uid(), text: 'Drink 2 litres of water', area: 'physical', prio: 1, time: '', repeat: true, created: shift(t, -6), doneDates: [shift(t, -1), shift(t, -2), shift(t, -4), shift(t, -5)], ex: 1 },
-      { id: uid(), text: 'Meditate for 10 minutes', area: 'mental', prio: 2, time: '06:30', remind: true, repeat: true, created: shift(t, -6), doneDates: [shift(t, -1), shift(t, -2), shift(t, -3)], ex: 1 },
-      { id: uid(), text: 'Log today’s spending', area: 'financial', prio: 2, time: '20:30', remind: true, repeat: true, created: shift(t, -6), doneDates: [shift(t, -1), shift(t, -3)], ex: 1 },
-      { id: uid(), text: 'Deep work on the project proposal', area: 'career', prio: 3, time: '09:00', remind: true, repeat: false, date: t, done: false, ex: 1 },
-      { id: uid(), text: 'Message a friend you have not spoken to', area: 'social', prio: 2, time: '', repeat: false, date: t, done: false, ex: 1 }
-    ];
-    s.reminders = [
-      { id: uid(), text: 'Stand up and stretch', time: '15:30', days: [1, 2, 3, 4, 5], area: 'physical', on: true, ex: 1 },
-      { id: uid(), text: 'Wind down. Phone away.', time: '22:00', days: [0, 1, 2, 3, 4, 5, 6], area: 'mental', on: true, ex: 1 }
-    ];
-    var bench = { id: uid(), name: 'Bench press', area: 'physical', unit: 'lb', kind: 'best', dir: 'up', reps: false, created: shift(t, -21), ex: 1,
-      log: [[-21, 395], [-14, 400], [-7, 405], [-2, 410]].map(function (x) { return { id: uid(), d: shift(t, x[0]), v: x[1] }; }) };
-    var pages = { id: uid(), name: 'Pages read', area: 'mental', unit: 'pages', kind: 'sum', dir: 'up', created: shift(t, -21), ex: 1,
-      log: [[-20, 60], [-13, 85], [-6, 110], [-1, 40]].map(function (x) { return { id: uid(), d: shift(t, x[0]), v: x[1] }; }) };
-    s.trackers = [bench, pages];
-    s.goals = [
-      { id: uid(), title: 'Bench press 425 lb', area: 'physical', target: 425, unit: 'lb', track: bench.id, from: shift(t, -21), startVal: 395, due: shift(t, 60), log: [], base: 0, ex: 1 },
-      { id: uid(), title: 'Run 60 km this month', area: 'physical', target: 60, unit: 'km', track: '', from: shift(t, -10), due: shift(t, 18), base: 0, log: [{ id: uid(), d: shift(t, -5), a: 4.8 }, { id: uid(), d: shift(t, -1), a: 5.6 }], ex: 1 }
-    ];
-    s.workouts = [
-      { id: uid(), type: 'Run', date: shift(t, -1), min: 32, km: 5.6, note: 'Easy pace', ex: 1 },
-      { id: uid(), type: 'Strength', date: shift(t, -3), min: 40, km: 0, note: 'Chest and arms', ex: 1 }
-    ];
-    s.checkins = [{ date: shift(t, -1), mood: 5, sleep: 8, note: 'Great run, clear head.', ex: 1 }];
-    s.people = [{ id: uid(), name: 'Mum', every: 7, last: shift(t, -3), bday: '', log: [shift(t, -3)], ex: 1 }, { id: uid(), name: 'Sam', every: 30, last: shift(t, -10), bday: bd, log: [shift(t, -10)], ex: 1 }];
-    s.money = [
-      { id: uid(), date: md(1), kind: 'income', amt: 1200, cat: 'Salary', note: '', ex: 1 },
-      { id: uid(), date: md(2), kind: 'spend', amt: 220, cat: 'Bills', note: 'Rent share', ex: 1 },
-      { id: uid(), date: md(5), kind: 'spend', amt: 64.5, cat: 'Food', note: '', ex: 1 }
-    ];
-    s.budget = 600;
-    return s;
-  }
-
   /* ---------- render ---------- */
   function shellVisible() { return mode() === 'app'; }
   function renderAll() {
@@ -2006,7 +2272,7 @@ details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted);
     document.querySelectorAll('#view [id]').forEach(function (el) {
       if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') saved[el.id] = el.type === 'checkbox' ? el.checked : el.value;
     });
-    var v = ui.tab === 'today' ? viewToday() : ui.tab === 'progress' ? viewProgress() : ui.tab === 'life' ? viewLife() : ui.tab === 'community' ? viewCommunity() : ui.tab === 'creator' ? viewCreator() : viewMore();
+    var v = tabBanner() + (ui.tab === 'today' ? viewToday() : ui.tab === 'progress' ? viewProgress() : ui.tab === 'life' ? viewLife() : ui.tab === 'community' ? viewCommunity() : ui.tab === 'creator' ? viewCreator() : viewMore());
     $('#view').innerHTML = v;
     Object.keys(saved).forEach(function (id) {
       var el = document.getElementById(id); if (!el || id === 'backup' || el.hasAttribute('data-plan') || el.hasAttribute('data-set') || el.hasAttribute('data-acct')) return;
@@ -2024,7 +2290,7 @@ details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted);
     $('#today-label').textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
     document.querySelectorAll('.sync-label').forEach(function (el) { el.textContent = SYNC_TEXT[sync.state]; });
     window.scrollTo(0, y);
-    checkLevel(); ensureTab();
+    checkLevel(); ensureTab(); hintSoon();
   }
   function go(t) { ui.tab = t; ui.lesson = ''; try { history.replaceState(null, '', '#' + t); } catch (e) {} render(); window.scrollTo(0, 0); }
   function msg(m) { var e = $('#msg2') || $('#msg'); if (e) e.textContent = m; }
@@ -2048,12 +2314,16 @@ details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted);
     var a = b.getAttribute('data-act'), id = b.getAttribute('data-id'), v = b.getAttribute('data-v'), t = today();
     if (a === 'tab') { markStale(); return go(b.getAttribute('data-tab')); }
     if (a === 'sub' || a === 'psub' || a === 'csub' || a === 'msub' || a === 'crsub') { ui[a] = v; if (a === 'csub') ui.lesson = ''; if (a === 'csub' || a === 'crsub') markStale(); render(); return; }
-    if (a === 'goto') { var tb = b.getAttribute('data-tab'), sb2 = b.getAttribute('data-sub'); if (tb === 'progress' && sb2) ui.psub = sb2; go(tb); return; }
+    if (a === 'goto') { var tb = b.getAttribute('data-tab'), sb2 = b.getAttribute('data-sub'); if (tb === 'progress' && sb2) ui.psub = sb2; if (tb === 'life' && sb2) ui.sub = sb2; if (tb === 'community' && sb2) { ui.csub = sb2; markStale(); } go(tb); return; }
     if (a === 'focus-task') { var ti = document.getElementById('t-text'); if (ti) { ti.scrollIntoView({ behavior: 'smooth', block: 'center' }); ti.focus(); } return; }
-    if (a === 'sample') { S = seed(); save(); render(); toast('Sample data loaded. Remove it any time in More, then Settings.'); return; }
     if (a === 'gfilter') { ui.gfilter = b.getAttribute('data-area'); render(); return; }
     if (a === 'theme') { var cur = document.documentElement.getAttribute('data-theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); setTheme(cur === 'dark' ? 'light' : 'dark'); render(); return; }
     if (a === 'theme-set') { setTheme(b.getAttribute('data-t')); render(); return; }
+    if (a === 'pillar') { ui.pillar = id; render(); window.scrollTo(0, 0); return; }
+    if (a === 'pillar-back') { ui.pillar = ''; render(); window.scrollTo(0, 0); return; }
+    if (a === 'pillar-new') { ui.gfilter = id; ui.psub = v; go('progress'); return; }
+    if (a === 'hint-x') { hintHide(); return; }
+    if (a === 'tips-toggle') { hintSetOff(!hintOff()); render(); toast(hintOff() ? 'Tips are off.' : 'Tips are on.'); return; }
     if (a === 'hide-yest') { ui.hideYest = shift(t, -1); render(); return; }
     if (a === 'to-auth') { try { localStorage.removeItem(GUEST_KEY); } catch (x) {} ui.guest = false; ui.gate = 'signin'; ui.gateMsg = ''; enterNone(); return; }
     /* community (no change to your own data) */

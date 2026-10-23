@@ -4,7 +4,7 @@
 -- 3. Paste this into Supabase: SQL Editor > New query > Run.
 
 insert into public.admins (user_id)
-select id from auth.users where lower(email) = lower('raynyambo1@gmail.com')
+select id from auth.users where lower(email) = lower('PUT-YOUR-EMAIL-HERE')
 on conflict do nothing;
 
 -- This should list your email. If it is empty, the email did not match an account.

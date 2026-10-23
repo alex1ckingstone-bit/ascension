@@ -1,4 +1,7 @@
-// Optional. Fill these in only if you want the app to arrive already connected to your
-// Supabase project (so you do not have to paste them on every device).
-// Use the anon or publishable key. NEVER put a service_role / secret key here.
-window.ASCENSION_SUPABASE = { url: '', anonKey: '' };
+// Ascension is already connected to its Supabase project, so people only have to create an account.
+// This is the public "publishable" key. It is meant to be public: the database rules protect each person's data.
+// NEVER put a service_role / secret key here.
+window.ASCENSION_SUPABASE = {
+  url: 'https://khizzdovjxupqozywxer.supabase.co',
+  anonKey: 'sb_publishable_SDCPcxB-_wD9adMw5iaCnw_w_FvTSP7'
+};
