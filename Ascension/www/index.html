@@ -173,6 +173,11 @@ nav .links button[aria-current=page] svg { stroke: var(--b1); }
 @media (prefers-reduced-motion: no-preference) { .bar i, .xpbar i, .chart .col i { transition: width .35s ease, height .35s ease; } }
 input[type=email], input[type=password] { font: inherit; color: var(--fg); background: var(--surface2); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; min-height: 44px; width: 100%; min-width: 0; }
 
+/* Task names always read as normal wrapped sentences; the small labels drop to their own line instead of squeezing the text */
+.item { flex-wrap: wrap; row-gap: 6px; }
+.item .txt { flex: 1 1 150px; min-width: min(150px, 100%); overflow-wrap: break-word; word-break: normal; hyphens: manual; }
+.item.task .txt { font-size: 16px; line-height: 1.4; }
+
 /* ---- v2 additions: accounts, trackers, community, creator ---- */
 nav .links { grid-template-columns: repeat(var(--tabs, 5), 1fr); }
 @media (min-width: 900px) { nav .links { grid-template-columns: 1fr; } }
@@ -682,6 +687,38 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     return out;
   }
 
+
+  /* ---------- life balance: each area slowly fades when it is neglected ---------- */
+  var BAL_DECAY = 0.82, BAL_DAYS = 30, BAL_FULL = 20;   // about 5 XP a day in an area keeps it around three quarters full
+  function balanceAt(L, areas, day) {
+    var out = {}, k = {}; areas.forEach(function (a) { out[a.id] = 0; k[a.id] = 1; });
+    var first = areas[0] && areas[0].id;
+    L.events.forEach(function (e) {
+      if (e.d > day || e.xp <= 0) return;
+      var age = diff(day, e.d); if (age >= BAL_DAYS) return;
+      var id = out[e.a] === undefined ? first : e.a;
+      if (id) out[id] += e.xp * Math.pow(BAL_DECAY, age);
+    });
+    Object.keys(L.byDay || {}).forEach(function (d) {      // missed tasks pull their area down
+      if (d > day) return; var age = diff(day, d); if (age >= BAL_DAYS) return;
+      ((L.byDay[d] && L.byDay[d].reasons) || []).forEach(function (r) {
+        if (r.k !== 'task') return; var id = out[r.area] === undefined ? first : r.area;
+        if (id) out[id] -= r.p * Math.pow(BAL_DECAY, age);
+      });
+    });
+    areas.forEach(function (a) { out[a.id] = out[a.id] > 0 ? 1 - Math.exp(-out[a.id] / BAL_FULL) : 0; });
+    return out;
+  }
+
+  /* ---------- doing nothing for a week signs you out ---------- */
+  var IDLE_WARN = 3, IDLE_LIMIT = 7;
+  function idleInfo(S, L, today, anchor) {
+    var last = anchor && anchor > (L.start || '') ? anchor : (L.start || today);
+    L.events.forEach(function (e) { if (e.xp > 0 && e.d <= today && e.d > last) last = e.d; });
+    var idle = Math.max(0, diff(today, last));
+    return { last: last, idle: idle, left: Math.max(0, IDLE_LIMIT - idle), warn: idle >= IDLE_WARN && idle < IDLE_LIMIT, out: idle >= IDLE_LIMIT };
+  }
+
   /* ---------- merging two copies of the same account (nothing is lost when devices differ) ---------- */
   var ID_LISTS = ['tasks', 'goals', 'workouts', 'reminders', 'people', 'money', 'trackers'];
   function canon(o) {
@@ -789,7 +826,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     pad: pad, key: key, parse: parse, shift: shift, diff: diff, weekStart: weekStart, uid: uid, num: num, baseAreas: baseAreas, empty: empty, normalize: normalize, LISTS: LISTS,
     levelInfo: levelInfo, score: score, sortedLog: sortedLog, trackerStats: trackerStats, suggest: suggest, stepFor: stepFor, fmtN: fmtN,
     goalProgress: goalProgress, rawEvents: rawEvents, capEvents: capEvents, ledger: ledger, dayRisk: dayRisk, streakOf: streakOf,
-    windowXp: windowXp, areaXp: areaXp, tasksScheduled: tasksScheduled, taskDoneBy: taskDoneBy, honoredRest: honoredRest,
+    windowXp: windowXp, areaXp: areaXp, balanceAt: balanceAt, idleInfo: idleInfo, BAL_DECAY: BAL_DECAY, IDLE_WARN: IDLE_WARN, IDLE_LIMIT: IDLE_LIMIT, tasksScheduled: tasksScheduled, taskDoneBy: taskDoneBy, honoredRest: honoredRest,
     canon: canon, mergeStates: mergeStates, publicStats: publicStats, isOnline: isOnline, TRACKER_TEMPLATES: TRACKER_TEMPLATES
   };
 });
@@ -1104,7 +1141,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   }
   function tabBanner() {
     var t = ui.tab;
-    if (t === 'today') return heroPhoto('Your potential isn’t limited…', 'It’s infinite.');
+    if (t === 'today') return heroPhoto('Your potential isn’t limited…', 'It’s infinite.') + idleNotice();
     if (t === 'progress') return banner('growth', 'growth', 'Personal Growth', 'A better you. In every way.');
     if (t === 'life') {
       if (ui.sub === 'body') return banner('fitness', 'fitness', 'Fitness', 'A stronger you. Every day.');
@@ -1116,6 +1153,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     if (t === 'community') return ui.csub === 'learn' ? banner('knowledge', 'knowledge', 'Knowledge', 'Learn today. Lead tomorrow.') : ui.csub === 'ranks' ? banner('brand', 'brand', 'Ranks', 'Beat your own last week first.') : banner('social', 'social', 'Community', 'Better connections. Bigger opportunities.');
     if (t === 'creator') return banner('career', 'career', 'Creator', 'Build the future you want.');
     return banner('brand', 'brand', 'Ascension', BRAND_LINE);
+  }
+  function idleNotice() {
+    var i = idleNow(); if (!i || !i.warn) return '';
+    return '<div class="notice" role="alert" style="border-color:var(--danger);margin-bottom:16px"><b>You are in danger of being locked out.</b> You have done nothing for ' + i.idle + ' days and your level is dropping. Finish one task today. If you do nothing for ' + i.left + ' more day' + (i.left === 1 ? '' : 's') + ', you will be signed out and will have to sign in again.</div>';
   }
 
   /* ---------- small tips: appear, stay a few seconds, fade away. Each one is shown once. ---------- */
@@ -1172,8 +1213,18 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   var SYNC_TEXT = { local: 'This device only', connecting: 'Connecting…', syncing: 'Saving…', synced: 'Synced', error: 'Sync paused', signedout: 'Sign in to sync' };
   var C = null; // community data cache, rebuilt for each account (see 40-community.js)
 
+  var ANCHOR_KEY = 'ascension-anchor:';
+  function anchorGet() { try { return localStorage.getItem(ANCHOR_KEY + acct.id) || ''; } catch (e) { return ''; } }
+  function anchorSet(id, day) { try { localStorage.setItem(ANCHOR_KEY + id, day); } catch (e) {} }
+  function idleNow() { if (!acct || acct.guest || !acct.ready || !acct.id) return null; return E.idleInfo(S, LG(), today(), anchorGet()); }
+  function idleText(i) { return 'You are in danger of being locked out. You have done nothing for ' + i.idle + ' days and your level is dropping. Do one task within ' + i.left + ' day' + (i.left === 1 ? '' : 's') + ' or you will be signed out.'; }
+  function inactivityCheck() {
+    if (!acct || acct.guest || !acct.ready || sync.state !== 'synced' || mode() !== 'app') return;
+    var i = idleNow(); if (i && i.out) signOut('You were signed out after 7 days without doing anything. Sign in again to carry on. Your progress is safe.');
+  }
   function setSync(st, err) {
     sync.state = st; sync.err = err || '';
+    if (st === 'synced') setTimeout(inactivityCheck, 0);
     document.querySelectorAll('.sync-label').forEach(function (el) { el.textContent = SYNC_TEXT[st]; });
     var pe = document.getElementById('sb-problem'); if (pe) pe.textContent = st === 'error' ? sb.lastErr : '';
   }
@@ -1346,6 +1397,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     acct = { id: u.id, email: u.email || '', handle: '', admin: false, guest: false, ready: false, hasProfile: false, share: true };
     var cached = readAcct(u.id);
     if (cached) { acct.handle = cached.handle || ''; acct.admin = !!cached.admin; acct.hasProfile = !!cached.handle; acct.share = cached.share !== false; acct.ready = acct.hasProfile; }
+    if (!anchorGet()) anchorSet(u.id, today());
     S = loadFor(u.id); persistLocal(); C = newCache(); setSync('connecting');
     resolveProfile(!!cached);
   }
@@ -1395,7 +1447,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     ui.tab = 'today'; enterNone();
   }
   function afterSignIn(j) {
-    sbStore(j); ui.gateMsg = ''; ui.gate = 'signin'; enterAccount(); renderAll();
+    sbStore(j); if (j && j.user && j.user.id) anchorSet(j.user.id, today()); ui.gateMsg = ''; ui.gate = 'signin'; enterAccount(); renderAll();
   }
 
   /* ---------- gate screens (before you are inside) ---------- */
@@ -1529,13 +1581,19 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
         notify(d.text); beep();
       }
     });
+    var ii = idleNow();
+    if (ii && ii.warn && sync.state === 'synced' && FIRED.idle !== t) {
+      FIRED.idle = t; changed = true; var it = idleText(ii);
+      alerts = alerts.filter(function (a) { return a.k !== 'idle'; });
+      alerts.push({ k: 'idle', text: it, time: '', risk: true, idle: true }); notify(it); beep();
+    }
     snoozed = snoozed.filter(function (s) { if (s.until <= Date.now()) { alerts.push(s.d); notify(s.d.text); beep(); changed = true; return false; } return true; });
     if (changed) { saveFired(); renderAlerts(); }
   }
   function renderAlerts() {
     $('#alerts').innerHTML = alerts.map(function (a) {
-      return '<div class="alert"><div class="row between"><b>' + esc(a.text) + '</b><span class="tag hot">' + esc(a.time) + '</span></div>' +
-        '<div class="row">' + (a.risk ? '<span class="chip" style="--c:var(--danger)">XP at risk</span>' : chip(a.area)) + '<span class="small muted">Reminder</span></div>' +
+      return '<div class="alert"><div class="row between"><b>' + esc(a.text) + '</b>' + (a.time ? '<span class="tag hot">' + esc(a.time) + '</span>' : '') + '</div>' +
+        '<div class="row">' + (a.idle ? '<span class="chip" style="--c:var(--danger)">Locked out soon</span>' : a.risk ? '<span class="chip" style="--c:var(--danger)">XP at risk</span>' : chip(a.area)) + '<span class="small muted">' + (a.idle ? 'Warning' : 'Reminder') + '</span></div>' +
         '<div class="row">' + (a.task ? '<button class="primary tiny" data-act="al-done" data-k="' + a.k + '" data-id="' + a.id + '">Mark done</button>' : '<button class="primary tiny" data-act="al-ok" data-k="' + a.k + '">Got it</button>') +
         '<button class="tiny" data-act="al-snz" data-k="' + a.k + '">Snooze 10 min</button><button class="tiny ghost" data-act="al-ok" data-k="' + a.k + '">Dismiss</button></div></div>';
     }).join('');
@@ -1566,6 +1624,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
               tasksFor(day).forEach(function (x) { if (x.time && x.remind && !isDone(x, day)) at(x.time, x.text); });
               if (S.settings.riskAlert !== false) at(RISK_TIME, 'Finish at least ' + E.DAILY_MIN + ' things today to protect your XP.');
             }
+            var ii = idleNow();
+            if (ii) [3, 5, 6].forEach(function (k) {
+              var day = shift(ii.last, k), d = parse(day); d.setHours(18, 0, 0, 0);
+              if (d.getTime() > now) out.push({ id: id++, title: 'Ascension', body: 'You are in danger of being locked out. Do one task today or you will be signed out in ' + (7 - k) + ' day' + (7 - k === 1 ? '' : 's') + '.', schedule: { at: d, allowWhileIdle: true } });
+            });
             return out.length ? LN.schedule({ notifications: out }) : null;
           });
         }).catch(function () {});
@@ -1612,7 +1675,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
         return '<div class="item' + (past ? ' past' : '') + '"><span class="time">' + esc(r.time) + '</span><span class="bell">' + bell_svg + '</span><span class="txt">' + esc(r.r.text) + '</span>' + chip(r.r.area) + '</div>';
       }
       var x = r.x, d = r.done, a = area(x.area), pen = Math.ceil(E.TASK_XP[x.prio || 2] / 2);
-      return '<div class="item' + (d ? ' done' : '') + '"><span class="time">' + esc(x.time || '') + '</span>' +
+      return '<div class="item task' + (d ? ' done' : '') + '">' + (x.time ? '<span class="time">' + esc(x.time) + '</span>' : '') +
         '<button class="check" style="--c:' + a.color + '" data-act="toggle" data-id="' + x.id + '" aria-pressed="' + d + '" aria-label="Mark ' + esc(x.text) + ' as done">' + tick_svg + '</button>' +
         '<span class="txt">' + esc(x.text) + (x.prio === 3 ? ' <span class="tag hot">high</span>' : '') + '</span>' +
         (x.repeat ? '<span class="tag">daily</span>' : (x.date < t ? '<span class="tag hot">from ' + short(x.date) + '</span>' : '')) + (d ? '' : '<span class="tag" title="XP lost if missed">−' + pen + '</span>') + chip(x.area) +
@@ -1774,14 +1837,19 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     }).join('');
     return '<svg class="radar" viewBox="0 0 360 330" role="img" aria-label="Life balance chart, last 7 days">' + rings + axes + shape + dots + labels + '</svg>';
   }
+  function balNow() { var t = today(), L = LG(); return { now: E.balanceAt(L, S.areas, t), prev: E.balanceAt(L, S.areas, shift(t, -1)) }; }
+  function balTrend(n, p) {
+    var d = Math.round(n * 100) - Math.round(p * 100);
+    if (d < 0) return '<span class="arrow-down">▼ fading</span>';
+    if (d > 0) return '<span class="arrow-up">▲ rising</span>';
+    return n > 0 ? '<span class="muted">steady</span>' : '<span class="muted">not started</span>';
+  }
   function subGrowth() {
-    var t = today(), L = LG(), li = L.level, wk = E.areaXp(L, S.areas, t, 7, 0), pw = E.areaXp(L, S.areas, t, 7, 7), vals = {};
-    S.areas.forEach(function (a) { vals[a.id] = Math.min(1, wk[a.id] / WEEK_TARGET); });
+    var t = today(), L = LG(), li = L.level, wk = E.areaXp(L, S.areas, t, 7, 0), pw = E.areaXp(L, S.areas, t, 7, 7), bl = balNow(), vals = bl.now;
     var days = lastDays(14), dxp = days.map(function (d) { return L.earned[d] || 0; }), dls = days.map(function (d) { return (L.byDay[d] && L.byDay[d].penalty) || 0; });
     var tasksDone = S.tasks.reduce(function (a, x) { return a + (x.repeat ? (x.doneDates || []).length : (x.done ? 1 : 0)); }, 0);
     var bars = S.areas.map(function (a) {
-      var d = wk[a.id] - pw[a.id], arrow = d > 0 ? '<span class="arrow-up">▲ ' + d + '</span>' : d < 0 ? '<span class="arrow-down">▼ ' + (-d) + '</span>' : '<span class="muted">–</span>';
-      return '<div><div class="row between small"><span>' + chip(a.id) + '</span><span class="mono">' + wk[a.id] + ' / ' + WEEK_TARGET + ' XP · ' + arrow + ' vs last week</span></div><div class="bar" style="--c:' + a.color + ';margin-top:6px"><i style="width:' + Math.round(vals[a.id] * 100) + '%"></i></div></div>';
+      return '<div><div class="row between small"><span>' + chip(a.id) + '</span><span class="mono">' + Math.round(vals[a.id] * 100) + '% · ' + balTrend(vals[a.id], bl.prev[a.id]) + ' · ' + wk[a.id] + ' XP this week</span></div><div class="bar" style="--c:' + a.color + ';margin-top:6px"><i style="width:' + Math.round(vals[a.id] * 100) + '%"></i></div></div>';
     }).join('');
     var pdays = Object.keys(L.byDay).filter(function (d) { return L.byDay[d].penalty > 0; }).sort().reverse().slice(0, 7);
     var plog = pdays.map(function (d) {
@@ -1792,7 +1860,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       '<div><b>You earn:</b> tasks 5 / 10 / 20 (by priority), workouts 15 to 40, tracker entries ' + E.TRACK_XP + ', a new personal record +' + E.PR_BONUS + ', check-ins 5 to 10, people 8, money 3 to 6, goal progress ' + E.GOAL_LOG_XP + ', reaching a goal +' + E.GOAL_REACH_XP + '. Each kind has a daily cap so spamming does not pay.</div>' +
       '<div><b>You lose:</b> half a task’s XP when you miss it, ' + E.SHORT_PER + ' XP for every action short of the daily minimum of ' + E.DAILY_MIN + ', and an extra ' + E.IDLE_STEP + ' XP (growing each day, up to ' + E.IDLE_MAX + ') for each day in a row with nothing done. The most you can lose in one day is ' + E.DAY_PEN_CAP + '.</div>' +
       '<div><b>Fair play:</b> your first ' + E.GRACE + ' days are free. One rest day per week is allowed. Entries logged more than 4 days after their date earn nothing. Your level can go down, and it climbs back as you act.</div></div></details>';
-    return '<div class="cols"><div class="stack"><section class="panel"><h2>Life balance</h2><div class="small muted">XP earned in each area over the last 7 days. A full ring is ' + WEEK_TARGET + ' XP.</div>' + radar(vals) + '<div class="stack" style="gap:12px">' + bars + '</div></section>' +
+    return '<div class="cols"><div class="stack"><section class="panel"><h2>Life balance</h2><div class="small muted">How strong each area is right now. Every day you skip an area it fades, and a missed task pulls its area down. Doing something in it brings it back up.</div>' + radar(vals) + '<div class="stack" style="gap:12px">' + bars + '</div></section>' +
       '<section class="panel"><h3>XP earned per day</h3>' + chart(dxp, 'XP earned per day', Math.max(40, Math.max.apply(null, dxp)), function (v) { return v; }, days) + '</section>' +
       (Math.max.apply(null, dls) > 0 ? '<section class="panel"><h3>XP lost per day</h3>' + chart(dls, 'XP lost per day', Math.max(20, Math.max.apply(null, dls)), function (v) { return '−' + v; }, days, 'loss') + '</section>' : '') + '</div>' +
       '<div class="stack"><section class="panel"><h3>Your climb</h3><div class="stats"><div class="stat"><b>' + li.L + '</b><span>level, ' + li.rank + '</span></div><div class="stat"><b>' + L.xp + '</b><span>XP now</span></div><div class="stat"><b>' + E.streakOf(S, t, L) + '</b><span>day streak</span></div><div class="stat"><b>' + tasksDone + '</b><span>tasks completed</span></div>' +
@@ -1891,14 +1959,16 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       '<section class="panel"><h3>Recent</h3>' + (rec ? '<div class="list">' + rec + '</div>' : '<div class="empty">Nothing yet.</div>') + '</section></div></div>';
   }
   /* ---------- the ten pillars ---------- */
+  var BAL = { now: {}, prev: {} };
   function pillarCard(p) {
-    var a = area(p.id), wk = E.areaXp(LG(), S.areas, today(), 7, 0)[p.id] || 0, pc = Math.round(Math.min(1, wk / WEEK_TARGET) * 100);
+    var a = area(p.id), pc = Math.round((BAL.now[p.id] || 0) * 100);
     return '<button class="pcard" data-act="pillar" data-id="' + p.id + '" style="--c:' + a.color + '" aria-label="Open ' + esc(p.name) + '">' + art(p.art) +
       '<span class="pc-cap">' + medal(p.art, 36) + '<span><b>' + esc(p.name) + '</b><i>' + esc(p.tag) + '</i></span></span>' +
       '<span class="pc-bar"><i style="width:' + pc + '%"></i></span></button>';
   }
   function subPillars() {
     if (ui.pillar) return pillarPage(ui.pillar);
+    BAL = balNow();
     var hero = '<section class="panel hero-intro">' + heroPhoto('Your potential isn\u2019t limited\u2026', 'It\u2019s infinite.') +
       '<div class="small muted" style="margin-top:10px">Ten pillars make a whole life. Tap one to see your tasks, trackers and goals for it. The bar on each card is this week\u2019s effort.</div></section>';
     return hero + '<div class="pgrid">' + PILLARS.map(pillarCard).join('') + '</div>';
@@ -1906,7 +1976,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   function pillarPage(id) {
     var p = pillar(id), a = area(id), t = today(), L = LG();
     if (!p) { ui.pillar = ''; return ''; }
-    var wk = E.areaXp(L, S.areas, t, 7, 0)[id] || 0, pc = Math.round(Math.min(1, wk / WEEK_TARGET) * 100);
+    var wk = E.areaXp(L, S.areas, t, 7, 0)[id] || 0, bl = balNow(), pc = Math.round((bl.now[id] || 0) * 100);
     var tasks = tasksFor(t).filter(function (x) { return x.area === id; });
     var rows = tasks.map(function (x) {
       var d = isDone(x, t);
@@ -1918,8 +1988,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       return '<div class="item block"><div class="row between"><b>' + esc(g.title) + '</b><span class="mono small">' + q + '%</span></div><div class="bar" style="--c:' + (pr.done ? 'var(--good)' : a.color) + '"><i style="width:' + q + '%"></i></div></div>';
     }).join('');
     return '<div class="stack"><button class="tiny ghost" data-act="pillar-back">\u2190 All pillars</button>' + banner(p.art, p.art, p.name, p.tag, 'big') +
-      '<section class="panel"><div class="row between"><b>This week</b><span class="mono small">' + wk + ' / ' + WEEK_TARGET + ' XP</span></div><div class="bar" style="--c:' + a.color + '"><i style="width:' + pc + '%"></i></div>' +
-      '<div class="small muted">' + (wk >= WEEK_TARGET ? 'Strong week here. Keep it going.' : wk === 0 ? 'Nothing yet this week. One small action starts it.' : 'Keep adding small actions to fill the bar.') + '</div></section>' +
+      '<section class="panel"><div class="row between"><b>Strength now</b><span class="mono small">' + pc + '% · ' + balTrend(bl.now[id] || 0, bl.prev[id] || 0) + '</span></div><div class="bar" style="--c:' + a.color + '"><i style="width:' + pc + '%"></i></div>' +
+      '<div class="small muted">' + (pc === 0 ? 'Nothing keeping this area alive yet. One small action starts it.' : 'It fades about a fifth each day you skip it. ' + wk + ' XP earned here this week.') + '</div></section>' +
       '<div class="cols"><div class="stack"><section class="panel"><h3>Today in ' + esc(p.name) + '</h3>' + (rows ? '<div class="list">' + rows + '</div>' : '<div class="empty">No tasks for this pillar today.</div>') + '</section>' + ideas(id) + '</div>' +
       '<div class="stack"><section class="panel"><h3>Trackers</h3>' + (trk.length ? trk.map(trackerCard).join('') : '<div class="empty">No trackers here yet.</div>') + '<div class="row"><button class="tiny" data-act="pillar-new" data-id="' + id + '" data-v="trackers">Add a tracker</button></div></section>' +
       '<section class="panel"><h3>Goals</h3>' + (gl ? '<div class="list">' + gl + '</div>' : '<div class="empty">No goals here yet.</div>') + '<div class="row"><button class="tiny" data-act="pillar-new" data-id="' + id + '" data-v="goals">Set a goal</button><button class="tiny ghost" data-act="goto" data-tab="' + p.go[0] + '" data-sub="' + p.go[1] + '">' + esc(p.goText) + '</button></div></section></div></div></div>';
