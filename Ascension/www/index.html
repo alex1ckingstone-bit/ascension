@@ -836,7 +836,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       else if (t.done) add(t.doneOn || t.date, t.area, xp, 'task', 1);
     });
     (S.workouts || []).forEach(function (w) { add(w.date, 'physical', 15 + Math.min(25, Math.round(num(w.min) / 3)), 'workout', 1, w); });
-    (S.checkins || []).forEach(function (c) { if (c.mood || c.sleep || c.note) add(c.date, 'mental', 5 + (c.note ? 5 : 0), 'checkin', 1); });
+    (S.checkins || []).forEach(function (c) { if (c.mood || c.sleep || c.note) add(c.date, 'mental', 5 + (c.note ? 5 : 0), 'checkin', 0); });
     (S.people || []).forEach(function (p) { (p.log || []).forEach(function (d) { add(d, 'social', 8, 'person', 1); }); });
     (S.money || []).forEach(function (m) { add(m.date, 'financial', m.kind === 'save' ? 6 : 3, 'money', 1, m); });
     (S.goals || []).forEach(function (g) {
@@ -2467,7 +2467,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     if (!isBlank()) return '';
     return '<section class="panel"><h2>Welcome to Ascension</h2><div class="muted">You are starting from zero. Nothing here is pre-filled. Add what matters to you, and your level grows as you act.</div>' +
       (acct.guest ? '' : '<div class="notice"><b>' + esc(acct.handle) + '</b>, your account is ready. Everything you add is saved to it and syncs to every device you sign in on.</div>') +
-      '<div class="notice"><b>How it works:</b> each day, finish at least <b>' + E.DAILY_MIN + ' actions</b> (tasks, workouts, check-ins, tracker entries and more). Miss that, skip tasks, or skip days and you <b>lose XP</b>. You get a 2-day warm-up first.</div>' +
+      '<div class="notice"><b>How it works:</b> each day, finish at least <b>' + E.DAILY_MIN + ' actions</b> (tasks, workouts, tracker entries and more; a mood check-in earns XP but does not count). Miss that, skip tasks, or skip days and you <b>lose XP</b>. You get a 2-day warm-up first.</div>' +
       '<div class="small muted">Start with one small thing: a task for today, a tracker for something you want to grow (like your bench press, pages read or clients landed), or a goal.</div>' +
       '<div class="row"><button class="primary" data-act="focus-task">Add my first task</button><button data-act="goto" data-tab="progress" data-sub="trackers">Track my growth</button><button data-act="goto" data-tab="progress" data-sub="goals">Set a goal</button></div>' +
       '</section>';
@@ -2528,7 +2528,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       (wk.penalty ? '<span class="loss"><b>−' + wk.penalty + '</b> lost this week</span>' : '') + '</div></section>' +
       '<div class="cols"><div class="stack">' + yestBox +
       '<section class="panel"><div class="row between"><h3>Daily minimum</h3><span class="row"><span class="dots" role="img" aria-label="' + risk.n + ' of ' + E.DAILY_MIN + ' actions done">' + dots + '</span><span class="small mono">' + risk.n + ' / ' + E.DAILY_MIN + '</span></span></div>' + riskBox +
-      '<div class="small muted">Counts: tasks done, workouts, check-ins, tracker entries, goal progress, people contacted, money logged.</div>' + restBtn + '</section>' +
+      '<div class="small muted">Counts: tasks done, workouts, tracker entries, goal progress, people contacted, money logged.</div>' + restBtn + '</section>' +
       '<section class="panel"><div class="row between"><h2>Your day</h2><span class="small muted">' + done + ' of ' + list.length + ' tasks done</span></div>' +
       (items ? '<div class="list">' + items + '</div>' : '<div class="empty">Nothing scheduled yet. Add your first task.</div>') + '</section>' +
       '<section class="panel"><h3>Add to your day</h3><form data-form="task" class="row">' +
