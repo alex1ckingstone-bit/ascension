@@ -10,35 +10,17 @@
 body{margin:0}[hidden]{display:none!important}
 /* Layout: sunrise-ember brand on a deep slate ground. Fixed sidebar on desktop, bottom bar on phones; content in auto-fitting panel columns. */
 :root {
-  --bg: #0B0F17;
-  --surface: #141A25;
-  --surface2: #1B2331;
-  --fg: #F3F5F9;
-  --muted: #99A4B7;
-  --line: #263044;
-  --b1: #FF6A3D;
-  --b2: #F2B93B;
+  /* the theme (set by the app) supplies these; the values below are the default Monarch's Blue */
+  --bg: #050B1A; --bg2: #0A1F4D; --b1: #00B4FF; --b2: #5CF2FF; --edge: #19C8FF; --fg: #E8F6FF; --muted: #8FB3D1;
+  --ink: #05060d; --accent: #5CF2FF; --accent1: #00B4FF; --focus: #5CF2FF; --good: #2FD39A; --danger: #FF6B7A; --glow: .8; --scheme: dark;
+  --surface: color-mix(in srgb, var(--bg), var(--edge) 9%);
+  --surface2: color-mix(in srgb, var(--bg), var(--edge) 16%);
+  --line: color-mix(in srgb, var(--bg), var(--edge) 38%);
   --brand: linear-gradient(135deg, var(--b1) 0%, var(--b2) 100%);
-  --ink: #1B1208;
-  --focus: #F2B93B;
-  --good: #4CC795;
-  --danger: #FF7B72;
   --display: "Syne", "Arial Black", system-ui, sans-serif;
   --body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
   --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  color-scheme: dark;
-}
-@media (prefers-color-scheme: light) {
-  :root:not([data-theme="dark"]) {
-    --bg: #F2F3F8; --surface: #FFFFFF; --surface2: #F5F6FB; --fg: #121826; --muted: #5A6579; --line: #DEE2EC;
-    --b1: #E94E1B; --b2: #E5A00D; --focus: #C2410C; --good: #15803D; --danger: #C42B20;
-    color-scheme: light;
-  }
-}
-:root[data-theme="light"] {
-  --bg: #F2F3F8; --surface: #FFFFFF; --surface2: #F5F6FB; --fg: #121826; --muted: #5A6579; --line: #DEE2EC;
-  --b1: #E94E1B; --b2: #E5A00D; --focus: #C2410C; --good: #15803D; --danger: #C42B20;
-  color-scheme: light;
+  color-scheme: var(--scheme);
 }
 * { box-sizing: border-box; }
 body {
@@ -80,7 +62,7 @@ input[type=text], input[type=number], input[type=time], input[type=date], select
 }
 textarea { min-height: 84px; resize: vertical; }
 textarea.mono { font-size: 12px; min-height: 120px; }
-input[type=checkbox], input[type=radio] { accent-color: var(--b1); width: 18px; height: 18px; flex: none; }
+input[type=checkbox], input[type=radio] { accent-color: var(--accent1); width: 18px; height: 18px; flex: none; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 button { font: inherit; cursor: pointer; border-radius: 10px; border: 1px solid var(--line); background: var(--surface2); color: var(--fg); padding: 10px 14px; min-height: 44px; font-weight: 600; }
 button:hover { border-color: var(--muted); }
@@ -100,7 +82,7 @@ label.chip:has(input:checked) { background: var(--c); color: var(--ink); }
 label.chip:has(input:checked)::before { background: var(--ink); }
 label.chip:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
 .tag { font-family: var(--mono); font-size: 11px; padding: 2px 8px; border-radius: 6px; background: var(--surface2); color: var(--muted); white-space: nowrap; border: 1px solid var(--line); }
-.tag.hot { color: var(--b2); border-color: var(--b2); background: transparent; }
+.tag.hot { color: var(--accent); border-color: var(--accent); background: transparent; }
 .list { display: flex; flex-direction: column; }
 .item { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
 .item:first-child { border-top: 0; padding-top: 2px; }
@@ -135,7 +117,7 @@ label.chip:has(input:focus-visible) { outline: 2px solid var(--focus); outline-o
 .chart .col i.zero { background: var(--line); }
 .chart .col em { font-style: normal; font-family: var(--mono); font-size: 10px; color: var(--muted); }
 .axis { display: grid; grid-template-columns: repeat(var(--n, 7), 1fr); gap: 6px; text-align: center; font-family: var(--mono); font-size: 10px; color: var(--muted); }
-.axis .t { color: var(--b2); font-weight: 700; }
+.axis .t { color: var(--accent); font-weight: 700; }
 .notice { border-radius: 12px; padding: 12px 14px; background: var(--surface2); border: 1px solid var(--line); font-size: 14px; }
 .alert { border-radius: 14px; padding: 14px; background: var(--surface); border: 2px solid var(--b2); display: flex; flex-direction: column; gap: 10px; }
 .alerts { display: flex; flex-direction: column; gap: 10px; }
@@ -156,8 +138,8 @@ nav .side-brand, nav .side-foot { display: none; }
 nav .links { max-width: 640px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
 nav .links button { border: 0; background: transparent; color: var(--muted); display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 6px 2px; font-size: 11px; font-weight: 600; min-height: 50px; }
 nav .links button svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-nav .links button[aria-current=page] { color: var(--b2); }
-nav .links button[aria-current=page] svg { stroke: var(--b1); }
+nav .links button[aria-current=page] { color: var(--accent); }
+nav .links button[aria-current=page] svg { stroke: var(--accent1); }
 @media (min-width: 900px) {
   body { padding-left: max(260px, env(safe-area-inset-left, 0px)); padding-block: 28px 40px; }
   .top .brand { display: none; }
@@ -222,7 +204,7 @@ nav .links { grid-template-columns: repeat(var(--tabs, 5), 1fr); }
 .lesson-body h4 { font-family: var(--display); font-size: 17px; margin: 1em 0 .4em; }
 .reply { border-left: 2px solid var(--line); padding: 4px 0 4px 12px; font-size: 14px; overflow-wrap: anywhere; }
 textarea.tall { min-height: 220px; }
-.gate { color-scheme: dark; --bg: #0B0F17; --surface: #141A25; --surface2: #1B2331; --fg: #F3F5F9; --muted: #99A4B7; --line: #263044; color: var(--fg); position: fixed; inset: 0; z-index: 30; overflow: auto; background: linear-gradient(rgba(5,6,22,.55), rgba(5,6,22,.93) 62%), url(hero.jpg) center 12% / cover no-repeat, #0B0F17; display: flex; align-items: flex-start; justify-content: center; padding: max(24px, 6vh) 16px 40px; }
+.gate { color-scheme: dark; --bg: #0B0F17; --surface: #141A25; --surface2: #1B2331; --fg: #F3F5F9; --muted: #99A4B7; --line: #263044; --accent: var(--b2); --accent1: var(--b1); --ink: #05060d; color: var(--fg); position: fixed; inset: 0; z-index: 30; overflow: auto; background: linear-gradient(rgba(5,6,22,.55), rgba(5,6,22,.93) 62%), url(hero.jpg) center 12% / cover no-repeat, #0B0F17; display: flex; align-items: flex-start; justify-content: center; padding: max(24px, 6vh) 16px 40px; }
 .gate .card { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 16px; }
 .gate .brand { justify-content: center; font-size: 18px; }
 .gate .brand svg { width: 40px; height: 40px; }
@@ -230,7 +212,7 @@ textarea.tall { min-height: 220px; }
 .gate .brand-line { text-align: center; font-family: var(--display); text-transform: uppercase; letter-spacing: .28em; font-size: 11px; color: #bba9ff; margin-top: -6px; }
 .gate .tagline { text-align: center; color: var(--muted); }
 .gate h2 { text-align: center; }
-.linkbtn { background: none; border: 0; padding: 0; min-height: 0; color: var(--b2); text-decoration: underline; font-weight: 600; cursor: pointer; }
+.linkbtn { background: none; border: 0; padding: 0; min-height: 0; color: var(--accent); text-decoration: underline; font-weight: 600; cursor: pointer; }
 .member { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
 .member:first-child { border-top: 0; padding-top: 2px; }
 .member .nm { flex: 1 1 160px; min-width: 0; }
@@ -247,7 +229,7 @@ details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted);
 /* Tips that appear, stay a few seconds, then fade away */
 .hint { position: fixed; left: 50%; bottom: calc(142px + env(safe-area-inset-bottom, 0px)); transform: translate(-50%, 8px); z-index: 19; width: min(440px, calc(100vw - 32px)); display: flex; gap: 10px; align-items: flex-start; background: var(--surface2); color: var(--fg); border: 1px solid var(--line); border-left: 4px solid var(--b2); border-radius: 14px; padding: 12px 8px 12px 14px; font-size: 14px; line-height: 1.45; box-shadow: 0 10px 30px rgba(0,0,0,.35); opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .35s ease, transform .35s ease, visibility 0s linear .35s; }
 .hint.show { opacity: 1; visibility: visible; pointer-events: auto; transform: translate(-50%, 0); transition-delay: 0s; }
-.hint .hint-ic { color: var(--b2); font-size: 16px; line-height: 1.3; }
+.hint .hint-ic { color: var(--accent); font-size: 16px; line-height: 1.3; }
 .hint #hint-t { flex: 1; }
 .hint button { border: 0; background: transparent; color: var(--muted); font-size: 22px; line-height: 1; min-width: 36px; min-height: 36px; margin: -6px 0; cursor: pointer; }
 @media (min-width: 900px) { .hint { left: calc(50% + 130px); bottom: 84px; } }
@@ -282,7 +264,185 @@ details.more > summary { cursor: pointer; font-weight: 600; color: var(--muted);
 .gate-bg { position: absolute; inset: 0; z-index: -1; background: #05061a center 18% / cover no-repeat; opacity: .5; }
 @media (prefers-reduced-motion: reduce) { .pcard { transition: none; } .pcard:hover { transform: none; } }
 
-@media (min-width: 700px) { .hero-photo { height: 320px; } .hero-photo img { object-position: 50@media (min-width: 700px) { .hero-photo { height: 320px; } .hero-photo img { object-position: 50% 6%; } }
+@media (min-width: 700px) { .hero-photo { height: 320px; } .hero-photo img { object-position: 50% 6%; } }
+
+/* ===== The System look: holographic windows, thin glowing borders, atmosphere per theme. Everything reads the theme variables, so a theme change updates the whole app at once. ===== */
+:root {
+  --glow-px: calc(var(--glow) * 1px);
+  --brk: linear-gradient(var(--edge), var(--edge)) left top / 18px 2px no-repeat, linear-gradient(var(--edge), var(--edge)) left top / 2px 18px no-repeat,
+         linear-gradient(var(--edge), var(--edge)) right top / 18px 2px no-repeat, linear-gradient(var(--edge), var(--edge)) right top / 2px 18px no-repeat,
+         linear-gradient(var(--edge), var(--edge)) left bottom / 18px 2px no-repeat, linear-gradient(var(--edge), var(--edge)) left bottom / 2px 18px no-repeat,
+         linear-gradient(var(--edge), var(--edge)) right bottom / 18px 2px no-repeat, linear-gradient(var(--edge), var(--edge)) right bottom / 2px 18px no-repeat;
+  --sweep-a: color-mix(in srgb, var(--edge) 20%, transparent);
+}
+html[data-panel=gilt], html[data-panel=plain] { --brk: linear-gradient(transparent, transparent); }
+html[data-panel=frost] { --brk: linear-gradient(var(--edge), var(--edge)) left top / 22px 1px no-repeat, linear-gradient(var(--edge), var(--edge)) left top / 1px 22px no-repeat, linear-gradient(var(--edge), var(--edge)) right bottom / 22px 1px no-repeat, linear-gradient(var(--edge), var(--edge)) right bottom / 1px 22px no-repeat; }
+
+/* atmosphere behind everything */
+body::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: var(--bg); }
+html[data-atmo=grid] body::before { background:
+  radial-gradient(900px 480px at 50% -8%, color-mix(in srgb, var(--b1) 24%, transparent), transparent 70%),
+  linear-gradient(color-mix(in srgb, var(--edge) 7%, transparent) 1px, transparent 1px) 0 0 / 44px 44px,
+  linear-gradient(90deg, color-mix(in srgb, var(--edge) 7%, transparent) 1px, transparent 1px) 0 0 / 44px 44px,
+  linear-gradient(180deg, transparent 30%, var(--bg2)), var(--bg); }
+html[data-atmo=nebula] body::before { background:
+  radial-gradient(1px 1px at 12% 18%, #fff, transparent), radial-gradient(1px 1px at 72% 12%, #fff, transparent), radial-gradient(1.4px 1.4px at 38% 42%, #e6d4ff, transparent), radial-gradient(1px 1px at 88% 55%, #fff, transparent), radial-gradient(1px 1px at 22% 78%, #fff, transparent), radial-gradient(1.4px 1.4px at 60% 88%, #e6d4ff, transparent),
+  radial-gradient(700px 420px at 15% 8%, color-mix(in srgb, var(--b1) 30%, transparent), transparent 70%), radial-gradient(800px 500px at 90% 80%, color-mix(in srgb, var(--b2) 20%, transparent), transparent 70%), linear-gradient(180deg, var(--bg), var(--bg2)); }
+html[data-atmo=gilt] body::before { background:
+  radial-gradient(800px 360px at 50% -10%, color-mix(in srgb, var(--b1) 13%, transparent), transparent 70%),
+  repeating-linear-gradient(45deg, transparent 0 18px, color-mix(in srgb, var(--edge) 4%, transparent) 18px 19px), var(--bg); }
+html[data-atmo=slash] body::before { background:
+  radial-gradient(900px 420px at 50% 112%, color-mix(in srgb, var(--b1) 34%, transparent), transparent 70%),
+  repeating-linear-gradient(115deg, transparent 0 64px, color-mix(in srgb, var(--edge) 6%, transparent) 64px 66px),
+  radial-gradient(700px 380px at 50% -10%, color-mix(in srgb, var(--bg2) 90%, transparent), transparent 70%), var(--bg); }
+html[data-atmo=rain] body::before { background:
+  radial-gradient(900px 460px at 50% -8%, color-mix(in srgb, var(--b2) 16%, transparent), transparent 70%),
+  repeating-linear-gradient(90deg, transparent 0 38px, color-mix(in srgb, var(--edge) 9%, transparent) 38px 39px),
+  linear-gradient(180deg, var(--bg), var(--bg2)); }
+html[data-atmo=frost] body::before { background:
+  radial-gradient(1.6px 1.6px at 14% 22%, #fff, transparent), radial-gradient(1.2px 1.2px at 40% 12%, #fff, transparent), radial-gradient(1.6px 1.6px at 70% 30%, #fff, transparent), radial-gradient(1.2px 1.2px at 90% 14%, #fff, transparent), radial-gradient(1.2px 1.2px at 28% 60%, #fff, transparent), radial-gradient(1.6px 1.6px at 82% 72%, #fff, transparent),
+  radial-gradient(900px 500px at 50% -12%, color-mix(in srgb, var(--b1) 26%, transparent), transparent 70%), linear-gradient(180deg, var(--bg), var(--bg2)); }
+html[data-atmo=rays] body::before { background:
+  repeating-conic-gradient(from 0deg at 50% -12%, color-mix(in srgb, var(--b1) 11%, transparent) 0 5deg, transparent 5deg 10deg),
+  radial-gradient(900px 500px at 50% -10%, color-mix(in srgb, #fff 90%, transparent), transparent 70%), linear-gradient(180deg, var(--bg), var(--bg2)); }
+html[data-atmo=bubbles] body::before { background:
+  radial-gradient(circle at 12% 88%, transparent 0 9px, color-mix(in srgb, var(--edge) 28%, transparent) 10px, transparent 11px), radial-gradient(circle at 80% 72%, transparent 0 14px, color-mix(in srgb, var(--edge) 22%, transparent) 15px, transparent 16px), radial-gradient(circle at 60% 92%, transparent 0 5px, color-mix(in srgb, var(--edge) 30%, transparent) 6px, transparent 7px), radial-gradient(circle at 30% 60%, transparent 0 6px, color-mix(in srgb, var(--edge) 22%, transparent) 7px, transparent 8px),
+  radial-gradient(900px 520px at 50% 110%, color-mix(in srgb, var(--b1) 26%, transparent), transparent 70%), linear-gradient(180deg, var(--bg), var(--bg2)); }
+html[data-atmo=matte] body::before { background: radial-gradient(900px 420px at 50% -10%, color-mix(in srgb, var(--fg) 5%, transparent), transparent 70%), linear-gradient(180deg, var(--bg), var(--bg2)); }
+html[data-atmo=cosmos] body::before { background:
+  radial-gradient(1px 1px at 10% 20%, #fff, transparent), radial-gradient(1.5px 1.5px at 66% 10%, #ffd6f6, transparent), radial-gradient(1px 1px at 36% 46%, #fff, transparent), radial-gradient(1.5px 1.5px at 90% 40%, #ffd6f6, transparent), radial-gradient(1px 1px at 20% 82%, #fff, transparent), radial-gradient(1px 1px at 78% 90%, #fff, transparent),
+  radial-gradient(640px 400px at 12% 12%, color-mix(in srgb, var(--b1) 34%, transparent), transparent 70%), radial-gradient(700px 440px at 92% 82%, color-mix(in srgb, var(--b2) 24%, transparent), transparent 70%), linear-gradient(180deg, var(--bg), var(--bg2)); }
+/* a faint scan texture on the holographic themes */
+body::after { content: ""; position: fixed; inset: 0; z-index: 8; pointer-events: none; opacity: .5; background: repeating-linear-gradient(0deg, color-mix(in srgb, var(--fg) 3%, transparent) 0 1px, transparent 1px 4px); }
+html[data-atmo=gilt] body::after, html[data-atmo=matte] body::after, html[data-atmo=rays] body::after, html[data-atmo=frost] body::after { opacity: 0; }
+
+/* windows */
+.panel, .hero, .alert, .notice, .hint, .banner, .hero-photo, .pcard { border-radius: 6px; }
+.panel { position: relative; border: 1px solid color-mix(in srgb, var(--edge) 42%, transparent); background: var(--brk), linear-gradient(180deg, color-mix(in srgb, var(--surface) 90%, transparent), color-mix(in srgb, var(--bg) 72%, transparent)); background-origin: border-box;
+  box-shadow: 0 0 calc(var(--glow) * 20px) color-mix(in srgb, var(--b1) calc(var(--glow) * 24%), transparent), inset 0 0 calc(var(--glow) * 30px) color-mix(in srgb, var(--b1) calc(var(--glow) * 6%), transparent); }
+html[data-panel=gilt] .panel { border-color: color-mix(in srgb, var(--edge) 75%, transparent); box-shadow: inset 0 0 0 3px var(--bg), inset 0 0 0 4px color-mix(in srgb, var(--edge) 55%, transparent), 0 0 calc(var(--glow) * 22px) color-mix(in srgb, var(--b1) 22%, transparent); }
+html[data-panel=frost] .panel { border-color: color-mix(in srgb, var(--edge) 60%, transparent); box-shadow: inset 0 1px 0 rgba(255,255,255,.38), inset 0 0 calc(var(--glow) * 28px) color-mix(in srgb, var(--b1) 10%, transparent), 0 0 calc(var(--glow) * 18px) color-mix(in srgb, var(--b1) 22%, transparent); }
+html[data-panel=plain] .panel { border-color: var(--line); box-shadow: inset 0 1px 0 rgba(255,255,255,.07); }
+html[data-theme=celestial] .panel { background: var(--brk), linear-gradient(180deg, #fff, color-mix(in srgb, var(--bg2) 55%, #fff)); box-shadow: 0 6px 26px color-mix(in srgb, var(--b1) 16%, transparent), inset 0 0 0 1px #fff; }
+
+h2 { text-shadow: 0 0 calc(var(--glow) * 16px) color-mix(in srgb, var(--b1) 55%, transparent); letter-spacing: .01em; }
+h3 { color: var(--accent); letter-spacing: .16em; display: flex; align-items: center; gap: 9px; }
+h3::before { content: ""; width: 6px; height: 6px; flex: none; background: var(--edge); transform: rotate(45deg); box-shadow: 0 0 calc(var(--glow) * 9px) var(--edge); }
+.brand { text-shadow: 0 0 calc(var(--glow) * 14px) color-mix(in srgb, var(--b1) 60%, transparent); }
+
+/* the status window (level card) */
+.hero { color: var(--fg); background: var(--brk), linear-gradient(160deg, color-mix(in srgb, var(--b1) 26%, var(--bg)), color-mix(in srgb, var(--bg2) 78%, var(--bg)) 70%); background-origin: border-box;
+  border: 1px solid var(--edge); box-shadow: 0 0 calc(var(--glow) * 26px) color-mix(in srgb, var(--b1) calc(var(--glow) * 34%), transparent), inset 0 0 calc(var(--glow) * 34px) color-mix(in srgb, var(--b1) calc(var(--glow) * 10%), transparent); }
+html[data-theme=celestial] .hero { color: var(--fg); background: var(--brk), linear-gradient(160deg, #fff, color-mix(in srgb, var(--b1) 22%, #fff)); }
+.hero::after { right: -50px; top: -50px; width: 210px; height: 210px; border: 1px solid color-mix(in srgb, var(--edge) 50%, transparent); background: radial-gradient(circle, color-mix(in srgb, var(--b1) 30%, transparent), transparent 66%); }
+.hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 38%, var(--sweep-a) 50%, transparent 62%); transform: translateX(-120%); }
+@media (prefers-reduced-motion: no-preference) { .hero::before { animation: sweep 7s ease-in-out infinite; } }
+@keyframes sweep { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
+.hero .hi { opacity: .9; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; font-size: 12px; font-family: var(--mono); }
+.hero .lv b { color: var(--fg); text-shadow: 0 0 calc(var(--glow) * 24px) var(--b1), 0 0 calc(var(--glow) * 5px) var(--b2); }
+.hero .lv span { color: var(--accent); }
+.xpbar { background: color-mix(in srgb, var(--bg) 75%, transparent); border: 1px solid color-mix(in srgb, var(--edge) 55%, transparent); border-radius: 3px; height: 12px; }
+.xpbar i { background: linear-gradient(90deg, var(--b1), var(--b2)); border-radius: 2px; box-shadow: 0 0 calc(var(--glow) * 14px) var(--b1); }
+.hero .dots i { border-color: var(--accent); }
+.hero .dots i.on { background: var(--accent); box-shadow: 0 0 calc(var(--glow) * 8px) var(--accent); }
+.hero .loss { background: color-mix(in srgb, var(--danger) 18%, transparent); }
+
+/* controls */
+button { border-radius: 6px; border: 1px solid color-mix(in srgb, var(--edge) 42%, transparent); background: color-mix(in srgb, var(--surface2) 80%, transparent); transition: box-shadow .15s ease, border-color .15s ease; }
+button:hover { border-color: var(--edge); box-shadow: 0 0 calc(var(--glow) * 14px) color-mix(in srgb, var(--edge) 50%, transparent); }
+button.primary, .seg button[aria-pressed=true], .mood button[aria-pressed=true] { background: var(--brand); color: var(--ink); border-color: transparent; box-shadow: 0 0 calc(var(--glow) * 16px) color-mix(in srgb, var(--b1) 55%, transparent); }
+.mood button[aria-pressed=true] b { color: var(--ink); }
+button.ghost { background: transparent; }
+.seg { border-radius: 8px; background: color-mix(in srgb, var(--bg) 70%, transparent); border-color: color-mix(in srgb, var(--edge) 40%, transparent); }
+.seg button { border-radius: 5px; }
+input[type=text], input[type=number], input[type=time], input[type=date], input[type=email], input[type=password], select, textarea { border-radius: 6px; background: color-mix(in srgb, var(--bg) 55%, var(--surface2)); border-color: color-mix(in srgb, var(--edge) 35%, transparent); }
+input:focus, select:focus, textarea:focus { outline: none; border-color: var(--edge); box-shadow: 0 0 calc(var(--glow) * 14px) color-mix(in srgb, var(--edge) 55%, transparent); }
+.chip, .tag, .pill, .badge { border-radius: 4px; }
+.check { box-shadow: 0 0 calc(var(--glow) * 8px) color-mix(in srgb, var(--c) 45%, transparent); }
+.check[aria-pressed=true] { box-shadow: 0 0 calc(var(--glow) * 14px) var(--c); color: var(--ink); }
+.bar { border-radius: 3px; background: color-mix(in srgb, var(--bg) 70%, transparent); border-color: color-mix(in srgb, var(--edge) 40%, transparent); }
+.bar i { border-radius: 2px; box-shadow: 0 0 calc(var(--glow) * 10px) var(--c); }
+.stat { border-radius: 6px; background: color-mix(in srgb, var(--surface2) 75%, transparent); border: 1px solid color-mix(in srgb, var(--edge) 22%, transparent); }
+.stat b { text-shadow: 0 0 calc(var(--glow) * 12px) color-mix(in srgb, var(--b1) 45%, transparent); }
+.notice { border-color: color-mix(in srgb, var(--edge) 40%, transparent); }
+.alert { border: 1px solid var(--accent); box-shadow: 0 0 calc(var(--glow) * 18px) color-mix(in srgb, var(--accent) 35%, transparent); }
+.hint { border-radius: 6px; border: 1px solid var(--edge); border-left-width: 3px; background: color-mix(in srgb, var(--bg) 92%, transparent); box-shadow: 0 0 calc(var(--glow) * 18px) color-mix(in srgb, var(--b1) 38%, transparent); }
+.toast { background: color-mix(in srgb, var(--bg) 94%, transparent); color: var(--fg); border: 1px solid var(--edge); border-radius: 6px; box-shadow: 0 0 calc(var(--glow) * 18px) color-mix(in srgb, var(--b1) 40%, transparent); }
+.radar .shape { fill: color-mix(in srgb, var(--b1) 26%, transparent); stroke: var(--edge); filter: drop-shadow(0 0 calc(var(--glow) * 6px) var(--edge)); }
+.radar .ring, .radar .axisl { stroke: color-mix(in srgb, var(--edge) 28%, transparent); }
+.chart .col i { background: linear-gradient(180deg, var(--b2), var(--b1)); box-shadow: 0 0 calc(var(--glow) * 8px) color-mix(in srgb, var(--b1) 55%, transparent); }
+.chart.loss .col i { background: var(--danger); }
+
+/* navigation */
+nav { background: color-mix(in srgb, var(--bg) 84%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-color: color-mix(in srgb, var(--edge) 38%, transparent); }
+nav .links button { border-radius: 6px; background: transparent; }
+nav .links button:hover { box-shadow: none; }
+nav .links button[aria-current=page] svg { filter: drop-shadow(0 0 calc(var(--glow) * 6px) var(--accent1)); }
+@media (min-width: 900px) { nav .links button[aria-current=page] { background: linear-gradient(90deg, color-mix(in srgb, var(--b1) 22%, transparent), transparent); border-left: 2px solid var(--edge); border-radius: 2px 6px 6px 2px; box-shadow: inset 14px 0 18px -14px color-mix(in srgb, var(--b1) 55%, transparent); } }
+
+/* the pictures follow the theme too */
+.banner, .hero-photo, .pcard { border: 1px solid color-mix(in srgb, var(--edge) 55%, transparent); box-shadow: 0 0 calc(var(--glow) * 18px) color-mix(in srgb, var(--b1) 26%, transparent); }
+.banner::before, .hero-photo::before, .pcard::before { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: var(--b1); mix-blend-mode: color; opacity: calc(.1 + var(--glow) * .22); }
+.bn-cap, .hp-cap, .pc-cap, .pc-bar { z-index: 2; }
+.medal { border-color: var(--edge); background: color-mix(in srgb, var(--bg) 74%, transparent); box-shadow: 0 0 calc(var(--glow) * 16px) color-mix(in srgb, var(--edge) 65%, transparent); }
+.medal svg { stroke: var(--accent); }
+.hero-photo .hp-cap span { color: var(--accent); text-shadow: 0 0 calc(var(--glow) * 16px) var(--b1); }
+.pcard:hover { border-color: var(--edge); }
+.pc-bar i { background: var(--edge); box-shadow: 0 0 calc(var(--glow) * 12px) var(--edge); }
+.gate .brand-icon { box-shadow: 0 0 calc(var(--glow) * 34px) color-mix(in srgb, var(--b1) 70%, transparent); }
+.gate .brand-line { color: var(--accent); }
+
+/* System Appearance screen */
+.look-prev { gap: 12px; }
+.sys-tag { font-family: var(--mono); font-size: 11px; letter-spacing: .22em; color: var(--accent); text-transform: uppercase; }
+.sys-win { display: flex; flex-direction: column; gap: 10px; }
+.sys-win .q { display: flex; align-items: center; gap: 10px; }
+.themes { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.tile { --tb: #000; --t2b: #111; --t1: #0af; --t2: #5ff; --te: #0af; --tf: #fff; --tg: .7; position: relative; text-align: left; display: flex; flex-direction: column; gap: 8px; padding: 14px; min-height: 124px; color: var(--tf); border-radius: 6px; cursor: pointer; overflow: hidden;
+  background: linear-gradient(160deg, var(--tb), var(--t2b)); border: 1px solid color-mix(in srgb, var(--te) 70%, transparent); box-shadow: 0 0 calc(var(--tg) * 18px) color-mix(in srgb, var(--t1) 40%, transparent), inset 0 0 calc(var(--tg) * 22px) color-mix(in srgb, var(--t1) 10%, transparent); }
+.tile:hover { border-color: var(--te); box-shadow: 0 0 calc(var(--tg) * 26px) color-mix(in srgb, var(--t1) 60%, transparent); }
+.tile b { font-family: var(--display); letter-spacing: .06em; text-transform: uppercase; font-size: 13px; text-shadow: 0 0 calc(var(--tg) * 10px) var(--t1); }
+.tile span.d { font-size: 12px; opacity: .8; }
+.tile .sw { display: flex; gap: 6px; margin-top: auto; }
+.tile .sw i { width: 22px; height: 6px; border-radius: 2px; background: var(--c); box-shadow: 0 0 calc(var(--tg) * 8px) var(--c); }
+.tile .on { position: absolute; bottom: 10px; right: 10px; font-family: var(--mono); font-size: 10px; letter-spacing: .14em; color: var(--t2); border: 1px solid var(--te); padding: 2px 7px; border-radius: 3px; display: none; }
+.tile[aria-pressed=true] { outline: 2px solid var(--te); outline-offset: 2px; }
+.tile[aria-pressed=true] .on { display: block; }
+.tile:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.cust { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+.cust label.f input[type=color] { width: 100%; height: 46px; padding: 3px; border-radius: 6px; background: var(--surface2); border: 1px solid var(--line); cursor: pointer; }
+.cust label.f input[type=range] { width: 100%; accent-color: var(--accent1); min-height: 30px; }
+.cust-out { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+/* ----- messages ----- */
+nav button, #nav button { position: relative; }
+.nbadge { position: absolute; top: 4px; right: calc(50% - 22px); min-width: 17px; height: 17px; padding: 0 4px; border-radius: 9px; background: var(--danger); color: #fff; font: 800 10px/17px var(--display); font-style: normal; text-align: center; box-shadow: 0 0 10px var(--danger); }
+.ubadge { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: var(--brand); color: var(--ink); font: 800 11px/20px var(--display); text-align: center; box-shadow: 0 0 10px var(--focus); }
+.convos { display: flex; flex-direction: column; gap: 8px; }
+.convo { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 12px; border-radius: 8px; background: var(--surface2); border: 1px solid var(--line); color: var(--fg); cursor: pointer; }
+.convo:hover, .convo:focus-visible { border-color: var(--b1); box-shadow: 0 0 14px color-mix(in srgb, var(--b1) 40%, transparent); }
+.convo .txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.convo .snip { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.av { flex: none; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font: 800 16px var(--display); background: var(--brand); color: var(--ink); box-shadow: 0 0 12px var(--focus); }
+.bubbles { display: flex; flex-direction: column; gap: 6px; max-height: min(52vh, 480px); min-height: 160px; overflow-y: auto; padding: 8px 2px; }
+.daysep { align-self: center; font-size: 11px; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); margin: 8px 0 2px; }
+.bub { max-width: 82%; padding: 8px 12px; border-radius: 12px; border: 1px solid var(--line); overflow-wrap: anywhere; }
+.bub.them { align-self: flex-start; background: var(--surface2); border-bottom-left-radius: 3px; }
+.bub.me { align-self: flex-end; background: color-mix(in srgb, var(--b1) 22%, var(--bg)); border-color: var(--b1); border-bottom-right-radius: 3px; box-shadow: 0 0 12px color-mix(in srgb, var(--b1) 30%, transparent); }
+.bub .bm { font-size: 10px; color: var(--muted); margin-top: 2px; text-align: right; }
+.bub p { margin: 0; }
+.msgform { display: flex; gap: 10px; align-items: flex-end; }
+@media (max-width: 640px) { .bubbles { max-height: 46vh; } }
+
+/* ----- first-sign-in tour ----- */
+#tour { position: fixed; inset: 0; z-index: 40; display: flex; align-items: flex-end; justify-content: center; padding: 16px 16px calc(92px + env(safe-area-inset-bottom, 0px)); background: color-mix(in srgb, var(--bg) 55%, transparent); backdrop-filter: blur(2px); }
+.tour-card { width: min(460px, 100%); display: flex; flex-direction: column; gap: 10px; padding: 18px; background: color-mix(in srgb, var(--bg2) 96%, transparent); border: 1px solid var(--edge); border-radius: 10px; box-shadow: 0 0 calc(var(--glow) * 30px) color-mix(in srgb, var(--b1) 55%, transparent); }
+.tour-card h2 { margin: 0; font-size: 20px; }
+.tour-card p { margin: 0; color: var(--fg); line-height: 1.5; }
+.tour-dots { display: flex; gap: 6px; }
+.tour-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.tour-dots i.on { background: var(--b1); box-shadow: 0 0 8px var(--b1); }
+@media (min-width: 900px) { #tour { align-items: center; padding-bottom: 16px; } }
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -300,7 +460,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
 </script>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="asc" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="#FF6A3D"/><stop offset="1" stop-color="#F2B93B"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><linearGradient id="asc" x1="0" y1="1" x2="1" y2="0"><stop offset="0" style="stop-color:var(--b1)"/><stop offset="1" style="stop-color:var(--b2)"/></linearGradient></defs></svg>
 <div id="gate" hidden></div>
 <div id="shell">
 <nav aria-label="Sections">
@@ -311,7 +471,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
 <div class="main">
   <header class="top">
     <div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="url(#asc)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 25l11-10 11 10"/><path d="M5 15L16 5l11 10"/></svg>Ascension</div>
-    <div class="row"><span class="small acct" id="acct-chip"></span><span class="tag sync-label" id="sync-pill">This device only</span><span class="date" id="today-label"></span><button class="tiny ghost" data-act="theme" id="theme-btn" aria-label="Switch between light and dark">Theme</button></div>
+    <div class="row"><span class="small acct" id="acct-chip"></span><span class="tag sync-label" id="sync-pill">This device only</span><span class="date" id="today-label"></span><button class="tiny ghost" data-act="theme" id="theme-btn" aria-label="Open System Appearance">Appearance</button></div>
   </header>
   <div class="alerts" id="alerts" role="alert"></div>
   <main id="view"></main>
@@ -719,6 +879,54 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     return { last: last, idle: idle, left: Math.max(0, IDLE_LIMIT - idle), warn: idle >= IDLE_WARN && idle < IDLE_LIMIT, out: idle >= IDLE_LIMIT };
   }
 
+
+  /* ---------- appearance: ten preset themes, plus colours people choose themselves ---------- */
+  function hex2rgb(h) { h = String(h || '').replace('#', ''); if (h.length === 3) h = h.split('').map(function (c) { return c + c; }).join(''); var n = parseInt(h, 16); return isFinite(n) && h.length === 6 ? [(n >> 16) & 255, (n >> 8) & 255, n & 255] : [0, 0, 0]; }
+  function rgb2hex(r) { return '#' + r.map(function (v) { return ('0' + Math.max(0, Math.min(255, Math.round(v))).toString(16)).slice(-2); }).join(''); }
+  function lum(h) { var c = hex2rgb(h).map(function (v) { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; }
+  function contrast(a, b) { var x = lum(a), y = lum(b), hi = Math.max(x, y), lo = Math.min(x, y); return (hi + 0.05) / (lo + 0.05); }
+  function mix(a, b, t) { var x = hex2rgb(a), y = hex2rgb(b); return rgb2hex([x[0] + (y[0] - x[0]) * t, x[1] + (y[1] - x[1]) * t, x[2] + (y[2] - x[2]) * t]); }
+  function readable(color, bg, min) { // nudge a colour toward black or white until it can be read on the background
+    var toward = lum(bg) > 0.4 ? '#000000' : '#ffffff', c = color, t = 0;
+    while (contrast(c, bg) < (min || 4.5) && t < 1) { t += 0.05; c = mix(color, toward, t); }
+    return c;
+  }
+  function pickInk(b1, b2) { // text colour that reads on both brand colours
+    var best = '#05060d', bs = Math.min(contrast('#05060d', b1), contrast('#05060d', b2));
+    var ws = Math.min(contrast('#ffffff', b1), contrast('#ffffff', b2));
+    if (ws > bs) { best = '#ffffff'; }
+    return best;
+  }
+  var THEMES = [
+    { id: 'monarch', name: 'Monarch’s Blue', line: 'Electric blue, cyan and deep navy.', bg: '#050B1A', bg2: '#0A1F4D', b1: '#00B4FF', b2: '#5CF2FF', edge: '#19C8FF', fg: '#E8F6FF', muted: '#8FB3D1', glow: 0.8, atmo: 'grid', panel: 'bracket' },
+    { id: 'void', name: 'Void Monarch', line: 'Purple, violet and dark black.', bg: '#07040F', bg2: '#1A0B33', b1: '#8B5CF6', b2: '#C084FC', edge: '#A78BFA', fg: '#F1EAFF', muted: '#A99BCB', glow: 0.75, atmo: 'nebula', panel: 'bracket' },
+    { id: 'gold', name: 'Golden Sovereign', line: 'Pure black with thin golden lines.', bg: '#000000', bg2: '#0C0903', b1: '#D4AF37', b2: '#F5E3A1', edge: '#C9A227', fg: '#F8F1DC', muted: '#B3A67E', glow: 0.35, atmo: 'gilt', panel: 'gilt' },
+    { id: 'blood', name: 'Blood Reaper', line: 'Dark crimson, black and glowing red.', bg: '#0A0305', bg2: '#2A050B', b1: '#F0303F', b2: '#FF5A5F', edge: '#FF2D3F', fg: '#FFEDEE', muted: '#C79497', glow: 0.8, atmo: 'slash', panel: 'bracket' },
+    { id: 'emerald', name: 'Emerald Ascendant', line: 'Deep black, emerald green and glowing mint.', bg: '#020A07', bg2: '#04261A', b1: '#10B981', b2: '#7CFFD0', edge: '#34D399', fg: '#E6FFF5', muted: '#8CC7B0', glow: 0.75, atmo: 'rain', panel: 'bracket' },
+    { id: 'zero', name: 'Absolute Zero', line: 'Dark navy, icy blue, silver and white.', bg: '#05101F', bg2: '#123055', b1: '#8FD3FF', b2: '#F4FAFF', edge: '#BFE3FF', fg: '#F2F8FF', muted: '#A5BCD3', glow: 0.6, atmo: 'frost', panel: 'frost' },
+    { id: 'celestial', name: 'Celestial Dominion', line: 'White, silver and radiant blue.', bg: '#F4F7FC', bg2: '#DCE6F7', b1: '#2F7BFF', b2: '#7FB4FF', edge: '#6F8DBA', fg: '#0E1B33', muted: '#51627F', glow: 0.45, atmo: 'rays', panel: 'bracket' },
+    { id: 'abyss', name: 'Abyssal Core', line: 'Dark teal, black and turquoise.', bg: '#010A0C', bg2: '#04353B', b1: '#14B8A6', b2: '#2DE2E6', edge: '#1FD1C4', fg: '#E3FFFC', muted: '#7FBDB8', glow: 0.7, atmo: 'bubbles', panel: 'bracket' },
+    { id: 'phantom', name: 'Phantom', line: 'Matte black, charcoal and subtle white.', bg: '#0B0B0C', bg2: '#17181A', b1: '#D9D9DC', b2: '#8E8F94', edge: '#6B6C71', fg: '#F2F2F3', muted: '#9A9BA1', glow: 0.15, atmo: 'matte', panel: 'plain' },
+    { id: 'cosmic', name: 'Cosmic Overlord', line: 'Midnight blue, cosmic purple and neon pink.', bg: '#070A24', bg2: '#2A0F5C', b1: '#A855F7', b2: '#FF4FD8', edge: '#D946EF', fg: '#F5EEFF', muted: '#B7A5D6', glow: 0.85, atmo: 'cosmos', panel: 'bracket' }
+  ];
+  var HEX = /^#[0-9a-fA-F]{6}$/;
+  function customTheme(c) { // four colours and a glow level become a full theme
+    c = c || {};
+    var bg = HEX.test(c.bg || '') ? c.bg : '#050B1A', b1 = HEX.test(c.b1 || '') ? c.b1 : '#00B4FF', b2 = HEX.test(c.b2 || '') ? c.b2 : '#5CF2FF', edge = HEX.test(c.edge || '') ? c.edge : b1;
+    var light = lum(bg) > 0.4, g = c.glow === undefined ? 0.7 : Math.max(0, Math.min(1, +c.glow));
+    return { id: 'custom', name: 'My theme', line: 'Your own colours.', bg: bg, bg2: mix(bg, b1, light ? 0.12 : 0.22), b1: b1, b2: b2, edge: edge, fg: light ? '#0E1B33' : '#EEF4FF', muted: light ? '#51627F' : '#9AA8C0', glow: g, atmo: 'grid', panel: 'bracket' };
+  }
+  function themeById(id, custom) { if (id === 'custom') return customTheme(custom); return THEMES.filter(function (t) { return t.id === id; })[0] || THEMES[0]; }
+  function themeVars(t) { // every CSS variable the app needs, worked out from the theme's few colours
+    var light = lum(t.bg) > 0.4, g = Math.max(0, Math.min(1, t.glow));
+    return {
+      '--bg': t.bg, '--bg2': t.bg2, '--b1': t.b1, '--b2': t.b2, '--edge': t.edge, '--fg': t.fg, '--muted': readable(t.muted, t.bg, 4.5),
+      '--ink': pickInk(t.b1, t.b2), '--accent': readable(t.b2, t.bg, 4.5), '--accent1': readable(t.b1, t.bg, 4.5), '--focus': readable(t.b2, t.bg, 3),
+      '--glow': String(g), '--good': readable('#2FD39A', t.bg, 3), '--danger': readable('#FF5C6C', t.bg, 4.5),
+      '--scheme': light ? 'light' : 'dark'
+    };
+  }
+
   /* ---------- merging two copies of the same account (nothing is lost when devices differ) ---------- */
   var ID_LISTS = ['tasks', 'goals', 'workouts', 'reminders', 'people', 'money', 'trackers'];
   function canon(o) {
@@ -826,7 +1034,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     pad: pad, key: key, parse: parse, shift: shift, diff: diff, weekStart: weekStart, uid: uid, num: num, baseAreas: baseAreas, empty: empty, normalize: normalize, LISTS: LISTS,
     levelInfo: levelInfo, score: score, sortedLog: sortedLog, trackerStats: trackerStats, suggest: suggest, stepFor: stepFor, fmtN: fmtN,
     goalProgress: goalProgress, rawEvents: rawEvents, capEvents: capEvents, ledger: ledger, dayRisk: dayRisk, streakOf: streakOf,
-    windowXp: windowXp, areaXp: areaXp, balanceAt: balanceAt, idleInfo: idleInfo, BAL_DECAY: BAL_DECAY, IDLE_WARN: IDLE_WARN, IDLE_LIMIT: IDLE_LIMIT, tasksScheduled: tasksScheduled, taskDoneBy: taskDoneBy, honoredRest: honoredRest,
+    THEMES: THEMES, themeById: themeById, customTheme: customTheme, themeVars: themeVars, contrast: contrast, lum: lum, mix: mix, readable: readable, windowXp: windowXp, areaXp: areaXp, balanceAt: balanceAt, idleInfo: idleInfo, BAL_DECAY: BAL_DECAY, IDLE_WARN: IDLE_WARN, IDLE_LIMIT: IDLE_LIMIT, tasksScheduled: tasksScheduled, taskDoneBy: taskDoneBy, honoredRest: honoredRest,
     canon: canon, mergeStates: mergeStates, publicStats: publicStats, isOnline: isOnline, TRACKER_TEMPLATES: TRACKER_TEMPLATES
   };
 });
@@ -878,7 +1086,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
 
   /* ---------- who is using the app ---------- */
   var acct = { id: 'guest', email: '', handle: '', admin: false, guest: true, ready: true, hasProfile: false, share: true };
-  var ui = { tab: 'today', sub: 'pillars', pillar: '', psub: 'trackers', csub: 'learn', msub: 'reminders', crsub: 'members', gfilter: 'all', exportText: '', armed: false, guest: false, gate: '', gateMsg: '', busy: false, lesson: '', topic: 'all', feedKind: 'all', openPost: '', open: {}, member: '', hideYest: '' };
+  var ui = { tab: 'today', sub: 'pillars', pillar: '', psub: 'trackers', csub: 'learn', thread: '', mq: '', msub: 'reminders', crsub: 'members', gfilter: 'all', exportText: '', armed: false, guest: false, gate: '', gateMsg: '', busy: false, lesson: '', topic: 'all', feedKind: 'all', openPost: '', open: {}, member: '', hideYest: '' };
   var TABS_BASE = [
     ['today', 'Today', '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'],
     ['progress', 'Progress', '<path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/>'],
@@ -997,6 +1205,68 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     });
     closeList(); return out.join('');
   }
+
+  /* ---------- System Appearance: pick a preset theme or make your own; the whole app changes at once ---------- */
+  var LOOK_KEY = 'ascension-look';
+  var look = { id: 'monarch', custom: null };
+  function lookLoad() {
+    try {
+      var o = JSON.parse(localStorage.getItem(LOOK_KEY) || 'null');
+      if (o && typeof o.id === 'string') look = { id: o.id, custom: o.custom && typeof o.custom === 'object' ? o.custom : null };
+      else if (localStorage.getItem(THEME_KEY) === 'light') look.id = 'celestial';   // people who had picked the old light theme
+    } catch (e) {}
+    if (look.id !== 'custom' && !E.THEMES.some(function (t) { return t.id === look.id; })) look.id = 'monarch';
+  }
+  function lookSave() { try { localStorage.setItem(LOOK_KEY, JSON.stringify(look)); } catch (e) {} }
+  function applyLook() {
+    var t = E.themeById(look.id, look.custom), v = E.themeVars(t), r = document.documentElement;
+    Object.keys(v).forEach(function (k) { r.style.setProperty(k, v[k]); });
+    r.setAttribute('data-theme', t.id); r.setAttribute('data-atmo', t.atmo); r.setAttribute('data-panel', t.panel);
+    var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', t.bg);
+  }
+  function customNow() { return E.customTheme(look.custom || { bg: look.id === 'custom' ? undefined : E.themeById(look.id).bg, b1: E.themeById(look.id).b1, b2: E.themeById(look.id).b2, edge: E.themeById(look.id).edge, glow: E.themeById(look.id).glow }); }
+  function setLook(id) {
+    if (id === 'custom' && !look.custom) { var b = E.themeById(look.id); look.custom = { bg: b.bg, b1: b.b1, b2: b.b2, edge: b.edge, glow: b.glow }; }
+    look.id = id; lookSave(); applyLook();
+  }
+  function tileHtml(t) {
+    return '<button class="tile" data-act="look" data-id="' + t.id + '" aria-pressed="' + (look.id === t.id) + '" style="--tb:' + t.bg + ';--t2b:' + t.bg2 + ';--t1:' + t.b1 + ';--t2:' + t.b2 + ';--te:' + t.edge + ';--tf:' + t.fg + ';--tg:' + t.glow + '">' +
+      '<span class="on">ACTIVE</span><b>' + esc(t.name) + '</b><span class="d">' + esc(t.line) + '</span>' +
+      '<span class="sw"><i style="--c:' + t.b1 + '"></i><i style="--c:' + t.b2 + '"></i><i style="--c:' + t.edge + '"></i></span></button>';
+  }
+  function subLook() {
+    var cur = E.themeById(look.id, look.custom), cu = customNow(), g = Math.round(cur.glow * 100);
+    var tiles = E.THEMES.map(tileHtml).join('') + tileHtml(Object.assign({}, cu, { id: 'custom', name: 'My theme', line: look.custom ? 'Your own colours.' : 'Tap to build your own below.' }));
+    var li = LG().level;
+    return '<div class="stack">' +
+      '<section class="panel look-prev"><h2>System Appearance</h2><div class="small muted">Choose how your System looks. The whole app changes the moment you tap.</div>' +
+      '<div class="sys-win"><span class="sys-tag">[ System ] · ' + esc(cur.name) + '</span>' +
+      '<div class="q"><b style="font-family:var(--display);font-size:22px">Level ' + li.L + '</b><span class="tag">' + esc(li.rank) + '</span></div>' +
+      '<div class="xpbar" style="height:12px"><i style="width:' + Math.max(6, li.pct) + '%"></i></div>' +
+      '<div class="row"><button class="primary tiny" data-act="noop">Primary button</button><button class="tiny" data-act="noop">Button</button><span class="chip" style="--c:var(--b1)">Quest</span><span class="tag hot">Reward</span></div></div></section>' +
+      '<section class="panel"><h3>Themes</h3><div class="themes">' + tiles + '</div></section>' +
+      '<section class="panel"><h3>Create your own</h3><div class="small muted">Change any colour and the glow. Your theme saves on this device and applies instantly.</div>' +
+      '<div class="cust">' +
+      '<label class="f">Primary colour<input type="color" id="lk-b1" data-look="b1" value="' + cu.b1 + '"></label>' +
+      '<label class="f">Secondary colour<input type="color" id="lk-b2" data-look="b2" value="' + cu.b2 + '"></label>' +
+      '<label class="f">Background colour<input type="color" id="lk-bg" data-look="bg" value="' + cu.bg + '"></label>' +
+      '<label class="f">Border colour<input type="color" id="lk-edge" data-look="edge" value="' + cu.edge + '"></label>' +
+      '<label class="f" style="flex-basis:100%">Glow intensity <span class="cust-out" id="lk-gv">' + Math.round(cu.glow * 100) + '%</span><input type="range" id="lk-glow" data-look="glow" min="0" max="100" value="' + Math.round(cu.glow * 100) + '"></label></div>' +
+      '<div class="row"><button class="tiny" data-act="look" data-id="custom">Use my theme</button><button class="tiny ghost" data-act="look-reset">Reset to Monarch’s Blue</button></div></section></div>';
+  }
+  /* live colour changes: the app updates while a picker or the slider is moving */
+  document.addEventListener('input', function (e) {
+    var el = e.target.closest && e.target.closest('[data-look]'); if (!el) return;
+    var k = el.getAttribute('data-look');
+    if (!look.custom) { var b = E.themeById(look.id); look.custom = { bg: b.bg, b1: b.b1, b2: b.b2, edge: b.edge, glow: b.glow }; }
+    look.custom[k] = k === 'glow' ? (+el.value) / 100 : el.value; look.id = 'custom';
+    applyLook(); var gv = document.getElementById('lk-gv'); if (gv && k === 'glow') gv.textContent = el.value + '%';
+  });
+  document.addEventListener('change', function (e) {
+    var el = e.target.closest && e.target.closest('[data-look]'); if (!el) return;
+    lookSave(); if (shellVisible()) render();
+  });
+  lookLoad(); applyLook();
 
   /* ---------- the ten pillars: scene artwork, icons and taglines ---------- */
   var PILLARS = [
@@ -1150,6 +1420,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       if (ui.sub === 'money') return banner('money', 'money', 'Money', 'More freedom. More choices.');
       return '';
     }
+    if (t === 'community' && ui.csub === 'messages' && ui.thread) return '';
     if (t === 'community') return ui.csub === 'learn' ? banner('knowledge', 'knowledge', 'Knowledge', 'Learn today. Lead tomorrow.') : ui.csub === 'ranks' ? banner('brand', 'brand', 'Ranks', 'Beat your own last week first.') : banner('social', 'social', 'Community', 'Better connections. Bigger opportunities.');
     if (t === 'creator') return banner('career', 'career', 'Creator', 'Build the future you want.');
     return banner('brand', 'brand', 'Ascension', BRAND_LINE);
@@ -1182,6 +1453,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       ['learn', ui.tab === 'community' && ui.csub === 'learn', 'Lessons from the creator live here. Know something useful? Send in a lesson.'],
       ['feed', ui.tab === 'community' && ui.csub === 'feed', 'Share a tip, a win or a question. Everyone grows faster together.'],
       ['ranks', ui.tab === 'community' && ui.csub === 'ranks', 'Ranks show this week’s XP. Beat your own last week first.'],
+      ['msgs', ui.tab === 'community' && ui.csub === 'messages', 'Message any member privately. Calls and video calls are coming later.'],
       ['remind', ui.tab === 'more' && ui.msub === 'reminders', 'Add a reminder and the app nudges you before a task slips.']
     ];
   }
@@ -1191,7 +1463,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     return null;
   }
   function hintSoon() {
-    if (hintOff() || hintCount >= 5 || hintT) return;
+    if (hintOff() || hintCount >= 5 || hintT || tourOpen) return;
     if (typeof shellVisible === 'function' && !shellVisible()) return;
     hintT = setTimeout(function () {
       hintT = 0;
@@ -1205,6 +1477,55 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       clearTimeout(hintHideT); hintHideT = setTimeout(hintHide, 8000);
     }, 1500);
   }
+
+  /* ---------- first-sign-in tour: a short guided walk through how everything works ---------- */
+  var tourOpen = false, tourI = 0, tourSeenT = 0;
+  var TOUR = [
+    { tab: 'today', t: 'Welcome to Ascension', d: 'Ascension turns your real life into a game you can win. Do real things, earn XP, and rise through the levels. This takes a minute.' },
+    { tab: 'today', t: 'Today: your quests', d: 'Add the things you want to do today and tick them off. Do at least ' + E.DAILY_MIN + ' actions a day to protect your XP. Habits can repeat every day.' },
+    { tab: 'today', t: 'XP, levels and penalties', d: 'Finished tasks earn XP. Missed tasks and empty days cost XP, so your level can fall as well as rise. It is meant to keep you honest.' },
+    { tab: 'progress', t: 'Progress: trackers and goals', d: 'Track a number you want to grow, like your bench press or pages read. Link a goal to a tracker and it checks itself as you log.' },
+    { tab: 'life', t: 'Life: ten pillars', d: 'Fitness, Mentality, Social, Money, Career, Knowledge, Health, Lifestyle, Spirituality and Personal Growth. Neglect a pillar and its balance slowly fades.' },
+    { tab: 'today', t: 'Stay active', d: 'After 3 days of doing nothing the System warns you. After 7 days you are signed out and must sign in again. Your progress is always kept safe.' },
+    { tab: 'community', sub: 'messages', t: 'Community and messages', d: 'Read lessons, share wins, see the weekly ranks, and message other members privately. Calls and video calls are coming later.' },
+    { tab: 'more', msub: 'look', t: 'Make it yours', d: 'Open More, then Appearance, to pick from ten System themes or build your own colours. The whole app changes at once.' }
+  ];
+  function tourKey() { return 'ascension-tour:' + (acct && acct.id ? acct.id : 'guest'); }
+  function tourSeen() { try { return localStorage.getItem(tourKey()) === '1' || localStorage.getItem('ascension-tour-off') === '1'; } catch (e) { return true; } }
+  function tourMark() { try { localStorage.setItem(tourKey(), '1'); } catch (e) {} }
+  function tourHtml() {
+    var s = TOUR[tourI], last = tourI === TOUR.length - 1, dots = TOUR.map(function (x, i) { return '<i' + (i === tourI ? ' class="on"' : '') + '></i>'; }).join('');
+    return '<div class="tour-card sys-win" role="dialog" aria-modal="true" aria-labelledby="tour-t"><span class="sys-tag">[ System ] · Step ' + (tourI + 1) + ' of ' + TOUR.length + '</span>' +
+      '<h2 id="tour-t">' + esc(s.t) + '</h2><p>' + esc(s.d) + '</p><div class="tour-dots">' + dots + '</div>' +
+      '<div class="row between"><button class="tiny ghost" data-act="tour-skip">' + (last ? 'Close' : 'Skip tour') + '</button><span class="row">' +
+      (tourI ? '<button class="tiny" data-act="tour-back">Back</button>' : '') +
+      '<button class="primary tiny" data-act="' + (last ? 'tour-done' : 'tour-next') + '">' + (last ? 'Start climbing' : 'Next') + '</button></span></div></div>';
+  }
+  function tourShow() {
+    var el = document.getElementById('tour');
+    if (!el) { el = document.createElement('div'); el.id = 'tour'; document.body.appendChild(el); }
+    el.innerHTML = tourHtml(); tourOpen = true;
+    var s = TOUR[tourI];
+    if (s.sub) ui.csub = s.sub; if (s.msub) ui.msub = s.msub; ui.thread = '';
+    if (ui.tab !== s.tab) { ui.tab = s.tab; try { history.replaceState(null, '', '#' + s.tab); } catch (e) {} render(); }
+    var b = el.querySelector('button.primary'); if (b) b.focus();
+  }
+  function tourStart() { tourI = 0; ui.tab = 'today'; tourShow(); }
+  function tourEnd() { tourOpen = false; tourMark(); var el = document.getElementById('tour'); if (el) el.remove(); ui.tab = 'today'; ui.thread = ''; try { history.replaceState(null, '', '#today'); } catch (e) {} render(); window.scrollTo(0, 0); }
+  function tourSoon() {
+    if (tourOpen || tourSeenT || tourSeen() || !acct || !acct.ready) return;
+    if (typeof shellVisible === 'function' && !shellVisible()) return;
+    tourSeenT = setTimeout(function () { tourSeenT = 0; if (!tourOpen && !tourSeen() && shellVisible()) tourStart(); }, 900);
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-act^="tour-"]'); if (!b) return;
+    var a = b.getAttribute('data-act'); e.stopPropagation();
+    if (a === 'tour-next') { tourI = Math.min(TOUR.length - 1, tourI + 1); tourShow(); }
+    else if (a === 'tour-back') { tourI = Math.max(0, tourI - 1); tourShow(); }
+    else if (a === 'tour-start') tourStart();
+    else tourEnd();
+  }, true);
+  document.addEventListener('keydown', function (e) { if (tourOpen && e.key === 'Escape') tourEnd(); });
 
   /* ---------- connection to your Supabase project ---------- */
   var SB_CFG_KEY = 'ascension-sb-cfg', SB_SESS_KEY = 'ascension-sb-session';
@@ -1383,7 +1704,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   function saveAcct() { try { localStorage.setItem(ACCT_PREFIX + acct.id, JSON.stringify({ handle: acct.handle, admin: acct.admin, share: acct.share })); } catch (e) {} }
   function normEmail(s) { return String(s || '').trim().toLowerCase(); }
   function validHandle(h) { return /^[A-Za-z0-9][A-Za-z0-9 ._-]{1,29}$/.test(h); }
-  function newCache() { return { lessons: null, mine: null, posts: null, replies: {}, reacts: {}, profiles: null, members: null, pending: null, loading: {}, err: '', feedLimit: 30, fail: {}, at: {} }; }
+  function newCache() { return { lessons: null, mine: null, posts: null, replies: {}, reacts: {}, profiles: null, members: null, msgs: null, blocks: {}, msgSeen: false, pending: null, loading: {}, err: '', feedLimit: 30, fail: {}, at: {} }; }
 
   function enterGuest() {
     clearInterval(sb.poll); sync.ref = null;
@@ -2037,16 +2358,16 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       '<div class="row"><button class="tiny" data-sb="sync-now">Sync now</button><button class="tiny ghost" data-sb="signout">Sign out</button></div><div id="msg" class="small muted" role="status"></div></section>';
   }
   function subSettings() {
-    var L = LG(), th = ''; try { th = localStorage.getItem(THEME_KEY) || ''; } catch (e) {}
+    var L = LG();
     var areaRows = S.areas.map(function (a) { return '<div class="item">' + chip(a.id) + '<span class="txt"></span>' + (a.core ? '<span class="tag">built in</span>' : '<button class="ghost tiny danger" data-act="del-area" data-id="' + a.id + '">Remove</button>') + '</div>'; }).join('');
     var sw = PALETTE.map(function (c, i) { return '<label style="--c:' + c + '"><input type="radio" name="a-color" value="' + c + '"' + (i === S.areas.length % PALETTE.length ? ' checked' : '') + ' aria-label="Colour ' + (i + 1) + '"></label>'; }).join('');
     var hasEx = [S.tasks, S.goals, S.workouts, S.reminders, S.checkins, S.people, S.money].some(function (l) { return l.some(function (x) { return x.ex; }); });
     var restList = Object.keys(L.rest).sort().reverse().slice(0, 4).map(function (d) { return short(d); }).join(', ');
-    return '<div class="cols"><div class="stack">' + accountPanel() +
+    return '<div class="cols"><div class="stack">' + '<section class="panel"><h3>How Ascension works</h3><div class="small muted">A one-minute walk through quests, XP, pillars, community and themes.</div><div class="row"><button class="tiny primary" data-act="tour-start">Show me around</button></div></section>' + accountPanel() +
       '<section class="panel"><h3>Settings</h3><div class="row">' + (acct.guest ? '<label class="f">Your name<input type="text" id="s-name" data-set="name" maxlength="30" value="' + esc(S.settings.name) + '" placeholder="Optional"></label>' : '') +
       '<label class="f">Currency symbol<input type="text" id="s-cur" data-set="cur" maxlength="4" value="' + esc(S.settings.cur) + '"></label></div>' +
       '<label class="row small" style="gap:8px"><input type="checkbox" id="s-sound" data-set="sound"' + (S.settings.sound ? ' checked' : '') + '> Play a sound with reminders</label>' +
-      '<div class="row"><span class="small muted">Theme</span><button class="tiny" data-act="theme-set" data-t="" aria-pressed="' + (th === '') + '">Auto</button><button class="tiny" data-act="theme-set" data-t="light" aria-pressed="' + (th === 'light') + '">Light</button><button class="tiny" data-act="theme-set" data-t="dark" aria-pressed="' + (th === 'dark') + '">Dark</button></div>' +
+      '<div class="row"><span class="small muted">Look</span><button class="tiny" data-act="look-open">Open System Appearance</button></div>' +
       '<div class="row"><span class="small muted">Tips that pop up and fade away</span><button class="tiny" data-act="tips-toggle" aria-pressed="' + (!hintOff()) + '">' + (hintOff() ? 'Off' : 'On') + '</button></div>' +
       '<div class="small muted">Started ' + short(L.start) + '. Rest days used: ' + (restList || 'none') + '. You can take one per week from the Today tab.</div></section></div>' +
       '<div class="stack"><section class="panel"><h3>Life areas</h3><div class="list">' + areaRows + '</div><form data-form="area" class="row"><label class="f" style="flex-basis:100%">Add an area (e.g. Spiritual, Family, Learning)<input type="text" id="a-name" maxlength="24" required placeholder="Area name"></label><div class="swatches" role="radiogroup" aria-label="Colour">' + sw + '</div><button class="primary" type="submit">Add area</button></form></section>' +
@@ -2057,8 +2378,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       (ui.armed ? '<button class="tiny danger" data-act="reset-yes">Yes, erase everything</button><button class="tiny ghost" data-act="reset-no">Cancel</button>' : '<button class="tiny ghost danger" data-act="reset">Erase all data</button>') + '</div><div id="msg2" class="small muted" role="status"></div></section></div></div>';
   }
   function viewMore() {
-    var sub = ui.msub === 'settings' ? subSettings() : subReminders();
-    return '<div class="stack">' + seg([['reminders', 'Reminders'], ['settings', 'Account & settings']], ui.msub, 'msub') + sub + '</div>';
+    var sub = ui.msub === 'settings' ? subSettings() : ui.msub === 'look' ? subLook() : subReminders();
+    return '<div class="stack">' + seg([['reminders', 'Reminders'], ['look', 'Appearance'], ['settings', 'Account']], ui.msub, 'msub') + sub + '</div>';
   }
 
   /* ---------- community: lessons, feed, ranks, and the creator dashboard ---------- */
@@ -2122,10 +2443,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   function ensureTab() {
     if (!communityReady()) return;
     var need = function (n, val) { return (val === null || !C.at[n]) && okToLoad(n); };
+    if (!C.at.msgs && !C.loading.msgs && okToLoad('msgs')) loadMsgs(true);
     if (ui.tab === 'community') {
       if (ui.csub === 'learn' && need('lessons', C.lessons)) loadLessons();
       if (ui.csub === 'feed' && need('feed', C.posts)) loadFeed();
       if (ui.csub === 'ranks' && need('ranks', C.profiles)) loadRanks();
+      if (ui.csub === 'messages' && need('msgs', C.msgs)) loadMsgs();
+      if (ui.csub === 'messages' && (!C.at.ranks || Date.now() - C.at.ranks > 30000) && !C.loading.ranks) { C.loading.ranks = true; loadRanks(true).then(function () { C.loading.ranks = false; softRender(); }, function () { C.loading.ranks = false; }); }
     }
     if (ui.tab === 'creator' && acct.admin) { if (need('members', C.members)) loadMembers(); if (need('lessons', C.lessons)) loadLessons(); }
   }
@@ -2227,7 +2551,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var rows = list.map(function (p, i) {
       var li = levelInfo(p.xp), me = p.user_id === acct.id;
       return '<div class="item' + (me ? ' me' : '') + '"><span class="pos-n">' + (i + 1) + '</span><div class="txt">' + authorLine(p.user_id, p.handle).replace(/ <span class="pill">Lv \d+<\/span>/, '') + ' <span class="small muted">' + li.rank + '</span></div>' +
-        '<span class="tag">Lv ' + p.level + '</span><span class="tag">' + p.streak + ' day streak</span><span class="mono" style="min-width:64px;text-align:right">' + (by === 'level' ? p.xp + ' XP' : '+' + p.week_xp) + '</span></div>';
+        '<span class="tag">Lv ' + p.level + '</span><span class="tag">' + p.streak + ' day streak</span><span class="mono" style="min-width:64px;text-align:right">' + (by === 'level' ? p.xp + ' XP' : '+' + p.week_xp) + '</span>' + (me ? '' : '<button class="tiny ghost" data-act="thread-open" data-id="' + p.user_id + '">Message</button>') + '</div>';
     }).join('');
     return errBox() + '<div class="cols"><section class="panel lb"><div class="row between"><h2>Ranks</h2><span class="row"><button class="tiny" data-act="rank-by" data-v="week" aria-pressed="' + (by === 'week') + '">This week</button><button class="tiny" data-act="rank-by" data-v="level" aria-pressed="' + (by === 'level') + '">All time</button></span></div>' +
       '<div class="small muted">' + (by === 'week' ? 'XP earned minus XP lost over the last 7 days. Consistency beats one big day.' : 'Total XP. Members who hide their progress are not listed.') + '</div>' +
@@ -2236,9 +2560,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   }
 
   function viewCommunity() {
-    var head = seg([['learn', 'Learn'], ['feed', 'Feed'], ['ranks', 'Ranks']], ui.csub, 'csub');
+    var un = unreadCount(), head = seg([['learn', 'Learn'], ['feed', 'Feed'], ['ranks', 'Ranks'], ['messages', 'Messages' + (un ? ' (' + un + ')' : '')]], ui.csub, 'csub');
     if (acct.guest) return '<div class="stack">' + guestCta('Lessons from the creator, tips from other members, debates about philosophy and teachings, and a weekly ranking. Everyone here is growing: physically, mentally, spiritually, socially and financially.') + '</div>';
-    var body = ui.csub === 'feed' ? subFeed() : ui.csub === 'ranks' ? subRanks() : subLearn();
+    var body = ui.csub === 'feed' ? subFeed() : ui.csub === 'ranks' ? subRanks() : ui.csub === 'messages' ? subMessages() : subLearn();
     return '<div class="stack">' + head + body + '</div>';
   }
 
@@ -2314,6 +2638,116 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     p.catch(function (e) { r.mine = was; r.n += was ? 1 : -1; softRender(); toast(sbDescribe(e)); });
   }
 
+  /* ---------- messages between members (text now; the "kind" column leaves room for calls and video) ---------- */
+  function mget() { if (!C.msgs) C.msgs = null; return C.msgs; }
+  function unreadCount() { return (C && C.msgs ? C.msgs : []).filter(function (m) { return m.recipient_id === acct.id && !m.read_at && !(C.blocks && C.blocks[m.sender_id]); }).length; }
+  function loadMsgs(quiet) {
+    if (!communityReady() || C.loading.msgs) return Promise.resolve();
+    C.loading.msgs = true;
+    var prof = C.profiles ? Promise.resolve() : loadRanks(true).catch(function () {});
+    var adm = C.adminIds ? Promise.resolve() : loadAdmins().catch(function () {});
+    return Promise.all([prof, adm]).then(function () {
+      return Promise.all([dbGet('messages?select=*&order=created_at.desc&limit=400'), dbGet('blocks?select=blocked_id&limit=500')]);
+    }).then(function (r) {
+      var before = unreadCount();
+      C.msgs = (r[0] || []).slice().reverse(); C.blocks = {}; (r[1] || []).forEach(function (b) { C.blocks[b.blocked_id] = 1; });
+      C.at.msgs = Date.now(); C.err = ''; C.loading.msgs = false;
+      var now = unreadCount();
+      if (now > before && C.msgSeen) {
+        var last = C.msgs.filter(function (m) { return m.recipient_id === acct.id && !m.read_at; }).pop();
+        if (last && !(ui.tab === 'community' && ui.csub === 'messages' && ui.thread === last.sender_id)) toast('New message from ' + last.sender_handle + '.');
+      }
+      C.msgSeen = true;
+      if (ui.thread && ui.tab === 'community' && ui.csub === 'messages') markRead(ui.thread);
+      softRender();
+    }, function (e) { C.loading.msgs = false; if (!quiet) cerr(e, 'msgs'); else C.fail.msgs = Date.now(); });
+  }
+  function markRead(otherId) {
+    var un = (C.msgs || []).filter(function (m) { return m.sender_id === otherId && m.recipient_id === acct.id && !m.read_at; });
+    if (!un.length) return;
+    var iso = new Date().toISOString(); un.forEach(function (m) { m.read_at = iso; });
+    dbPatch('messages', 'recipient_id=eq.' + acct.id + '&sender_id=eq.' + otherId + '&read_at=is.null', { read_at: iso }).catch(function () {});
+  }
+  function convoList() {
+    var by = {};
+    (C.msgs || []).forEach(function (m) {
+      var other = m.sender_id === acct.id ? m.recipient_id : m.sender_id, h = m.sender_id === acct.id ? m.recipient_handle : m.sender_handle;
+      var c = by[other] || (by[other] = { id: other, handle: h, last: m, unread: 0 });
+      c.last = m; c.handle = (C.pmap && C.pmap[other] && C.pmap[other].handle) || h;
+      if (m.recipient_id === acct.id && !m.read_at) c.unread++;
+    });
+    return Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return Date.parse(b.last.created_at) - Date.parse(a.last.created_at); });
+  }
+  function clock(iso) { var d = new Date(iso); return isFinite(d) ? d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }) : ''; }
+  function dayLabel(iso) { var d = new Date(iso); return isFinite(d) ? d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : ''; }
+  function nameOf(id) { var p = C.pmap && C.pmap[id]; if (p) return p.handle; var c = convoList().filter(function (x) { return x.id === id; })[0]; return c ? c.handle : 'Member'; }
+
+  function threadView(id) {
+    var name = nameOf(id), blocked = !!(C.blocks && C.blocks[id]);
+    var msgs = (C.msgs || []).filter(function (m) { return (m.sender_id === id && m.recipient_id === acct.id) || (m.sender_id === acct.id && m.recipient_id === id); });
+    var lastDay = '', bubbles = msgs.map(function (m) {
+      var mine = m.sender_id === acct.id, dl = dayLabel(m.created_at), sep = dl !== lastDay ? '<div class="daysep">' + esc(dl) + '</div>' : ''; lastDay = dl;
+      var body = m.kind === 'text' ? richText(m.body) : '<i>' + (m.kind === 'video' ? 'Video call' : 'Call') + '</i>';
+      return sep + '<div class="bub ' + (mine ? 'me' : 'them') + '"><div class="bt">' + body + '</div><div class="bm">' + clock(m.created_at) + (mine ? (m.read_at ? ' · Seen' : ' · Sent') : '') + '</div></div>';
+    }).join('');
+    return '<section class="panel thread"><div class="row between"><button class="tiny" data-act="thread-back">← Messages</button>' +
+      '<span class="row"><button class="tiny ghost" disabled title="Coming soon">Call · soon</button><button class="tiny ghost" disabled title="Coming soon">Video · soon</button>' +
+      '<button class="tiny ghost danger" data-act="' + (blocked ? 'unblock' : 'block') + '" data-id="' + id + '">' + (blocked ? 'Unblock' : 'Block') + '</button></span></div>' +
+      '<h2>' + authorLine(id, name) + '</h2>' +
+      '<div class="bubbles" id="bubbles" role="log" aria-live="polite">' + (bubbles || '<div class="empty">No messages yet. Say hello.</div>') + '</div>' +
+      (blocked ? '<div class="small muted">You blocked this person. Unblock to message them again.</div>' :
+        '<form data-form="msg" data-id="' + id + '" class="msgform"><label class="f" style="flex:1">Message<input type="text" id="m-body" maxlength="2000" required autocomplete="off" placeholder="Write a message"></label><button class="primary" type="submit">Send</button></form>') +
+      '</section>';
+  }
+  function peoplePicker() {
+    var q = (ui.mq || '').toLowerCase(), adm = C.adminIds || {};
+    var list = (C.profiles || []).filter(function (p) { return p.user_id !== acct.id && (!q || p.handle.toLowerCase().indexOf(q) > -1); }).sort(function (a, b) {
+      return (adm[b.user_id] ? 1 : 0) - (adm[a.user_id] ? 1 : 0) || a.handle.localeCompare(b.handle);
+    }).slice(0, 40);
+    return '<section class="panel"><h3>Start a conversation</h3><label class="f">Find a member<input type="search" id="m-find" value="' + esc(ui.mq || '') + '" placeholder="Type a name" autocomplete="off"></label>' +
+      (list.length ? '<div class="list">' + list.map(function (p) {
+        return '<div class="item"><div class="txt">' + authorLine(p.user_id, p.handle) + '</div><button class="tiny" data-act="thread-open" data-id="' + p.user_id + '">Message</button></div>';
+      }).join('') + '</div>' : '<div class="empty">' + ((C.profiles || []).length > 1 ? 'No one matches that name.' : 'No other members yet.') + '</div>') + '</section>';
+  }
+  function subMessages() {
+    if (C.msgs === null || C.msgs === undefined) return errBox() + loadingBox('messages');
+    if (ui.thread) { markRead(ui.thread); return errBox() + '<div class="stack">' + threadView(ui.thread) + '</div>'; }
+    var cs = convoList(), adm = C.adminIds || {}, creator = Object.keys(adm).filter(function (i) { return i !== acct.id; })[0];
+    var rows = cs.map(function (c) {
+      var m = c.last, mine = m.sender_id === acct.id, snip = m.kind === 'text' ? m.body : (m.kind === 'video' ? 'Video call' : 'Call');
+      return '<button class="convo" data-act="thread-open" data-id="' + c.id + '"><span class="av">' + esc((c.handle || '?').charAt(0).toUpperCase()) + '</span>' +
+        '<span class="txt"><b>' + esc(c.handle) + '</b>' + (adm[c.id] ? ' <span class="badge">Creator</span>' : '') + '<span class="small muted snip">' + (mine ? 'You: ' : '') + esc(snip.slice(0, 90)) + '</span></span>' +
+        '<span class="small muted">' + ago(m.created_at) + '</span>' + (c.unread ? '<span class="ubadge">' + c.unread + '</span>' : '') + '</button>';
+    }).join('');
+    return errBox() + '<div class="cols"><div class="stack"><section class="panel"><div class="row between"><h2>Messages</h2>' +
+      (creator ? '<button class="tiny primary" data-act="thread-open" data-id="' + creator + '">Message the creator</button>' : '') + '</div>' +
+      '<div class="small muted">Private, one to one. Only you and the other person can read these. Calls and video calls are coming later.</div>' +
+      (rows ? '<div class="list convos">' + rows + '</div>' : '<div class="empty">No conversations yet. Pick someone from the list to say hello.</div>') + '</section></div>' +
+      '<div class="stack">' + peoplePicker() + '</div></div>';
+  }
+  function sendMsg(to, body) {
+    var tmp = { id: 'tmp' + Date.now(), sender_id: acct.id, recipient_id: to, sender_handle: acct.handle, recipient_handle: nameOf(to), kind: 'text', body: body, created_at: new Date().toISOString(), read_at: null };
+    C.msgs = (C.msgs || []).concat([tmp]); softRender();
+    dbPost('messages', { sender_id: acct.id, recipient_id: to, body: body }).then(function () { C.loading.msgs = false; loadMsgs(true); }, function (e) {
+      C.msgs = C.msgs.filter(function (m) { return m !== tmp; }); softRender();
+      var t = sbDescribe(e); toast(/row-level security|policy|42501|403/i.test(t) ? 'This message could not be sent. The person may not be accepting messages.' : t);
+    });
+  }
+  function msgAfter() {
+    var b = document.getElementById('bubbles');
+    if (b && ui.tab === 'community' && ui.csub === 'messages' && ui.thread) { if (ui._stick !== ui.thread + ':' + (C.msgs || []).length) { b.scrollTop = b.scrollHeight; ui._stick = ui.thread + ':' + (C.msgs || []).length; } }
+  }
+  document.addEventListener('input', function (e) {
+    if (!e.target || e.target.id !== 'm-find') return;
+    ui.mq = e.target.value; var pos = e.target.selectionStart; render();
+    var el = document.getElementById('m-find'); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch (x) {} }
+  });
+  setInterval(function () {
+    if (document.hidden || !communityReady()) return;
+    var open = ui.tab === 'community' && ui.csub === 'messages', age = Date.now() - (C.at.msgs || 0);
+    if ((open && age > 5000) || age > 25000) loadMsgs(true);
+  }, 5000);
+
   /* ---------- render ---------- */
   function shellVisible() { return mode() === 'app'; }
   function renderAll() {
@@ -2352,7 +2786,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     ui.prefill = null;
     var nav = $('#nav'); nav.style.setProperty('--tabs', tl.length);
     nav.innerHTML = tl.map(function (t) {
-      return '<button data-act="tab" data-tab="' + t[0] + '"' + (t[0] === ui.tab ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + t[2] + '</svg>' + t[1] + '</button>';
+      var nb = t[0] === 'community' && C && !acct.guest ? unreadCount() : 0;
+      return '<button data-act="tab" data-tab="' + t[0] + '"' + (t[0] === ui.tab ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + t[2] + '</svg>' + t[1] + (nb ? '<i class="nbadge">' + (nb > 9 ? '9+' : nb) + '</i>' : '') + '</button>';
     }).join('');
     var li = LG().level;
     $('#side-foot').textContent = (acct.guest ? '' : acct.handle + ' · ') + 'Level ' + li.L + ' · ' + li.rank;
@@ -2360,15 +2795,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     $('#today-label').textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
     document.querySelectorAll('.sync-label').forEach(function (el) { el.textContent = SYNC_TEXT[sync.state]; });
     window.scrollTo(0, y);
-    checkLevel(); ensureTab(); hintSoon();
+    checkLevel(); ensureTab(); if (!tourOpen) { tourSoon(); hintSoon(); } msgAfter();
   }
   function go(t) { ui.tab = t; ui.lesson = ''; try { history.replaceState(null, '', '#' + t); } catch (e) {} render(); window.scrollTo(0, 0); }
   function msg(m) { var e = $('#msg2') || $('#msg'); if (e) e.textContent = m; }
-  function setTheme(t) {
-    try { if (t) localStorage.setItem(THEME_KEY, t); else localStorage.removeItem(THEME_KEY); } catch (e) {}
-    if (t) document.documentElement.setAttribute('data-theme', t); else document.documentElement.removeAttribute('data-theme');
-  }
-  try { var th0 = localStorage.getItem(THEME_KEY); if (th0) document.documentElement.setAttribute('data-theme', th0); } catch (e) {}
 
   /* ---------- clicks ---------- */
   document.addEventListener('click', function (e) {
@@ -2383,12 +2813,14 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var b = e.target.closest('[data-act]'); if (!b) return;
     var a = b.getAttribute('data-act'), id = b.getAttribute('data-id'), v = b.getAttribute('data-v'), t = today();
     if (a === 'tab') { markStale(); return go(b.getAttribute('data-tab')); }
-    if (a === 'sub' || a === 'psub' || a === 'csub' || a === 'msub' || a === 'crsub') { ui[a] = v; if (a === 'csub') ui.lesson = ''; if (a === 'csub' || a === 'crsub') markStale(); render(); return; }
+    if (a === 'sub' || a === 'psub' || a === 'csub' || a === 'msub' || a === 'crsub') { ui[a] = v; if (a === 'csub') { ui.lesson = ''; ui.thread = ''; } if (a === 'csub' || a === 'crsub') markStale(); render(); return; }
     if (a === 'goto') { var tb = b.getAttribute('data-tab'), sb2 = b.getAttribute('data-sub'); if (tb === 'progress' && sb2) ui.psub = sb2; if (tb === 'life' && sb2) ui.sub = sb2; if (tb === 'community' && sb2) { ui.csub = sb2; markStale(); } go(tb); return; }
     if (a === 'focus-task') { var ti = document.getElementById('t-text'); if (ti) { ti.scrollIntoView({ behavior: 'smooth', block: 'center' }); ti.focus(); } return; }
     if (a === 'gfilter') { ui.gfilter = b.getAttribute('data-area'); render(); return; }
-    if (a === 'theme') { var cur = document.documentElement.getAttribute('data-theme') || (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'); setTheme(cur === 'dark' ? 'light' : 'dark'); render(); return; }
-    if (a === 'theme-set') { setTheme(b.getAttribute('data-t')); render(); return; }
+    if (a === 'look') { setLook(id); render(); return; }
+    if (a === 'look-reset') { look = { id: 'monarch', custom: null }; lookSave(); applyLook(); render(); return; }
+    if (a === 'look-open' || a === 'theme') { ui.tab = 'more'; ui.msub = 'look'; try { history.replaceState(null, '', '#more'); } catch (x) {} render(); window.scrollTo(0, 0); return; }
+    if (a === 'noop') return;
     if (a === 'pillar') { ui.pillar = id; render(); window.scrollTo(0, 0); return; }
     if (a === 'pillar-back') { ui.pillar = ''; render(); window.scrollTo(0, 0); return; }
     if (a === 'pillar-new') { ui.gfilter = id; ui.psub = v; go('progress'); return; }
@@ -2403,6 +2835,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     if (a === 'lesson-open') { ui.lesson = id; render(); window.scrollTo(0, 0); return; }
     if (a === 'lesson-back') { ui.lesson = ''; render(); return; }
     if (a === 'react') { toggleReact(id); return; }
+    if (a === 'thread-open') { ui.tab = 'community'; ui.csub = 'messages'; ui.thread = id; ui._stick = ''; try { history.replaceState(null, '', '#community'); } catch (x) {} markRead(id); render(); window.scrollTo(0, 0); var mb = document.getElementById('m-body'); if (mb) mb.focus(); return; }
+    if (a === 'thread-back') { ui.thread = ''; render(); return; }
+    if (a === 'block') { dbPost('blocks', { blocker_id: acct.id, blocked_id: id }).then(function () { C.blocks[id] = 1; render(); toast('Blocked. They can no longer message you.'); }, function (er) { toast(sbDescribe(er)); }); return; }
+    if (a === 'unblock') { dbDelete('blocks', 'blocker_id=eq.' + acct.id + '&blocked_id=eq.' + id).then(function () { delete C.blocks[id]; render(); toast('Unblocked.'); }, function (er) { toast(sbDescribe(er)); }); return; }
     if (a === 'open-post') { ui.openPost = ui.openPost === id ? '' : id; render(); return; }
     if (a === 'more-posts') { C.feedLimit += 30; loadFeed(); return; }
     if (a === 'member-open') { ui.member = ui.member === id ? '' : id; render(); return; }
@@ -2495,6 +2931,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     if (!shellVisible()) return;
     /* community */
     if (f === 'post') { var pb = v('po-body'); if (!pb) return; submitPost(v('po-kind') || 'tip', v('po-area') || 'general', pb); document.getElementById('po-body').value = ''; return; }
+    if (f === 'msg') { var mt = e.target.getAttribute('data-id'), mbd = v('m-body'); if (!mbd) return; document.getElementById('m-body').value = ''; sendMsg(mt, mbd); return; }
     if (f === 'reply') { var pid = e.target.getAttribute('data-id'), rb = v('rp-' + pid); if (!rb) return; submitReply(pid, rb); document.getElementById('rp-' + pid).value = ''; return; }
     if (f === 'lesson') { var lt = v('l-title'), lb = v('l-body'); if (!lt || !lb) return; submitLesson(lt, v('l-topic') || 'general', lb); document.getElementById('l-title').value = ''; document.getElementById('l-body').value = ''; return; }
     if (f === 'rename') {

@@ -194,3 +194,77 @@ drop trigger if exists stamp_author_replies on public.replies;
 create trigger stamp_author_lessons before insert on public.lessons for each row execute function public.stamp_author();
 create trigger stamp_author_posts   before insert on public.posts   for each row execute function public.stamp_author();
 create trigger stamp_author_replies before insert on public.replies for each row execute function public.stamp_author();
+
+------------------------------------------------------------------
+-- 10. Messages between members (text now; "kind" leaves room for calls and video later)
+------------------------------------------------------------------
+create table if not exists public.messages (
+  id               uuid primary key default gen_random_uuid(),
+  sender_id        uuid not null references auth.users (id) on delete cascade,
+  recipient_id     uuid not null references auth.users (id) on delete cascade,
+  sender_handle    text not null default '',
+  recipient_handle text not null default '',
+  kind             text not null default 'text',
+  body             text not null check (char_length(body) between 1 and 2000),
+  created_at       timestamptz not null default now(),
+  read_at          timestamptz
+);
+alter table public.messages drop constraint if exists messages_not_self;
+alter table public.messages add constraint messages_not_self check (sender_id <> recipient_id);
+alter table public.messages drop constraint if exists messages_kind_check;
+alter table public.messages add constraint messages_kind_check check (kind in ('text', 'call', 'video'));
+create index if not exists messages_inbox_idx on public.messages (recipient_id, created_at desc);
+create index if not exists messages_sent_idx  on public.messages (sender_id, created_at desc);
+
+create table if not exists public.blocks (
+  blocker_id uuid not null references auth.users (id) on delete cascade,
+  blocked_id uuid not null references auth.users (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (blocker_id, blocked_id)
+);
+alter table public.blocks enable row level security;
+drop policy if exists "blocks: read"   on public.blocks;
+drop policy if exists "blocks: insert" on public.blocks;
+drop policy if exists "blocks: delete" on public.blocks;
+create policy "blocks: read"   on public.blocks for select to authenticated using (blocker_id = auth.uid());
+create policy "blocks: insert" on public.blocks for insert to authenticated with check (blocker_id = auth.uid() and blocked_id <> auth.uid());
+create policy "blocks: delete" on public.blocks for delete to authenticated using (blocker_id = auth.uid());
+grant select, insert, delete on public.blocks to authenticated;
+
+create or replace function public.is_blocked(sender uuid, recipient uuid) returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.blocks where blocker_id = recipient and blocked_id = sender);
+$$;
+grant execute on function public.is_blocked(uuid, uuid) to authenticated;
+
+alter table public.messages enable row level security;
+drop policy if exists "messages: read"   on public.messages;
+drop policy if exists "messages: insert" on public.messages;
+drop policy if exists "messages: mark read" on public.messages;
+drop policy if exists "messages: delete" on public.messages;
+create policy "messages: read" on public.messages for select to authenticated
+  using (sender_id = auth.uid() or recipient_id = auth.uid());
+create policy "messages: insert" on public.messages for insert to authenticated
+  with check (sender_id = auth.uid() and kind = 'text' and not public.is_blocked(sender_id, recipient_id));
+create policy "messages: mark read" on public.messages for update to authenticated
+  using (recipient_id = auth.uid()) with check (recipient_id = auth.uid());
+create policy "messages: delete" on public.messages for delete to authenticated using (sender_id = auth.uid());
+revoke update on public.messages from authenticated;
+grant select, insert, delete on public.messages to authenticated;
+grant update (read_at) on public.messages to authenticated;
+
+create or replace function public.stamp_message() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare recent int;
+begin
+  select handle into new.sender_handle from public.profiles where user_id = new.sender_id;
+  if new.sender_handle is null then raise exception 'Choose your name in Ascension before sending messages.'; end if;
+  select handle into new.recipient_handle from public.profiles where user_id = new.recipient_id;
+  if new.recipient_handle is null then raise exception 'That person has not finished joining yet.'; end if;
+  select count(*) into recent from public.messages where sender_id = new.sender_id and created_at > now() - interval '1 minute';
+  if recent >= 20 then raise exception 'Slow down a little. Try again in a minute.'; end if;
+  return new;
+end;
+$$;
+drop trigger if exists stamp_message_trg on public.messages;
+create trigger stamp_message_trg before insert on public.messages for each row execute function public.stamp_message();
