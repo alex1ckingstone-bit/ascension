@@ -1153,7 +1153,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     shoes: ['boots', 'sandals', 'cloud'],
     weapon: ['none', 'sword', 'staff', 'fan', 'orb'],
     aura: ['none', 'flame', 'bolt', 'lotus', 'mist', 'cosmic'],
-    model: ['seed', 'aria', 'custom'],
+    model: ['seed', 'aria', 'kai', 'fumi', 'vita', 'darkness', 'victoria', 'vivi', 'custom'],
     pose: ['relaxed', 'ready', 'hips', 'crossed']
   };
   var CHAR_COLORS = {
@@ -1798,7 +1798,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     if (own && t !== 'pose' && t !== 'aura' && t !== 'import') return keep;
     if (t === 'face') return chSec('Eye colour', colorRow('eyeColor', true)) + '<div class="small muted">Eyes blink and the head sways gently when animation is on.</div>';
     if (t === 'hair') return chSec('Hair colour', colorRow('hairColor', true));
-    if (t === 'clothes') return chSec('Top', colorRow('top', true)) + (c.model === 'aria' ? chSec('Bottoms', colorRow('bottomColor', true)) + chSec('Shoes', colorRow('shoeColor', true)) : '<div class="small muted">Seed’s trousers and gear keep their own design.</div>');
+    if (t === 'clothes') return chSec('Top', colorRow('top', true)) + (c.model !== 'seed' ? chSec('Bottoms', colorRow('bottomColor', true)) + chSec('Shoes', colorRow('shoeColor', true)) : '<div class="small muted">Seed’s trousers and gear keep their own design.</div>');
     if (t === 'pose') return chSec('Stance', pickRow('pose'));
     if (t === 'import') return importTab();
     return chSec('Qi aura', pickRow('aura')) + chSec('Aura colour', colorRow('auraColor', true));
@@ -1821,7 +1821,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var r = function (l) { return l[Math.floor(Math.random() * l.length)]; }, c = {};
     Object.keys(E.CHAR_OPTS).forEach(function (k) { c[k] = r(E.CHAR_OPTS[k]); });
     Object.keys(E.CHAR_COLORS).forEach(function (k) { c[k] = (k === 'top' || k === 'trim') && Math.random() < .35 ? '' : r(E.CHAR_COLORS[k]); });
-    c.model = r(['seed', 'aria']); c.height = 20 + Math.floor(Math.random() * 60); c.auraColor = ''; c.title = charGet().title; charStore(c); save(); render();
+    c.model = r(['seed', 'aria', 'kai', 'fumi', 'vita', 'darkness', 'victoria', 'vivi']); c.height = 20 + Math.floor(Math.random() * 60); c.auraColor = ''; c.title = charGet().title; charStore(c); save(); render();
   }
   function charLive() { if (C3.st) c3Sync(); else if (C3.failed) { var st = document.getElementById('stage3d'); if (st) st.innerHTML = charSvg(charGet(), LG().level.L, { cls: 'big', label: 'Your character' }); } }
   document.addEventListener('input', function (e) {
@@ -1837,7 +1837,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
 
   /* ---------- 3D character stage: a real rigged anime model, lit with your theme colours. Loads only when the Character screen opens. ---------- */
   var C3 = { st: null, wrap: null, starting: false, failed: false, err: '', script: null, loaded: '', custom: false, face: 0, msg: '' };
-  Object.assign(CHAR_LABEL, { seed: 'Seed', aria: 'Aria', custom: 'My import', relaxed: 'Relaxed', ready: 'Hands together', hips: 'Hands on hips', crossed: 'Arms crossed' });
+  Object.assign(CHAR_LABEL, { seed: 'Seed', aria: 'Aria', kai: 'Kai', fumi: 'Fumi', vita: 'Vita', darkness: 'Darkness', victoria: 'Victoria', vivi: 'Vivi', custom: 'My import', relaxed: 'Relaxed', ready: 'Hands together', hips: 'Hands on hips', crossed: 'Arms crossed' });
   var IDB_NAME = 'ascension-vrm';
   function idb() {
     return new Promise(function (ok, bad) {
@@ -2859,7 +2859,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var hasEx = [S.tasks, S.goals, S.workouts, S.reminders, S.checkins, S.people, S.money].some(function (l) { return l.some(function (x) { return x.ex; }); });
     var restList = Object.keys(L.rest).sort().reverse().slice(0, 4).map(function (d) { return short(d); }).join(', ');
     return '<div class="cols"><div class="stack">' + '<section class="panel"><h3>How Ascension works</h3><div class="small muted">A one-minute walk through quests, XP, pillars, community and themes.</div><div class="row"><button class="tiny primary" data-act="tour-start">Show me around</button></div></section>' + accountPanel() +
-      '<section class="panel"><h3>Credits</h3><div class="small muted">3D characters: Seed-san by VirtualCast, Inc. and the VRM sample character by pixiv Inc., used under the VRM Public License 1.0 (vrm.dev/licenses/1.0). Drawn with three.js and three-vrm (MIT licence).</div></section>' +
+      '<section class="panel"><h3>Credits</h3><div class="small muted">3D characters: Seed-san by VirtualCast, Inc. used under the VRM Public License 1.0 (vrm.dev/licenses/1.0). Aria is the pixiv VRM sample. Kai, Fumi, Vita, Darkness, Victoria and Vivi are VRoid Studio sample characters (CC0). Drawn with three.js and three-vrm (MIT licence).</div></section>' +
       '<section class="panel"><h3>Settings</h3><div class="row">' + (acct.guest ? '<label class="f">Your name<input type="text" id="s-name" data-set="name" maxlength="30" value="' + esc(S.settings.name) + '" placeholder="Optional"></label>' : '') +
       '<label class="f">Currency symbol<input type="text" id="s-cur" data-set="cur" maxlength="4" value="' + esc(S.settings.cur) + '"></label></div>' +
       '<label class="row small" style="gap:8px"><input type="checkbox" id="s-sound" data-set="sound"' + (S.settings.sound ? ' checked' : '') + '> Play a sound with reminders</label>' +
