@@ -336,7 +336,6 @@ h3::before { content: ""; width: 6px; height: 6px; flex: none; background: var(-
 html[data-theme=celestial] .hero { color: var(--fg); background: var(--brk), linear-gradient(160deg, #fff, color-mix(in srgb, var(--b1) 22%, #fff)); }
 .hero::after { right: -50px; top: -50px; width: 210px; height: 210px; border: 1px solid color-mix(in srgb, var(--edge) 50%, transparent); background: radial-gradient(circle, color-mix(in srgb, var(--b1) 30%, transparent), transparent 66%); }
 .hero::before { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(100deg, transparent 38%, var(--sweep-a) 50%, transparent 62%); transform: translateX(-120%); }
-@media (prefers-reduced-motion: no-preference) { .hero::before { animation: sweep 7s ease-in-out infinite; } }
 @keyframes sweep { 0%, 55% { transform: translateX(-120%); } 85%, 100% { transform: translateX(120%); } }
 .hero .hi { opacity: .9; color: var(--accent); letter-spacing: .12em; text-transform: uppercase; font-size: 12px; font-family: var(--mono); }
 .hero .lv b { color: var(--fg); text-shadow: 0 0 calc(var(--glow) * 24px) var(--b1), 0 0 calc(var(--glow) * 5px) var(--b2); }
@@ -443,6 +442,116 @@ nav button, #nav button { position: relative; }
 .tour-dots i { width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
 .tour-dots i.on { background: var(--b1); box-shadow: 0 0 8px var(--b1); }
 @media (min-width: 900px) { #tour { align-items: center; padding-bottom: 16px; } }
+
+/* ----- character ----- */
+.mini-av { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; overflow: hidden; vertical-align: middle; margin-right: 8px; border: 1px solid var(--edge); background: color-mix(in srgb, var(--bg2) 85%, transparent); cursor: pointer; }
+.mini-av svg { width: 36px; height: 36px; margin-top: 4px; }
+.char { display: block; overflow: visible; }
+.char.big { width: min(260px, 70vw); height: auto; }
+.char-win { align-items: center; text-align: center; }
+.char-stage { display: grid; place-items: center; padding: 6px 0 0; }
+.char-name { display: flex; flex-direction: column; gap: 2px; font-family: var(--display); font-size: 22px; }
+.pk-l { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+.pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { padding: 7px 12px; min-height: 36px; font-size: 13px; }
+.opt[aria-pressed=true] { background: var(--brand); color: var(--ink); border-color: transparent; box-shadow: 0 0 calc(var(--glow) * 14px) var(--focus); }
+.opt.sw { width: 36px; padding: 0; border-radius: 50%; background: var(--c); border: 2px solid var(--line); }
+.opt.sw[aria-pressed=true] { outline: 2px solid var(--b2); outline-offset: 2px; border-color: var(--bg); }
+
+/* ----- animation styles: html[data-motion] = calm | pulse | storm | off ----- */
+@keyframes breathe { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-2.5px); } }
+@keyframes auraPulse { 0%, 100% { opacity: .65; transform: scale(1); } 50% { opacity: 1; transform: scale(1.05); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes drift { 0% { transform: translateY(8px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(-26px); opacity: 0; } }
+@keyframes eyeGlow { 0%, 92%, 100% { opacity: 1; } 95% { opacity: .15; } }
+@keyframes scanDown { 0% { transform: translateY(-12vh); } 100% { transform: translateY(112vh); } }
+@keyframes bootIn { 0% { opacity: 0; transform: translateY(10px); filter: brightness(1.8); } 60% { opacity: 1; filter: brightness(1.3); } 100% { opacity: 1; transform: none; filter: none; } }
+@keyframes shimmer { 0% { transform: translateX(-120%); } 100% { transform: translateX(220%); } }
+@keyframes edgePulse { 0%, 100% { box-shadow: 0 0 calc(var(--glow) * 10px) color-mix(in srgb, var(--b1) 30%, transparent); } 50% { box-shadow: 0 0 calc(var(--glow) * 26px) color-mix(in srgb, var(--b1) 60%, transparent); } }
+@keyframes flicker { 0%, 100% { opacity: 1; } 46% { opacity: 1; } 48% { opacity: .55; } 50% { opacity: 1; } 78% { opacity: .8; } 80% { opacity: 1; } }
+@keyframes burst { 0% { transform: translate(-50%, -50%) scale(.2); opacity: .9; } 100% { transform: translate(-50%, -50%) scale(14); opacity: 0; } }
+@keyframes blink { 50% { opacity: 0; } }
+
+html:not([data-motion=off]) .ch-body { animation: breathe 4.5s ease-in-out infinite; transform-box: fill-box; }
+html:not([data-motion=off]) .ch-aura { animation: auraPulse 5s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+html:not([data-motion=off]) .ch-eye { animation: eyeGlow 6s linear infinite; }
+html:not([data-motion=off]) .nbadge, html:not([data-motion=off]) .ubadge { animation: edgePulse 2.4s ease-in-out infinite; }
+html[data-motion=pulse] .ch-ring, html[data-motion=storm] .ch-ring { animation: spin 40s linear infinite; transform-box: fill-box; transform-origin: center; }
+html[data-motion=pulse] .ch-ring.r2, html[data-motion=storm] .ch-ring.r2 { animation-duration: 26s; animation-direction: reverse; }
+html[data-motion=pulse] .ch-spark circle, html[data-motion=storm] .ch-spark circle { animation: drift 3.2s ease-in infinite; }
+html[data-motion=pulse] .ch-spark circle:nth-child(2n), html[data-motion=storm] .ch-spark circle:nth-child(2n) { animation-delay: 1.3s; }
+html[data-motion=storm] .ch-spark circle { animation-duration: 1.8s; }
+html[data-motion=storm] .ch-aura { animation-duration: 2.4s; }
+html[data-motion=pulse] .hero::before, html[data-motion=storm] .hero::before { animation: sweep 7s ease-in-out infinite; }
+html[data-motion=storm] .hero::before { animation-duration: 3.5s; }
+html[data-motion=pulse] .hero, html[data-motion=storm] .hero, html[data-motion=pulse] .char-win, html[data-motion=storm] .char-win, html[data-motion=pulse] .tour-card, html[data-motion=storm] .tour-card { animation: edgePulse 4s ease-in-out infinite; }
+html[data-motion=storm] .hero .hi, html[data-motion=storm] .sys-tag, html[data-motion=storm] h1 { animation: flicker 5s linear infinite; }
+html[data-motion=pulse] .sys-tag::after, html[data-motion=storm] .sys-tag::after { content: "_"; margin-left: 2px; animation: blink 1.1s steps(1) infinite; }
+html[data-motion=pulse] .xpbar, html[data-motion=storm] .xpbar { position: relative; overflow: hidden; }
+html[data-motion=pulse] .xpbar i::after, html[data-motion=storm] .xpbar i::after { content: ""; position: absolute; top: 0; bottom: 0; width: 40%; background: linear-gradient(100deg, transparent, rgba(255,255,255,.55), transparent); animation: shimmer 2.8s ease-in-out infinite; }
+html[data-motion=pulse] .xpbar i, html[data-motion=storm] .xpbar i { position: relative; overflow: hidden; }
+html[data-motion=pulse] body::after, html[data-motion=storm] body::after { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 2px; z-index: 1; pointer-events: none; background: linear-gradient(90deg, transparent, var(--b2), transparent); opacity: .22; box-shadow: 0 0 calc(var(--glow) * 14px) var(--b1); animation: scanDown 9s linear infinite; }
+html[data-motion=storm] body::after { animation-duration: 4.5s; opacity: .35; }
+#view.boot .panel, #view.boot .hero, #view.boot .stat { animation: bootIn .55s ease both; }
+#view.boot .panel:nth-child(2) { animation-delay: .07s; } #view.boot .panel:nth-child(3) { animation-delay: .14s; } #view.boot .panel:nth-child(n+4) { animation-delay: .2s; }
+html[data-motion=off] #view.boot .panel, html[data-motion=off] #view.boot .hero { animation: none; }
+html:not([data-motion=off]) button { transition: box-shadow .18s ease, border-color .18s ease, transform .12s ease, background-color .18s ease; }
+html:not([data-motion=off]) button:active { transform: scale(.97); }
+html:not([data-motion=off]) body, html:not([data-motion=off]) .panel { transition: background-color .45s ease, border-color .45s ease; }
+#lvlfx { position: fixed; inset: 0; z-index: 60; pointer-events: none; overflow: hidden; }
+#lvlfx i { position: absolute; left: 50%; top: 45%; width: 60px; height: 60px; border-radius: 50%; border: 3px solid var(--b2); box-shadow: 0 0 30px var(--b1), inset 0 0 30px var(--b1); animation: burst 1.3s ease-out forwards; }
+#lvlfx i + i { animation-delay: .25s; border-color: var(--b1); }
+#lvlfx b { position: absolute; left: 50%; top: 42%; transform: translateX(-50%); font: 800 28px var(--display); letter-spacing: .3em; color: var(--accent); text-shadow: 0 0 20px var(--b1); text-transform: uppercase; animation: bootIn 1.4s ease both; }
+.seg button { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) { .seg button { padding-left: 2px; padding-right: 2px; font-size: 12px; letter-spacing: 0; } }
+.opt.sw { background: var(--c) !important; }
+.panel > label.f { flex: none; min-height: 0; }
+
+/* ----- character v2 (full body) ----- */
+.char.big { width: min(300px, 78vw); }
+.mini-av svg { width: 44px; height: 44px; margin: 0; }
+.opt.sw.custom { position: relative; overflow: hidden; background: conic-gradient(#f43, #fc3, #3d6, #3cf, #84f, #f43) !important; }
+.opt.sw.custom input { position: absolute; inset: -6px; width: 60px; height: 60px; opacity: 0; cursor: pointer; }
+.char-tab { display: flex; flex-direction: column; gap: 8px; }
+.char-tab input[type=range] { width: 100%; }
+@keyframes sway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.8deg); } }
+@keyframes swayL { 0%, 100% { transform: rotate(1.4deg); } 50% { transform: rotate(-1.6deg); } }
+@keyframes flame { 0%, 100% { transform: scaleY(1) scaleX(1); } 40% { transform: scaleY(1.18) scaleX(.9); } 70% { transform: scaleY(.9) scaleX(1.06); } }
+@keyframes zap { 0%, 86%, 100% { opacity: 0; } 88%, 92% { opacity: 1; } 90% { opacity: .2; } }
+@keyframes floaty { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes twinkle { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+@keyframes mistDrift { 0%, 100% { transform: translateX(-6px); } 50% { transform: translateX(8px); } }
+@keyframes lotusGlow { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }
+html:not([data-motion=off]) .ch-sw { animation: sway 5s ease-in-out infinite; transform-box: fill-box; transform-origin: 50% 0; }
+html:not([data-motion=off]) .ch-sleeve.l { animation: swayL 4.6s ease-in-out infinite; }
+html:not([data-motion=off]) .ch-sleeve.r { animation: sway 4.6s ease-in-out infinite; }
+html:not([data-motion=off]) .ch-orbf { animation: floaty 3.4s ease-in-out infinite; }
+html:not([data-motion=off]) .ch-mist { animation: mistDrift 7s ease-in-out infinite; }
+html:not([data-motion=off]) .ch-lotus { animation: lotusGlow 4s ease-in-out infinite; }
+html:not([data-motion=off]) .ch-fl { animation: flame 1.3s ease-in-out infinite; transform-box: view-box; }
+html:not([data-motion=off]) .ch-stars circle { animation: twinkle 3s ease-in-out infinite; }
+html:not([data-motion=off]) .ch-stars circle:nth-child(2n) { animation-delay: 1.2s; }
+html:not([data-motion=off]) .ch-bolt path { animation: zap 4.5s linear infinite; }
+html:not([data-motion=off]) .ch-bolt .b2 { animation-delay: 1.4s; } html:not([data-motion=off]) .ch-bolt .b3 { animation-delay: 2.8s; }
+html:not([data-motion=off]) .ch-cosmic { animation: spin 60s linear infinite; transform-box: fill-box; transform-origin: center; }
+html:not([data-motion=off]) .ch-halo { animation: auraPulse 4s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+html[data-motion=off] .ch-bolt path { opacity: .8; }
+
+/* ----- 3D character stage ----- */
+.stage3d { position: relative; width: 100%; height: min(64vh, 520px); min-height: 360px; }
+.stage3d-in { position: absolute; inset: 0; }
+.char3d-canvas { display: block; width: 100%; height: 100%; cursor: grab; touch-action: pan-y; }
+.char3d-canvas:active { cursor: grabbing; }
+.s3-load { position: absolute; inset: 0; display: none; place-items: center; color: var(--accent); font: 600 12px var(--mono); letter-spacing: .24em; text-transform: uppercase; pointer-events: none; }
+.stage3d-in.loading .s3-load { display: grid; animation: blink 1.4s steps(1) infinite; }
+.char-face { width: 100%; height: 100%; object-fit: cover; border-radius: 50%; display: block; }
+.mini-av { overflow: hidden; }
+.char-stage { padding: 0; }
+@media (max-width: 640px) { .stage3d { height: 440px; } }
+.char-win .char-stage { width: 100%; align-self: stretch; display: block; }
+.seg.tabs { display: flex; flex-wrap: wrap; }
+.seg.tabs button { flex: 1 1 auto; padding-left: 12px; padding-right: 12px; white-space: nowrap; }
+.stage3d { -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 52%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 78% 72% at 50% 52%, #000 62%, transparent 100%); }
 
 </style>
 <link rel="manifest" href="manifest.webmanifest">
@@ -1028,12 +1137,60 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     { name: 'Projects shipped', area: 'career', unit: 'projects', kind: 'sum', dir: 'up', group: 'Work' }
   ];
 
+  /* ---------- character: the person's own avatar (stored with their settings so it follows them to every device) ---------- */
+  var CHAR_OPTS = {
+    frame: ['masc', 'neutral', 'fem'],
+    build: ['slim', 'average', 'strong', 'broad'],
+    face: ['oval', 'round', 'sharp', 'square'],
+    eyes: ['almond', 'round', 'narrow', 'upturned'],
+    brows: ['soft', 'straight', 'sharp', 'thick'],
+    mouth: ['calm', 'smile', 'smirk', 'soft'],
+    mark: ['none', 'dot', 'flame', 'lotus', 'bolt'],
+    hair: ['short', 'swept', 'spiky', 'long', 'ponytail', 'topknot', 'buns', 'bob', 'braid', 'shaved'],
+    hairAcc: ['none', 'pin', 'guan', 'ribbon', 'band'],
+    outfit: ['taoist', 'hanfu', 'hunter', 'armor', 'suit'],
+    outer: ['none', 'shawl', 'cloak'],
+    shoes: ['boots', 'sandals', 'cloud'],
+    weapon: ['none', 'sword', 'staff', 'fan', 'orb'],
+    aura: ['none', 'flame', 'bolt', 'lotus', 'mist', 'cosmic'],
+    model: ['seed', 'aria', 'custom'],
+    pose: ['relaxed', 'ready', 'hips', 'crossed']
+  };
+  var CHAR_COLORS = {
+    skin: ['#F6D5B8', '#EBB98F', '#D49A6A', '#B07548', '#8A5532', '#5C3A22'],
+    hairColor: ['#14110F', '#3B2A20', '#8B5A2B', '#D6B25E', '#E8E8EE', '#B3261E', '#2F6FED', '#8E44AD'],
+    eyeColor: ['#2B1D14', '#2F6FED', '#17A673', '#9B59B6', '#E0A526', '#D64045', '#00D4FF', '#C9CED6'],
+    top: ['#1C2B4A', '#F2F2F5', '#7A1F2B', '#1E5B45', '#2D2D34', '#5B3A8E', '#C9A24A', '#2A5C8A'],
+    bottomColor: ['#1C2B4A', '#2D2D34', '#F2F2F5', '#5B3A8E', '#1E5B45', '#7A1F2B', '#3B2A20', '#2A5C8A'],
+    shoeColor: ['#14110F', '#F2F2F5', '#7A1F2B', '#C9A24A', '#1E5B45', '#2A5C8A', '#5B3A8E', '#E8E8EE'],
+    trim: ['#C9A24A', '#00B4FF', '#E8E8EE', '#B3261E', '#17A673', '#8E44AD', '#14110F', '#F0A3C4']
+  };
+  var CHAR_HEX = /^#[0-9a-fA-F]{6}$/;
+  var CLASSES = { physical: 'Warrior', mental: 'Monk', social: 'Diplomat', financial: 'Merchant', career: 'Commander', knowledge: 'Sage', health: 'Healer', lifestyle: 'Ranger', spiritual: 'Mystic', growth: 'Ascendant' };
+  function charDefault() {
+    return { frame: 'neutral', build: 'average', height: 50, face: 'oval', eyes: 'almond', brows: 'soft', mouth: 'calm', mark: 'none', hair: 'topknot', hairAcc: 'guan', outfit: 'taoist', outer: 'none', shoes: 'cloud', weapon: 'sword', aura: 'none',
+      skin: '', hairColor: '', eyeColor: '', top: '', bottomColor: '', shoeColor: '', trim: '', auraColor: '', model: 'seed', pose: 'relaxed', title: '' };
+  }
+  function charClean(c) {
+    var d = charDefault(); c = c && typeof c === 'object' ? c : {};
+    Object.keys(CHAR_OPTS).forEach(function (k) { if (CHAR_OPTS[k].indexOf(c[k]) > -1) d[k] = c[k]; });
+    ['skin', 'hairColor', 'eyeColor', 'top', 'bottomColor', 'shoeColor', 'trim', 'auraColor'].forEach(function (k) { if (CHAR_HEX.test(c[k] || '')) d[k] = c[k]; });
+    var h = parseInt(c.height, 10); if (isFinite(h)) d.height = Math.max(0, Math.min(100, h));
+    d.title = String(c.title || '').replace(/[<>]/g, '').slice(0, 24);
+    return d;
+  }
+  function charTier(level) { return Math.max(0, Math.min(4, Math.floor((level || 1) / 10))); }
+  function charClass(bal) {
+    var best = null, bv = 0; Object.keys(CLASSES).forEach(function (id) { if (bal && bal[id] > bv) { bv = bal[id]; best = id; } });
+    return best ? CLASSES[best] : 'Initiate';
+  }
   return {
     RANKS: RANKS, TASK_XP: TASK_XP, DAILY_MIN: DAILY_MIN, SHORT_PER: SHORT_PER, GRACE: GRACE, IDLE_STEP: IDLE_STEP, IDLE_MAX: IDLE_MAX, DAY_PEN_CAP: DAY_PEN_CAP,
     ACT_CAP: ACT_CAP, SRC_CAP: SRC_CAP, TRACK_XP: TRACK_XP, PR_BONUS: PR_BONUS, GOAL_REACH_XP: GOAL_REACH_XP, GOAL_LOG_XP: GOAL_LOG_XP,
     pad: pad, key: key, parse: parse, shift: shift, diff: diff, weekStart: weekStart, uid: uid, num: num, baseAreas: baseAreas, empty: empty, normalize: normalize, LISTS: LISTS,
     levelInfo: levelInfo, score: score, sortedLog: sortedLog, trackerStats: trackerStats, suggest: suggest, stepFor: stepFor, fmtN: fmtN,
     goalProgress: goalProgress, rawEvents: rawEvents, capEvents: capEvents, ledger: ledger, dayRisk: dayRisk, streakOf: streakOf,
+    CHAR_OPTS: CHAR_OPTS, CHAR_COLORS: CHAR_COLORS, CLASSES: CLASSES, charDefault: charDefault, charClean: charClean, charTier: charTier, charClass: charClass,
     THEMES: THEMES, themeById: themeById, customTheme: customTheme, themeVars: themeVars, contrast: contrast, lum: lum, mix: mix, readable: readable, windowXp: windowXp, areaXp: areaXp, balanceAt: balanceAt, idleInfo: idleInfo, BAL_DECAY: BAL_DECAY, IDLE_WARN: IDLE_WARN, IDLE_LIMIT: IDLE_LIMIT, tasksScheduled: tasksScheduled, taskDoneBy: taskDoneBy, honoredRest: honoredRest,
     canon: canon, mergeStates: mergeStates, publicStats: publicStats, isOnline: isOnline, TRACKER_TEMPLATES: TRACKER_TEMPLATES
   };
@@ -1086,7 +1243,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
 
   /* ---------- who is using the app ---------- */
   var acct = { id: 'guest', email: '', handle: '', admin: false, guest: true, ready: true, hasProfile: false, share: true };
-  var ui = { tab: 'today', sub: 'pillars', pillar: '', psub: 'trackers', csub: 'learn', thread: '', mq: '', msub: 'reminders', crsub: 'members', gfilter: 'all', exportText: '', armed: false, guest: false, gate: '', gateMsg: '', busy: false, lesson: '', topic: 'all', feedKind: 'all', openPost: '', open: {}, member: '', hideYest: '' };
+  var ui = { tab: 'today', sub: 'pillars', pillar: '', psub: 'trackers', csub: 'learn', ctab: 'body', thread: '', mq: '', msub: 'reminders', crsub: 'members', gfilter: 'all', exportText: '', armed: false, guest: false, gate: '', gateMsg: '', busy: false, lesson: '', topic: 'all', feedKind: 'all', openPost: '', open: {}, member: '', hideYest: '' };
   var TABS_BASE = [
     ['today', 'Today', '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'],
     ['progress', 'Progress', '<path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/>'],
@@ -1208,11 +1365,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
 
   /* ---------- System Appearance: pick a preset theme or make your own; the whole app changes at once ---------- */
   var LOOK_KEY = 'ascension-look';
-  var look = { id: 'monarch', custom: null };
+  var MOTIONS = [['calm', 'Calm', 'Slow breathing glow'], ['pulse', 'Pulse', 'Glowing borders and scanning light'], ['storm', 'Storm', 'Full System energy'], ['off', 'Off', 'No movement']];
+  var reduced = false; try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
+  var look = { id: 'monarch', custom: null, motion: reduced ? 'off' : 'pulse' };
   function lookLoad() {
     try {
       var o = JSON.parse(localStorage.getItem(LOOK_KEY) || 'null');
-      if (o && typeof o.id === 'string') look = { id: o.id, custom: o.custom && typeof o.custom === 'object' ? o.custom : null };
+      if (o && typeof o.id === 'string') look = { id: o.id, custom: o.custom && typeof o.custom === 'object' ? o.custom : null, motion: MOTIONS.some(function (m) { return m[0] === o.motion; }) ? o.motion : look.motion };
       else if (localStorage.getItem(THEME_KEY) === 'light') look.id = 'celestial';   // people who had picked the old light theme
     } catch (e) {}
     if (look.id !== 'custom' && !E.THEMES.some(function (t) { return t.id === look.id; })) look.id = 'monarch';
@@ -1221,7 +1380,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   function applyLook() {
     var t = E.themeById(look.id, look.custom), v = E.themeVars(t), r = document.documentElement;
     Object.keys(v).forEach(function (k) { r.style.setProperty(k, v[k]); });
-    r.setAttribute('data-theme', t.id); r.setAttribute('data-atmo', t.atmo); r.setAttribute('data-panel', t.panel);
+    r.setAttribute('data-motion', look.motion); r.setAttribute('data-theme', t.id); r.setAttribute('data-atmo', t.atmo); r.setAttribute('data-panel', t.panel);
     var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', t.bg);
   }
   function customNow() { return E.customTheme(look.custom || { bg: look.id === 'custom' ? undefined : E.themeById(look.id).bg, b1: E.themeById(look.id).b1, b2: E.themeById(look.id).b2, edge: E.themeById(look.id).edge, glow: E.themeById(look.id).glow }); }
@@ -1229,6 +1388,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     if (id === 'custom' && !look.custom) { var b = E.themeById(look.id); look.custom = { bg: b.bg, b1: b.b1, b2: b.b2, edge: b.edge, glow: b.glow }; }
     look.id = id; lookSave(); applyLook();
   }
+  function setMotion(m) { if (!MOTIONS.some(function (x) { return x[0] === m; })) return; look.motion = m; lookSave(); applyLook(); render(); }
   function tileHtml(t) {
     return '<button class="tile" data-act="look" data-id="' + t.id + '" aria-pressed="' + (look.id === t.id) + '" style="--tb:' + t.bg + ';--t2b:' + t.bg2 + ';--t1:' + t.b1 + ';--t2:' + t.b2 + ';--te:' + t.edge + ';--tf:' + t.fg + ';--tg:' + t.glow + '">' +
       '<span class="on">ACTIVE</span><b>' + esc(t.name) + '</b><span class="d">' + esc(t.line) + '</span>' +
@@ -1244,6 +1404,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       '<div class="q"><b style="font-family:var(--display);font-size:22px">Level ' + li.L + '</b><span class="tag">' + esc(li.rank) + '</span></div>' +
       '<div class="xpbar" style="height:12px"><i style="width:' + Math.max(6, li.pct) + '%"></i></div>' +
       '<div class="row"><button class="primary tiny" data-act="noop">Primary button</button><button class="tiny" data-act="noop">Button</button><span class="chip" style="--c:var(--b1)">Quest</span><span class="tag hot">Reward</span></div></div></section>' +
+      '<section class="panel"><h3>Animation</h3><div class="small muted">How alive the System feels. Choose Off if you prefer it still or want to save battery.</div><div class="pick">' + MOTIONS.map(function (m) { return '<button class="opt" data-act="motion" data-v="' + m[0] + '" aria-pressed="' + (look.motion === m[0]) + '" title="' + m[2] + '">' + m[1] + '</button>'; }).join('') + '</div></section>' +
       '<section class="panel"><h3>Themes</h3><div class="themes">' + tiles + '</div></section>' +
       '<section class="panel"><h3>Create your own</h3><div class="small muted">Change any colour and the glow. Your theme saves on this device and applies instantly.</div>' +
       '<div class="cust">' +
@@ -1266,6 +1427,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var el = e.target.closest && e.target.closest('[data-look]'); if (!el) return;
     lookSave(); if (shellVisible()) render();
   });
+  function bootFx() { var v = document.getElementById('view'); if (!v || look.motion === 'off') return; v.classList.add('boot'); clearTimeout(bootFx.t); bootFx.t = setTimeout(function () { v.classList.remove('boot'); }, 1000); }
+  function levelFx(L) {
+    if (look.motion === 'off' || document.getElementById('lvlfx')) return;
+    var d = document.createElement('div'); d.id = 'lvlfx'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = '<i></i><i></i><b>Level ' + L + '</b>'; document.body.appendChild(d);
+    setTimeout(function () { d.remove(); }, 1700);
+  }
   lookLoad(); applyLook();
 
   /* ---------- the ten pillars: scene artwork, icons and taglines ---------- */
@@ -1421,6 +1588,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       return '';
     }
     if (t === 'community' && ui.csub === 'messages' && ui.thread) return '';
+    if (t === 'more' && ui.msub === 'char') return '';
     if (t === 'community') return ui.csub === 'learn' ? banner('knowledge', 'knowledge', 'Knowledge', 'Learn today. Lead tomorrow.') : ui.csub === 'ranks' ? banner('brand', 'brand', 'Ranks', 'Beat your own last week first.') : banner('social', 'social', 'Community', 'Better connections. Bigger opportunities.');
     if (t === 'creator') return banner('career', 'career', 'Creator', 'Build the future you want.');
     return banner('brand', 'brand', 'Ascension', BRAND_LINE);
@@ -1429,6 +1597,333 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var i = idleNow(); if (!i || !i.warn) return '';
     return '<div class="notice" role="alert" style="border-color:var(--danger);margin-bottom:16px"><b>You are in danger of being locked out.</b> You have done nothing for ' + i.idle + ' days and your level is dropping. Finish one task today. If you do nothing for ' + i.left + ' more day' + (i.left === 1 ? '' : 's') + ', you will be signed out and will have to sign in again.</div>';
   }
+
+  /* ---------- Character creator: a full-body cultivator you design part by part (inspired by xianxia games and life sims). Drawn in vector, coloured by your theme unless you pick colours. ---------- */
+  var CHAR_LABEL = { masc: 'Masculine', neutral: 'Neutral', fem: 'Feminine', slim: 'Slim', average: 'Average', strong: 'Strong', broad: 'Broad',
+    oval: 'Oval', round: 'Round', sharp: 'Sharp', square: 'Square', almond: 'Almond', narrow: 'Narrow', upturned: 'Upturned',
+    soft: 'Soft', straight: 'Straight', thick: 'Thick', calm: 'Calm', smile: 'Smile', smirk: 'Smirk',
+    none: 'None', dot: 'Dot', flame: 'Flame', lotus: 'Lotus', bolt: 'Lightning',
+    short: 'Short', swept: 'Swept', spiky: 'Spiky', long: 'Long', ponytail: 'Ponytail', topknot: 'Topknot', buns: 'Twin buns', bob: 'Bob', braid: 'Braid', shaved: 'Shaved',
+    pin: 'Hairpin', guan: 'Crown', ribbon: 'Ribbon', band: 'Headband',
+    taoist: 'Taoist robe', hanfu: 'Hanfu', hunter: 'Hunter coat', armor: 'Armour', suit: 'Suit', shawl: 'Shawl', cloak: 'Cloak',
+    boots: 'Boots', sandals: 'Sandals', cloud: 'Cloud shoes', sword: 'Sword', staff: 'Staff', fan: 'Fan', orb: 'Spirit orb', mist: 'Mist', cosmic: 'Cosmos' };
+  var CHAR_TABS = [['body', 'Body'], ['face', 'Face'], ['hair', 'Hair'], ['clothes', 'Clothes'], ['pose', 'Pose'], ['aura', 'Aura'], ['import', 'Import']];
+  var _chid = 0;
+  function charGet() { return E.charClean(S.settings && S.settings.char); }
+  function charStore(c) { S.settings.char = E.charClean(c); }
+  function charSet(k, v) { var c = charGet(); c[k] = v; charStore(c); save(); render(); }
+  function charPalette() {
+    var t = E.themeById(look.id, look.custom);
+    return { b1: t.b1, b2: t.b2, main: E.mix(t.bg, t.b1, 0.42), dark: E.mix(t.bg, t.b1, 0.2), trim: t.b2 };
+  }
+  function shade(hex, amt) { return amt >= 0 ? E.mix(hex, '#ffffff', amt) : E.mix(hex, '#000000', -amt); }
+
+  var FACES = {
+    oval: 'M110 40C124 40 131 52 131 66C131 84 122 96 110 98C98 96 89 84 89 66C89 52 96 40 110 40z',
+    round: 'M110 41C126 41 133 54 133 68C133 85 123 95 110 96C97 95 87 85 87 68C87 54 94 41 110 41z',
+    sharp: 'M110 40C124 40 131 52 131 64C131 80 121 92 110 102C99 92 89 80 89 64C89 52 96 40 110 40z',
+    square: 'M110 41C125 41 132 50 132 64L131 82C130 92 122 97 110 97C98 97 90 92 89 82L88 64C88 50 95 41 110 41z'
+  };
+  function eyeSvg(c, cx, side, ink) {
+    var st = c.eyes, rx = 5.4, ry = st === 'round' ? 4.6 : st === 'narrow' ? 2.3 : st === 'upturned' ? 3 : 3.5, y = 68, iy = Math.min(ry, 3.5), ir = st === 'round' ? 3.9 : 3.3;
+    var lift = st === 'upturned' ? 3 : 0, o = side * (rx + 0.6);
+    return '<ellipse cx="' + cx + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '" fill="#F7F5F2"/>' +
+      '<ellipse class="ch-eye" cx="' + (cx + side * 0.4) + '" cy="' + y + '" rx="' + ir + '" ry="' + iy + '" fill="' + c.eyeColor + '"/><circle cx="' + (cx + side * 0.4) + '" cy="' + y + '" r="1.5" fill="#0d0a09"/><circle cx="' + (cx + side * 0.4 - 1) + '" cy="' + (y - 1.2) + '" r=".9" fill="#fff"/>' +
+      '<path d="M' + (cx - rx - 0.6) + ' ' + (y + 0.4) + 'Q' + cx + ' ' + (y - ry - 2.2) + ' ' + (cx + rx + 0.6) + ' ' + (y + 0.4) + '" fill="none" stroke="' + ink + '" stroke-width="1.9" stroke-linecap="round"/>' +
+      (st === 'upturned' ? '<path d="M' + (cx + o) + ' ' + (y + 0.2) + 'L' + (cx + o + side * 3.2) + ' ' + (y - lift) + '" stroke="' + ink + '" stroke-width="1.6" stroke-linecap="round"/>' : '') +
+      (c.frame === 'fem' ? '<path d="M' + (cx - rx) + ' ' + (y - ry - 0.6) + 'l' + (-side * 0) + ' -1.6M' + (cx + rx * 0.2) + ' ' + (y - ry - 1.3) + 'l0 -1.6" stroke="' + ink + '" stroke-width=".9" stroke-linecap="round"/>' : '');
+  }
+  function browSvg(c, ink) {
+    var w = c.brows === 'thick' ? 3.4 : 1.9, f = c.brows, y = f === 'sharp' ? 59 : 59.5;
+    var L = f === 'straight' ? 'M92 ' + y + 'L105 ' + y : f === 'sharp' ? 'M91 62L105 57' : f === 'thick' ? 'M92 60Q99 56 105 59' : 'M92 61Q99 56.500 105 59.500';
+    var R = f === 'straight' ? 'M115 ' + y + 'L128 ' + y : f === 'sharp' ? 'M129 62L115 57' : f === 'thick' ? 'M128 60Q121 56 115 59' : 'M128 61Q121 56.500 115 59.500';
+    return '<path d="' + L + 'M' + R.slice(1) + '" fill="none" stroke="' + ink + '" stroke-width="' + w + '" stroke-linecap="round"/>';
+  }
+  function mouthSvg(c) {
+    var d = { calm: 'M104.500 87Q110 88.600 115.500 87', smile: 'M103.500 86Q110 92 116.500 86', smirk: 'M104 87.500Q111 89.500 117 85', soft: 'M105 87Q110 90.600 115 87' }[c.mouth];
+    return '<path d="' + d + '" fill="none" stroke="#9A4A4A" stroke-width="1.9" stroke-linecap="round"/>' + (c.mouth === 'soft' ? '<path d="M107 88.200Q110 90 113 88.200" fill="#C9777A" opacity=".55"/>' : '');
+  }
+  function markSvg(m, col) {
+    if (m === 'dot') return '<circle cx="110" cy="50" r="2.3" fill="' + col + '"/>';
+    if (m === 'flame') return '<path d="M110 44c3 3 4.500 5 3 8-1 2.500-5 2.500-6 0-1-2.500 1-4 2-5.500 .6 1.600 1.600 1.600 1.600 .6 0-1.200-.4-2-.6-3.100z" fill="' + col + '"/>';
+    if (m === 'lotus') return '<path d="M110 45c-1.500 2.500-1.500 5 0 7.500 1.500-2.500 1.500-5 0-7.500zM105.500 48.500c2 .4 3.500 1.800 4.500 4-2.200.4-4-.6-4.500-4zM114.500 48.500c-2 .4-3.500 1.800-4.500 4 2.200.4 4-.6 4.500-4z" fill="' + col + '"/>';
+    if (m === 'bolt') return '<path d="M111.500 43l-4 6.500h3l-2 6 5-7.500h-3z" fill="' + col + '"/>';
+    return '';
+  }
+  /* hair is drawn in two layers: back (behind the body) and front (fringe and top) */
+  function hairBack(h, col, hi) {
+    var f = 'fill="' + col + '"';
+    if (h === 'long') return '<path class="ch-sw" ' + f + ' d="M88 50C78 92 82 150 88 196L132 196C138 150 142 92 132 50z"/><path d="M96 80C94 120 96 160 100 190" stroke="' + hi + '" stroke-width="1.400" fill="none" opacity=".5"/>';
+    if (h === 'ponytail') return '<path class="ch-sw" ' + f + ' d="M124 44C156 42 166 78 154 120C150 140 154 160 146 184C138 160 142 130 140 104C136 78 130 62 122 54z"/>';
+    if (h === 'topknot') return '<path class="ch-sw" ' + f + ' d="M90 52C82 96 86 140 92 178L100 150C96 120 96 90 98 60zM130 52C138 96 134 140 128 178L120 150C124 120 124 90 122 60z"/>';
+    if (h === 'bob') return '<path ' + f + ' d="M86 56C80 88 84 102 96 106L124 106C136 102 140 88 134 56z"/>';
+    if (h === 'braid') { var s = ''; for (var i = 0; i < 9; i++) s += '<ellipse ' + f + ' cx="' + (134 + Math.sin(i * 1.3) * 3 + i * 1.6) + '" cy="' + (88 + i * 12.500) + '" rx="6" ry="7.500"/>'; return '<g class="ch-sw">' + s + '<path d="M136 90C142 120 146 150 148 190" stroke="' + hi + '" stroke-width="1.200" fill="none" opacity=".45"/></g>'; }
+    if (h === 'buns') return '<circle ' + f + ' cx="90" cy="38" r="9.500"/><circle ' + f + ' cx="130" cy="38" r="9.500"/>';
+    return '';
+  }
+  function hairFront(h, col, hi) {
+    var f = 'fill="' + col + '"', cap = 'M87 66C84 42 98 31 110 31C122 31 136 42 133 66C130 52 124 47 116 47C110 52 100 52 94 47C90 51 88 58 87 66z';
+    var shine = '<path d="M98 40Q108 34 120 38" stroke="' + hi + '" stroke-width="1.800" fill="none" opacity=".55" stroke-linecap="round"/>';
+    if (h === 'shaved') return '<path d="M89 56C90 42 100 36 110 36C120 36 130 42 131 56C124 46 96 46 89 56z" fill="' + col + '" opacity=".28"/>';
+    if (h === 'short') return '<path ' + f + ' d="' + cap + '"/>' + shine;
+    if (h === 'swept') return '<path ' + f + ' d="M86 66C82 40 104 28 126 34C136 38 137 54 134 68C132 54 127 46 117 44C106 50 96 52 89 60z"/>' + shine;
+    if (h === 'spiky') return '<path ' + f + ' d="M86 64L82 42L93 47L95 28L105 40L112 24L119 40L129 30L128 46L138 43L134 64C129 52 123 49 115 50C107 55 99 53 93 49C90 53 88 58 86 64z"/>';
+    if (h === 'long') return '<path ' + f + ' d="' + cap + '"/>' + shine + '<path ' + f + ' d="M88 62C84 84 86 112 82 142L92 140C95 112 95 86 94 64zM132 62C136 84 134 112 138 142L128 140C125 112 125 86 126 64z"/>';
+    if (h === 'ponytail') return '<path ' + f + ' d="' + cap + '"/>' + shine + '<circle cx="124" cy="46" r="3.200" fill="#C9A24A"/>';
+    if (h === 'topknot') return '<path ' + f + ' d="M89 62C86 44 98 36 110 36C122 36 134 44 131 62C128 50 122 46 114 46C108 50 100 50 94 46C91 50 89 56 89 62z"/><ellipse ' + f + ' cx="110" cy="29" rx="9.500" ry="8.500"/><path d="M103 27Q110 22 117 27" stroke="' + hi + '" stroke-width="1.500" fill="none" opacity=".5"/>' +
+      '<path ' + f + ' d="M90 60C86 90 88 122 84 156L94 152C97 122 96 92 96 62zM130 60C134 90 132 122 136 156L126 152C123 122 124 92 124 62z"/>';
+    if (h === 'buns') return '<path ' + f + ' d="' + cap + '"/>' + shine;
+    if (h === 'bob') return '<path ' + f + ' d="' + cap + '"/>' + shine + '<path ' + f + ' d="M87 60C82 80 84 98 94 104L98 94C94 86 94 74 94 62zM133 60C138 80 136 98 126 104L122 94C126 86 126 74 126 62z"/>';
+    if (h === 'braid') return '<path ' + f + ' d="' + cap + '"/>' + shine;
+    return '';
+  }
+  function hairAccSvg(c, trim, acc) {
+    var a = c.hairAcc, h = c.hair;
+    if (a === 'pin') return '<g><path d="M92 26L130 38" stroke="' + trim + '" stroke-width="2.600" stroke-linecap="round"/><circle cx="130" cy="38" r="3" fill="' + acc + '"/></g>';
+    if (a === 'guan') return h === 'topknot' ? '<rect x="102" y="26" width="16" height="8" rx="2.500" fill="' + trim + '"/><circle cx="110" cy="30" r="2.300" fill="' + acc + '"/><path d="M96 31H124" stroke="' + trim + '" stroke-width="2" stroke-linecap="round"/>' :
+      '<path d="M91 47Q110 34 129 47" fill="none" stroke="' + trim + '" stroke-width="3.200" stroke-linecap="round"/><circle cx="110" cy="40.500" r="3" fill="' + acc + '"/>';
+    if (a === 'ribbon') return '<g><path d="M128 40L140 32L138 46zM128 40L118 30L117 44z" fill="' + trim + '"/><circle cx="128" cy="40" r="3" fill="' + acc + '"/><path class="ch-sw" d="M128 42C132 60 136 70 134 84M127 42C126 58 128 70 124 82" stroke="' + trim + '" stroke-width="2.200" fill="none" stroke-linecap="round"/></g>';
+    if (a === 'band') return '<path d="M88 50Q110 42 132 50" fill="none" stroke="' + trim + '" stroke-width="4.200" stroke-linecap="round"/><circle cx="110" cy="45.500" r="2.400" fill="' + acc + '"/>';
+    return '';
+  }
+  function auraBack(c, P, tier, id) {
+    var col = c.auraColor || P.b1, col2 = c.auraColor ? shade(c.auraColor, .35) : P.b2, a = c.aura, s = '';
+    s += '<ellipse class="ch-aura" cx="110" cy="230" rx="104" ry="176" fill="url(#' + id + 'g)"/>';
+    if (tier >= 2) s += '<circle class="ch-halo" cx="110" cy="68" r="46" fill="none" stroke="' + col2 + '" stroke-width="1.400" opacity=".7"/><circle cx="110" cy="68" r="52" fill="none" stroke="' + col + '" stroke-width=".8" stroke-dasharray="2 6" opacity=".6"/>';
+    if (a === 'mist') s += '<g class="ch-mist" fill="' + col2 + '"><ellipse cx="70" cy="360" rx="48" ry="9" opacity=".28"/><ellipse cx="150" cy="352" rx="52" ry="10" opacity=".24"/><ellipse cx="110" cy="376" rx="70" ry="9" opacity=".32"/><ellipse cx="60" cy="250" rx="30" ry="6" opacity=".14"/><ellipse cx="164" cy="210" rx="26" ry="6" opacity=".14"/></g>';
+    if (a === 'flame') { var fl = ''; [[56, 372, 1], [80, 382, .8], [110, 388, 1.2], [142, 382, .85], [166, 372, 1.05], [36, 344, .7], [186, 340, .75]].forEach(function (p, i) { var k = p[2]; fl += '<path class="ch-fl" style="animation-delay:' + (i * .23) + 's;transform-origin:' + p[0] + 'px ' + p[1] + 'px" d="M' + p[0] + ' ' + p[1] + 'c' + (-12 * k) + ' ' + (-14 * k) + ' ' + (4 * k) + ' ' + (-26 * k) + ' ' + (-2 * k) + ' ' + (-48 * k) + ' ' + (16 * k) + ' ' + (12 * k) + ' ' + (24 * k) + ' ' + (30 * k) + ' ' + (16 * k) + ' ' + (48 * k) + 'c' + (-3 * k) + ' ' + (6 * k) + ' ' + (-11 * k) + ' ' + (6 * k) + ' ' + (-14 * k) + ' 0z" fill="' + (i % 2 ? col2 : col) + '" opacity=".6"/>'; }); s += fl; }
+    if (a === 'bolt') s += '<g class="ch-bolt" fill="none" stroke="' + col2 + '" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="M40 110L56 160L44 170L64 230L50 240L70 300"/><path class="b2" d="M182 90L166 150L178 160L158 224L172 232L152 300"/><path class="b3" d="M84 40L92 70L82 78L96 110"/></g>';
+    if (a === 'lotus') { var pt = ''; for (var i = 0; i < 9; i++) { var an = -80 + i * 20; pt += '<ellipse cx="110" cy="372" rx="9" ry="30" fill="' + (i % 2 ? col : col2) + '" opacity=".5" transform="rotate(' + an + ' 110 386)"/>'; } s += '<g class="ch-lotus">' + pt + '</g><ellipse cx="110" cy="390" rx="62" ry="7" fill="none" stroke="' + col2 + '" stroke-width="1.200" opacity=".8"/>'; }
+    if (a === 'cosmic') s += '<g class="ch-cosmic"><ellipse cx="110" cy="228" rx="92" ry="30" fill="none" stroke="' + col2 + '" stroke-width="1" opacity=".7" transform="rotate(-24 110 228)"/><ellipse cx="110" cy="228" rx="100" ry="34" fill="none" stroke="' + col + '" stroke-width="1" opacity=".5" transform="rotate(26 110 228)"/></g><g class="ch-stars" fill="' + col2 + '"><circle cx="40" cy="120" r="1.800"/><circle cx="182" cy="150" r="1.600"/><circle cx="60" cy="290" r="1.400"/><circle cx="172" cy="300" r="1.800"/><circle cx="96" cy="14" r="1.400"/><circle cx="150" cy="40" r="1.600"/></g>';
+    if (tier >= 1 && a !== 'none') s += '<circle class="ch-ring" cx="110" cy="230" r="118" fill="none" stroke="' + col2 + '" stroke-width=".9" stroke-dasharray="3 10" opacity=".7"/>';
+    return s;
+  }
+  function charSvg(c, level, opt) {
+    opt = opt || {}; c = E.charClean(c); c.skin = c.skin || E.CHAR_COLORS.skin[1]; c.hairColor = c.hairColor || E.CHAR_COLORS.hairColor[0]; c.eyeColor = c.eyeColor || E.CHAR_COLORS.eyeColor[1]; var id = 'c' + (++_chid), tier = E.charTier(level), P = charPalette();
+    var main = c.top || P.main, trim = c.trim || P.trim, acc = c.auraColor || P.b2, ink = '#1A1210', dk = shade(main, -.32), lt = shade(main, .22), skin = c.skin, skinD = shade(skin, -.14);
+    var bf = { slim: .9, average: 1, strong: 1.1, broad: 1.2 }[c.build], bw = { slim: .88, average: 1, strong: 1.08, broad: 1.18 }[c.build];
+    var sh = { masc: 38, neutral: 34, fem: 30 }[c.frame] * bf, wa = { masc: 24, neutral: 20, fem: 16.500 }[c.frame] * bw, hp = { masc: 25, neutral: 26, fem: 31 }[c.frame] * bw, ch = (sh + wa) / 2 + (c.frame === 'fem' ? 3 : 1);
+    var X = function (n) { return +(110 + n).toFixed(1); }, hc = c.hairColor, hi = shade(hc, .45), sc = 0.93 + c.height / 100 * 0.14;
+    var o = c.outfit, robe = o === 'taoist' || o === 'hanfu', wy = o === 'hanfu' ? 172 : 200, flare = o === 'hanfu' ? 34 : 16, slv = o === 'hanfu' ? 240 : 262;
+    var vb = opt.crop === 'head' ? '64 22 92 92' : '0 0 220 420';
+    var s = '<svg class="char' + (opt.cls ? ' ' + opt.cls : '') + '" viewBox="' + vb + '" role="img" aria-label="' + esc(opt.label || 'Your character') + '" data-tier="' + tier + '" data-outfit="' + o + '">' +
+      '<defs><radialGradient id="' + id + 'g" cx="50%" cy="55%" r="55%"><stop offset="0" stop-color="' + (c.auraColor || P.b1) + '" stop-opacity=".5"/><stop offset="1" stop-color="' + (c.auraColor || P.b1) + '" stop-opacity="0"/></radialGradient></defs>';
+    if (opt.crop !== 'head') s += auraBack(c, P, tier, id) + '<ellipse cx="110" cy="393" rx="52" ry="6" fill="#000" opacity=".35"/>';
+    s += '<g class="ch-fig" style="transform-origin:110px 392px" transform="translate(110 392) scale(' + sc.toFixed(3) + ') translate(-110 -392)"><g class="ch-body">';
+    /* behind the body */
+    if (c.weapon === 'sword') s += '<g><path d="M' + X(sh + 6) + ' 84L' + X(-sh - 4) + ' 300" stroke="' + shade(dk, -.2) + '" stroke-width="7" stroke-linecap="round"/><path d="M' + X(sh + 3) + ' 92L' + X(sh + 9) + ' 74" stroke="' + trim + '" stroke-width="7" stroke-linecap="round"/><circle cx="' + X(sh + 10) + '" cy="72" r="3.600" fill="' + acc + '"/><path class="ch-sw" d="M' + X(sh + 10) + ' 76C' + X(sh + 14) + ' 92 ' + X(sh + 8) + ' 104 ' + X(sh + 12) + ' 120" stroke="#C0392B" stroke-width="2" fill="none" stroke-linecap="round"/></g>';
+    if (c.outer === 'cloak') s += '<path class="ch-sw" d="M' + X(-sh + 2) + ' 112Q110 102 ' + X(sh - 2) + ' 112L' + X(sh + 38) + ' 372Q110 388 ' + X(-sh - 38) + ' 372z" fill="' + dk + '" stroke="' + trim + '" stroke-width="1.400"/>';
+    s += hairBack(c.hair, hc, hi);
+    /* skin underlayer */
+    s += '<rect x="102" y="90" width="16" height="30" rx="5" fill="' + skinD + '"/>';
+    s += '<path d="M' + X(-sh) + ' 120Q' + X(-sh) + ' 111 ' + X(-sh + 12) + ' 110L' + X(sh - 12) + ' 110Q' + X(sh) + ' 111 ' + X(sh) + ' 120L' + X(ch) + ' 150L' + X(wa) + ' 200L' + X(hp) + ' 238L' + X(-hp) + ' 238L' + X(-wa) + ' 200L' + X(-ch) + ' 150z" fill="' + skin + '"/>';
+    s += '<path d="M' + X(-hp + 3) + ' 236L' + X(-4) + ' 236L' + X(-8.500) + ' 384L' + X(-hp + 11) + ' 384z" fill="' + skin + '"/><path d="M' + X(hp - 3) + ' 236L' + X(4) + ' 236L' + X(8.500) + ' 384L' + X(hp - 11) + ' 384z" fill="' + skin + '"/>';
+    /* shoes */
+    var fx = Math.max(10, hp * .5);
+    [-1, 1].forEach(function (sg) {
+      var x = X(sg * fx);
+      if (c.shoes === 'boots') s += '<path d="M' + (x - 9) + ' 346L' + (x + 9) + ' 346L' + (x + 10) + ' 386Q' + (x + 18) + ' 388 ' + (x + sg * 18) + ' 394L' + (x - 12) + ' 394L' + (x - 10) + ' 346z" fill="' + shade(dk, -.2) + '" stroke="' + trim + '" stroke-width="1"/><path d="M' + (x - 10) + ' 352H' + (x + 10) + '" stroke="' + trim + '" stroke-width="2"/>';
+      else if (c.shoes === 'sandals') s += '<ellipse cx="' + (x + sg * 3) + '" cy="391" rx="13" ry="3.600" fill="' + shade(skin, -.05) + '"/><path d="M' + (x - 7) + ' 384L' + (x + 7) + ' 384M' + (x - 6) + ' 376L' + (x + 6) + ' 388" stroke="' + trim + '" stroke-width="2" fill="none" stroke-linecap="round"/><ellipse cx="' + (x + sg * 3) + '" cy="394" rx="14" ry="2.500" fill="' + dk + '"/>';
+      else s += '<path d="M' + (x - 11) + ' 378Q' + (x - 11) + ' 392 ' + (x + 4) + ' 392Q' + (x + sg * 16) + ' 392 ' + (x + sg * 22) + ' 380Q' + (x + sg * 14) + ' 386 ' + (x + sg * 8) + ' 382L' + (x + 11) + ' 378z" fill="' + dk + '" stroke="' + trim + '" stroke-width="1.300"/><path d="M' + (x - 4) + ' 388Q' + x + ' 384 ' + (x + 6) + ' 388" stroke="' + trim + '" stroke-width="1.200" fill="none"/>';
+    });
+    /* clothing */
+    var armT = function (sg, longSleeve) {
+      var x0 = sg * (sh - 3), x1 = sg * (sh + 9), x2 = sg * (sh + 7), x3 = sg * (sh - 5);
+      return '<path d="M' + X(x0) + ' 114L' + X(x1) + ' 124L' + X(x2) + ' 216L' + X(x3) + ' 216z" fill="' + (longSleeve ? main : skin) + '" stroke="' + (longSleeve ? trim : 'none') + '" stroke-width="1"/>' +
+        '<path d="M' + X(x3 - 1) + ' 208L' + X(x2 + 1) + ' 208L' + X(x2 + 1) + ' 220L' + X(x3 - 1) + ' 220z" fill="' + trim + '"/><ellipse cx="' + X(sg * (sh + 1)) + '" cy="228" rx="6.500" ry="9" fill="' + skin + '"/>';
+    };
+    if (robe) {
+      var bot = 372, hw = hp + flare;
+      s += '<path d="M' + X(-sh + 2) + ' 116Q110 104 ' + X(sh - 2) + ' 116L' + X(ch) + ' 150L' + X(wa) + ' ' + wy + 'L' + X(hw) + ' ' + bot + 'Q110 384 ' + X(-hw) + ' ' + bot + 'L' + X(-wa) + ' ' + wy + 'L' + X(-ch) + ' 150z" fill="' + main + '" stroke="' + trim + '" stroke-width="1.300"/>';
+      s += '<path d="M' + X(-wa - 2) + ' ' + (wy + 14) + 'L' + X(-hw + 8) + ' ' + (bot - 4) + 'M' + X(-6) + ' ' + (wy + 14) + 'L' + X(-12) + ' ' + (bot - 2) + 'M' + X(8) + ' ' + (wy + 14) + 'L' + X(14) + ' ' + (bot - 2) + 'M' + X(wa + 2) + ' ' + (wy + 14) + 'L' + X(hw - 8) + ' ' + (bot - 4) + '" stroke="' + dk + '" stroke-width="1.200" opacity=".6" fill="none"/>';
+      s += '<path d="M' + X(-hw) + ' ' + bot + 'Q110 384 ' + X(hw) + ' ' + bot + '" fill="none" stroke="' + trim + '" stroke-width="3"/>';
+      s += '<path d="M104 108L110 128L116 108z" fill="#EDEDF2"/><path d="M' + X(-12) + ' 108L' + X(5) + ' ' + (wy - 6) + 'M' + X(12) + ' 108L' + X(-4) + ' ' + (wy - 8) + '" stroke="' + trim + '" stroke-width="4.200" stroke-linecap="round" fill="none"/>';
+      s += '<path d="M' + X(-wa - 3) + ' ' + (wy - 2) + 'L' + X(wa + 3) + ' ' + (wy - 2) + 'L' + X(wa + 4) + ' ' + (wy + (o === 'hanfu' ? 10 : 14)) + 'L' + X(-wa - 4) + ' ' + (wy + (o === 'hanfu' ? 10 : 14)) + 'z" fill="' + trim + '"/><circle cx="' + X(0) + '" cy="' + (wy + 6) + '" r="4.200" fill="' + acc + '"/>' +
+        '<path class="ch-sw" d="M' + X(3) + ' ' + (wy + 10) + 'C' + X(6) + ' ' + (wy + 40) + ' ' + X(2) + ' ' + (wy + 60) + ' ' + X(8) + ' ' + (wy + 84) + 'M' + X(-2) + ' ' + (wy + 10) + 'C' + X(-8) + ' ' + (wy + 36) + ' ' + X(-4) + ' ' + (wy + 56) + ' ' + X(-12) + ' ' + (wy + 78) + '" stroke="' + trim + '" stroke-width="2.600" fill="none" stroke-linecap="round"/>';
+      [-1, 1].forEach(function (sg) {
+        s += '<g class="ch-sleeve ' + (sg < 0 ? 'l' : 'r') + '" style="transform-origin:' + X(sg * sh) + 'px 118px"><path d="M' + X(sg * (sh - 2)) + ' 114Q' + X(sg * (sh + 16)) + ' 118 ' + X(sg * (sh + 20)) + ' 152L' + X(sg * (sh + 36)) + ' ' + slv + 'Q' + X(sg * (sh + 22)) + ' ' + (slv + 16) + ' ' + X(sg * (sh + 6)) + ' ' + (slv + 4) + 'L' + X(sg * (sh - 2)) + ' 206Q' + X(sg * (sh - 4)) + ' 160 ' + X(sg * (sh - 10)) + ' 130z" fill="' + main + '" stroke="' + trim + '" stroke-width="1.300"/><path d="M' + X(sg * (sh + 36)) + ' ' + slv + 'Q' + X(sg * (sh + 22)) + ' ' + (slv + 16) + ' ' + X(sg * (sh + 6)) + ' ' + (slv + 4) + '" fill="none" stroke="' + trim + '" stroke-width="4" stroke-linecap="round"/></g>';
+      });
+    } else if (o === 'hunter') {
+      s += '<path d="M' + X(-hp + 1) + ' 232L' + X(-2) + ' 232L' + X(-7) + ' 372L' + X(-hp + 9) + ' 372z" fill="' + shade(dk, -.25) + '"/><path d="M' + X(hp - 1) + ' 232L' + X(2) + ' 232L' + X(7) + ' 372L' + X(hp - 9) + ' 372z" fill="' + shade(dk, -.25) + '"/>';
+      s += '<path d="M' + X(-sh + 2) + ' 115Q110 104 ' + X(sh - 2) + ' 115L' + X(ch) + ' 150L' + X(wa) + ' 200L' + X(hp) + ' 238L' + X(-hp) + ' 238L' + X(-wa) + ' 200L' + X(-ch) + ' 150z" fill="' + shade(dk, -.1) + '"/>' + '<path d="M' + X(-sh + 2) + ' 115L' + X(-ch - 1) + ' 150L' + X(-wa - 1) + ' 200L' + X(-hp - 6) + ' 306L' + X(-6) + ' 306L' + X(-6) + ' 200L' + X(-8) + ' 120z" fill="' + main + '" stroke="' + trim + '" stroke-width="1.200"/><path d="M' + X(sh - 2) + ' 115L' + X(ch + 1) + ' 150L' + X(wa + 1) + ' 200L' + X(hp + 6) + ' 306L' + X(6) + ' 306L' + X(6) + ' 200L' + X(8) + ' 120z" fill="' + main + '" stroke="' + trim + '" stroke-width="1.200"/>';
+      s += '<path d="M' + X(-wa - 3) + ' 198h' + (2 * wa + 6) + 'v8h-' + (2 * wa + 6) + 'z" fill="' + trim + '"/><path d="M104 108L110 124L116 108" fill="none" stroke="' + trim + '" stroke-width="3"/>' + armT(-1, true) + armT(1, true);
+    } else if (o === 'armor') {
+      s += '<path d="M' + X(-hp + 1) + ' 232L' + X(-2) + ' 232L' + X(-7) + ' 372L' + X(-hp + 9) + ' 372z" fill="' + dk + '"/><path d="M' + X(hp - 1) + ' 232L' + X(2) + ' 232L' + X(7) + ' 372L' + X(hp - 9) + ' 372z" fill="' + dk + '"/>';
+      s += armT(-1, true) + armT(1, true);
+      s += '<path d="M' + X(-sh + 2) + ' 115Q110 104 ' + X(sh - 2) + ' 115L' + X(ch) + ' 150L' + X(wa) + ' 200L' + X(-wa) + ' 200L' + X(-ch) + ' 150z" fill="' + main + '" stroke="' + trim + '" stroke-width="1.600"/><path d="M' + X(-ch + 4) + ' 150Q110 160 ' + X(ch - 4) + ' 150M' + X(-wa) + ' 176Q110 184 ' + X(wa) + ' 176M110 120V200" fill="none" stroke="' + trim + '" stroke-width="1.400"/>';
+      for (var i = 0; i < 5; i++) s += '<path d="M' + X(-hp - 2 + i * (hp * 2 + 4) / 5) + ' 200L' + X(-hp - 6 + i * (hp * 2 + 12) / 5) + ' 296L' + X(-hp - 6 + (i + 1) * (hp * 2 + 12) / 5) + ' 296L' + X(-hp - 2 + (i + 1) * (hp * 2 + 4) / 5) + ' 200z" fill="' + (i % 2 ? lt : main) + '" stroke="' + trim + '" stroke-width="1"/>';
+      s += '<ellipse cx="' + X(-sh - 2) + '" cy="122" rx="17" ry="11" fill="' + main + '" stroke="' + trim + '" stroke-width="1.800"/><ellipse cx="' + X(sh + 2) + '" cy="122" rx="17" ry="11" fill="' + main + '" stroke="' + trim + '" stroke-width="1.800"/>';
+    } else { /* suit */
+      s += '<path d="M' + X(-hp + 1) + ' 232L' + X(-2) + ' 232L' + X(-7) + ' 376L' + X(-hp + 9) + ' 376z" fill="' + dk + '"/><path d="M' + X(hp - 1) + ' 232L' + X(2) + ' 232L' + X(7) + ' 376L' + X(hp - 9) + ' 376z" fill="' + dk + '"/>' + armT(-1, true) + armT(1, true);
+      s += '<path d="M' + X(-sh + 2) + ' 115Q110 104 ' + X(sh - 2) + ' 115L' + X(ch) + ' 150L' + X(wa) + ' 200L' + X(hp) + ' 252L' + X(-hp) + ' 252L' + X(-wa) + ' 200L' + X(-ch) + ' 150z" fill="' + main + '" stroke="' + trim + '" stroke-width="1.200"/><path d="M99 108L110 190L121 108z" fill="#F2F2F5"/><path d="M110 118L106 126L110 168L114 126z" fill="' + trim + '"/><path d="M99 108L110 190M121 108L110 190" stroke="' + dk + '" stroke-width="1.400" fill="none"/>';
+    }
+    if (c.outer === 'shawl') s += '<path d="M' + X(-sh - 6) + ' 118Q110 98 ' + X(sh + 6) + ' 118L' + X(sh - 8) + ' 156Q110 140 ' + X(-sh + 8) + ' 156z" fill="' + lt + '" stroke="' + trim + '" stroke-width="1.400" opacity=".95"/><path d="M' + X(-sh + 8) + ' 156Q110 140 ' + X(sh - 8) + ' 156" fill="none" stroke="' + trim + '" stroke-width="2.400" stroke-dasharray="1.500 3"/>';
+    if (c.outer === 'cloak') s += '<circle cx="110" cy="116" r="4.500" fill="' + trim + '"/><circle cx="110" cy="116" r="2" fill="' + acc + '"/>';
+    /* head */
+    s += '<ellipse cx="89" cy="68" rx="3.400" ry="5.500" fill="' + skinD + '"/><ellipse cx="131" cy="68" rx="3.400" ry="5.500" fill="' + skinD + '"/>';
+    s += '<path d="' + FACES[c.face] + '" fill="' + skin + '"/><path d="M96 92Q110 100 124 92Q122 97 110 98Q98 97 96 92z" fill="' + skinD + '" opacity=".35"/>';
+    s += '<ellipse cx="97" cy="78" rx="5" ry="2.600" fill="#E8798A" opacity=".16"/><ellipse cx="123" cy="78" rx="5" ry="2.600" fill="#E8798A" opacity=".16"/>';
+    s += eyeSvg(c, 99, -1, ink) + eyeSvg(c, 121, 1, ink) + browSvg(c, shade(hc, -.15)) + '<path d="M109 75Q111 79 113.500 77" fill="none" stroke="' + skinD + '" stroke-width="1.500" stroke-linecap="round"/>' + mouthSvg(c) + markSvg(c.mark, acc);
+    s += hairFront(c.hair, hc, hi) + hairAccSvg(c, trim, acc);
+    /* held things and the floating orb */
+    var hx = X(sh + (robe ? 24 : 8));
+    if (c.weapon === 'staff') s += '<path d="M' + hx + ' 46L' + hx + ' 392" stroke="' + shade(trim, -.25) + '" stroke-width="4.500" stroke-linecap="round"/><circle cx="' + hx + '" cy="44" r="8" fill="none" stroke="' + trim + '" stroke-width="3"/><circle class="ch-orbf" cx="' + hx + '" cy="44" r="4" fill="' + acc + '"/><ellipse cx="' + hx + '" cy="' + (robe ? 262 : 234) + '" rx="6.500" ry="8" fill="' + skin + '"/>';
+    if (c.weapon === 'fan') s += '<g transform="translate(' + hx + ' ' + (robe ? 258 : 236) + ') rotate(-28)"><path d="M0 0L-26 -34A44 44 0 0 1 26 -34z" fill="' + lt + '" stroke="' + trim + '" stroke-width="1.600"/><path d="M0 0L-14 -38M0 0L0 -41M0 0L14 -38" stroke="' + trim + '" stroke-width="1"/><ellipse cx="0" cy="2" rx="6" ry="7.500" fill="' + skin + '"/></g>';
+    if (c.weapon === 'orb') s += '<g class="ch-orbf"><circle cx="' + hx + '" cy="' + (robe ? 238 : 214) + '" r="18" fill="' + acc + '" opacity=".22"/><circle cx="' + hx + '" cy="' + (robe ? 238 : 214) + '" r="10.500" fill="' + acc + '" opacity=".9"/><circle cx="' + (+hx - 3) + '" cy="' + (robe ? 235 : 211) + '" r="3.400" fill="#fff" opacity=".8"/><ellipse cx="' + hx + '" cy="' + (robe ? 238 : 214) + '" rx="17" ry="5" fill="none" stroke="' + trim + '" stroke-width="1.200" transform="rotate(-20 ' + hx + ' ' + (robe ? 238 : 214) + ')"/></g>';
+    return s + '</g></g></svg>';
+  }
+  function faceKey() { return 'ascension-face:' + acct.id; }
+  function miniChar() { try { var f = localStorage.getItem(faceKey()); if (f) return '<img class="char-face" alt="You" src="' + f + '">'; } catch (e) {} return charSvg(charGet(), LG().level.L, { cls: 'mini', label: 'You', crop: 'head' }); }
+
+  /* ----- editor ----- */
+  function pickRow(key) {
+    var c = charGet();
+    return '<div class="pick">' + E.CHAR_OPTS[key].map(function (v) {
+      return '<button class="opt" data-act="char-set" data-k="' + key + '" data-v="' + v + '" aria-pressed="' + (c[key] === v) + '">' + esc(CHAR_LABEL[v] || v) + '</button>';
+    }).join('') + '</div>';
+  }
+  function colorRow(key, canTheme) {
+    var c = charGet(), P = charPalette(), list = E.CHAR_COLORS[key] || [], cur = c[key];
+    var shown = cur || ({ top: P.main, trim: P.trim, auraColor: P.b1 })[key] || list[1] || '#888888';
+    return '<div class="pick">' + list.map(function (v) {
+      return '<button class="opt sw" data-act="char-set" data-k="' + key + '" data-v="' + v + '" style="--c:' + v + '" aria-label="' + v + '" aria-pressed="' + (cur.toLowerCase() === v.toLowerCase()) + '"></button>';
+    }).join('') + '<label class="opt sw custom" title="Pick any colour"><input type="color" data-char-color="' + key + '" value="' + shown + '" aria-label="Custom colour"></label>' +
+      (canTheme ? '<button class="opt" data-act="char-set" data-k="' + key + '" data-v="" aria-pressed="' + (!cur) + '">' + (key === 'auraColor' ? 'Match theme' : 'Original') + '</button>' : '') + '</div>';
+  }
+  function chSec(label, html) { return '<div class="pk-l">' + label + '</div>' + html; }
+  function charTabHtml() {
+    var c = charGet(), t = ui.ctab || 'body', own = c.model === 'custom' && C3.custom;
+    var keep = '<div class="small muted">Your imported character keeps its own look. Pick Seed or Aria in Body to recolour a built-in character.</div>';
+    if (t === 'body') return chSec('Character', pickRow('model')) + (own ? keep : chSec('Height', '<input type="range" min="0" max="100" value="' + c.height + '" data-char-range="height" aria-label="Height">') + chSec('Build', pickRow('build')) + chSec('Skin tone', colorRow('skin', true)));
+    if (own && t !== 'pose' && t !== 'aura' && t !== 'import') return keep;
+    if (t === 'face') return chSec('Eye colour', colorRow('eyeColor', true)) + '<div class="small muted">Eyes blink and the head sways gently when animation is on.</div>';
+    if (t === 'hair') return chSec('Hair colour', colorRow('hairColor', true));
+    if (t === 'clothes') return chSec('Top', colorRow('top', true)) + (c.model === 'aria' ? chSec('Bottoms', colorRow('bottomColor', true)) + chSec('Shoes', colorRow('shoeColor', true)) : '<div class="small muted">Seed’s trousers and gear keep their own design.</div>');
+    if (t === 'pose') return chSec('Stance', pickRow('pose'));
+    if (t === 'import') return importTab();
+    return chSec('Qi aura', pickRow('aura')) + chSec('Aura colour', colorRow('auraColor', true));
+  }
+  function subChar() {
+    var c = charGet(), li = LG().level, bal = {}; try { bal = E.balanceAt(LG(), S.areas, today()); } catch (e) {}
+    var cls = E.charClass(bal), name = acct.guest ? (S.settings.name || 'Hunter') : acct.handle, tier = E.charTier(li.L), nextAt = (tier + 1) * 10;
+    var tabs = '<div class="seg tabs" role="group" aria-label="Character parts">' + CHAR_TABS.map(function (x) { return '<button data-act="ctab" data-v="' + x[0] + '" aria-pressed="' + ((ui.ctab || 'body') === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div>';
+    return '<div class="cols"><div class="stack"><section class="panel char-win"><span class="sys-tag">[ System ] · Status window</span>' +
+      '<div class="char-stage" id="char-stage"><div class="stage3d" id="stage3d">' + (C3.failed ? charSvg(c, li.L, { cls: 'big', label: 'Your character' }) : '') + '</div></div><div class="small muted" style="text-align:center">Drag the character to turn around.</div>' +
+      '<div class="char-name"><b>' + esc(name) + '</b><span class="small muted">' + esc(c.title || cls) + '</span></div>' +
+      '<div class="row" style="justify-content:center"><span class="tag">Level ' + li.L + '</span><span class="tag">' + esc(li.rank) + '</span><span class="tag hot">' + esc(cls) + '</span></div>' +
+      '<div class="small muted" style="text-align:center">' + (tier >= 4 ? 'Your aura is at its highest form.' : 'Your halo and aura grow stronger at level ' + nextAt + '.') + ' Your class comes from your strongest pillar.</div></section></div>' +
+      '<div class="stack"><section class="panel"><h3>Design your character</h3><div class="small muted">Saves instantly and follows your account to every device. Colours left on “Original” keep the model’s own look.</div>' + tabs +
+      '<label class="f">Title under your name (optional)<input type="text" id="ch-title" maxlength="24" value="' + esc(c.title) + '" placeholder="' + esc(cls) + '" data-char-title></label>' +
+      '<div class="char-tab">' + charTabHtml() + '</div>' +
+      '<div class="row"><button class="tiny" data-act="char-random">Surprise me</button><button class="tiny ghost" data-act="char-reset">Start over</button></div></section></div></div>';
+  }
+  function charRandom() {
+    var r = function (l) { return l[Math.floor(Math.random() * l.length)]; }, c = {};
+    Object.keys(E.CHAR_OPTS).forEach(function (k) { c[k] = r(E.CHAR_OPTS[k]); });
+    Object.keys(E.CHAR_COLORS).forEach(function (k) { c[k] = (k === 'top' || k === 'trim') && Math.random() < .35 ? '' : r(E.CHAR_COLORS[k]); });
+    c.model = r(['seed', 'aria']); c.height = 20 + Math.floor(Math.random() * 60); c.auraColor = ''; c.title = charGet().title; charStore(c); save(); render();
+  }
+  function charLive() { if (C3.st) c3Sync(); else if (C3.failed) { var st = document.getElementById('stage3d'); if (st) st.innerHTML = charSvg(charGet(), LG().level.L, { cls: 'big', label: 'Your character' }); } }
+  document.addEventListener('input', function (e) {
+    var t = e.target; if (!t || !t.hasAttribute) return;
+    if (t.hasAttribute('data-char-title')) { var c = charGet(); c.title = t.value; charStore(c); save(); return; }
+    var k = t.getAttribute('data-char-color'), rg = t.getAttribute('data-char-range');
+    if (k) { var c2 = charGet(); c2[k] = t.value; charStore(c2); charLive(); }
+    else if (rg) { var c3 = charGet(); c3[rg] = +t.value; charStore(c3); charLive(); }
+  });
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (t && t.hasAttribute && (t.hasAttribute('data-char-color') || t.hasAttribute('data-char-range'))) { save(); render(); }
+  });
+
+  /* ---------- 3D character stage: a real rigged anime model, lit with your theme colours. Loads only when the Character screen opens. ---------- */
+  var C3 = { st: null, wrap: null, starting: false, failed: false, err: '', script: null, loaded: '', custom: false, face: 0, msg: '' };
+  Object.assign(CHAR_LABEL, { seed: 'Seed', aria: 'Aria', custom: 'My import', relaxed: 'Relaxed', ready: 'Hands together', hips: 'Hands on hips', crossed: 'Arms crossed' });
+  var IDB_NAME = 'ascension-vrm';
+  function idb() {
+    return new Promise(function (ok, bad) {
+      if (!window.indexedDB) { bad(new Error('no storage')); return; }
+      var r = indexedDB.open(IDB_NAME, 1); r.onupgradeneeded = function () { r.result.createObjectStore('files'); };
+      r.onsuccess = function () { ok(r.result); }; r.onerror = function () { bad(r.error); };
+    });
+  }
+  function idbGet(k) { return idb().then(function (db) { return new Promise(function (ok, bad) { var q = db.transaction('files').objectStore('files').get(k); q.onsuccess = function () { ok(q.result || null); }; q.onerror = function () { bad(q.error); }; }); }); }
+  function idbPut(k, v) { return idb().then(function (db) { return new Promise(function (ok, bad) { var t = db.transaction('files', 'readwrite'); t.objectStore('files').put(v, k); t.oncomplete = ok; t.onerror = function () { bad(t.error); }; }); }); }
+  function idbDel(k) { return idb().then(function (db) { return new Promise(function (ok, bad) { var t = db.transaction('files', 'readwrite'); t.objectStore('files').delete(k); t.oncomplete = ok; t.onerror = function () { bad(t.error); }; }); }); }
+  function vrmKey() { return 'vrm:' + acct.id; }
+
+  function c3Script() {
+    if (!C3.script) C3.script = new Promise(function (ok, bad) { var s = document.createElement('script'); s.src = 'char/char3d.js'; s.onload = ok; s.onerror = function () { bad(new Error('The 3D engine could not be loaded.')); }; document.head.appendChild(s); });
+    return C3.script;
+  }
+  function c3Look() {
+    var c = charGet(), t = E.themeById(look.id, look.custom);
+    return { skin: c.skin, hair: c.hairColor, eyes: c.eyeColor, top: c.top, bottom: c.bottomColor, shoes: c.shoeColor, height: c.height, build: c.build, pose: c.pose, theme: { b1: t.b1, b2: t.b2 },
+      aura: c.auraColor, auraKind: c.aura, tier: E.charTier(LG().level.L), motion: look.motion, custom: C3.custom && c.model === 'custom' };
+  }
+  function c3Model() {
+    var m = charGet().model;
+    if (m === 'custom') return idbGet(vrmKey()).then(function (buf) { if (buf) { C3.custom = true; return { src: buf, key: 'custom', mk: 'aria' }; } C3.custom = false; return { src: 'char/seed.vrm', key: 'seed', mk: 'seed' }; }, function () { C3.custom = false; return { src: 'char/seed.vrm', key: 'seed', mk: 'seed' }; });
+    C3.custom = false; return Promise.resolve({ src: 'char/' + m + '.vrm', key: m, mk: m });
+  }
+  function c3Load() {
+    var want = charGet().model; if (C3.loading) return Promise.resolve(); C3.loading = true; if (C3.wrap) C3.wrap.classList.add('loading');
+    return c3Model().then(function (m) { return C3.st.load(m.src, m.mk).then(function () { C3.loaded = want; C3.loadedKey = m.key; }); }).then(function () {
+      C3.loading = false; if (C3.wrap) C3.wrap.classList.remove('loading'); c3Sync(true);
+      if (charGet().model !== C3.loaded) c3Load();
+    }, function (e) { C3.loading = false; C3.failed = true; C3.err = (e && e.message) || 'Could not load the character.'; if (C3.wrap) C3.wrap.classList.remove('loading'); c3Attach(); });
+  }
+  function c3Sync(force) {
+    if (!C3.st || !C3.st.vrm) return;
+    if (charGet().model !== C3.loaded && !C3.loading) { c3Load(); return; }
+    C3.st.update(c3Look());
+    clearTimeout(C3.face); C3.face = setTimeout(c3Face, force ? 300 : 700);
+  }
+  function c3Face() {
+    if (!C3.st || !C3.st.vrm || !acct || !acct.id) return;
+    try {
+      var url = C3.st.portrait(112); if (!url || url.length < 500) return;
+      localStorage.setItem(faceKey(), url);
+      var chip = document.querySelector('#acct-chip .mini-av'); if (chip) chip.innerHTML = '<img class="char-face" alt="You" src="' + url + '">';
+    } catch (e) {}
+  }
+  function c3Start() {
+    C3.starting = true;
+    c3Script().then(function () {
+      if (!window.AscChar3D || !window.AscChar3D.ok()) throw new Error('This device cannot show 3D graphics.');
+      C3.st = window.AscChar3D.mount(C3.wrap); return c3Load();
+    }).catch(function (e) { C3.failed = true; C3.err = (e && e.message) || ''; c3Attach(); });
+  }
+  function c3Attach() {
+    var ph = document.getElementById('stage3d'); if (!ph) return;
+    if (C3.failed) { ph.innerHTML = charSvg(charGet(), LG().level.L, { cls: 'big', label: 'Your character' }) + '<div class="small muted" style="text-align:center">3D is not available on this device, so a drawing is shown instead.</div>'; return; }
+    if (!C3.wrap) { C3.wrap = document.createElement('div'); C3.wrap.className = 'stage3d-in loading'; C3.wrap.innerHTML = '<div class="s3-load">Summoning your character…</div>'; }
+    ph.appendChild(C3.wrap);
+    if (!C3.st) { if (!C3.starting) c3Start(); } else { C3.st.resize(); c3Sync(); }
+  }
+  function charAfter() { if (ui.tab === 'more' && ui.msub === 'char') c3Attach(); }
+
+  /* ----- import your own VRM (made free in VRoid Studio) ----- */
+  function importTab() {
+    var has = charGet().model === 'custom' && C3.custom;
+    return '<div class="small">Make your own character for free in <b>VRoid Studio</b> (vroid.com), choose <b>Export as VRM</b>, then pick the file here. It is stored only on this device.</div>' +
+      '<label class="f">Choose a .vrm file<input type="file" id="vrm-file" accept=".vrm,model/gltf-binary" data-vrm-file></label>' +
+      '<div class="small muted" id="vrm-msg" role="status">' + esc(C3.msg || (has ? 'Your own character is active.' : 'Nothing imported yet.')) + '</div>' +
+      (has ? '<div class="row"><button class="tiny ghost danger" data-act="vrm-remove">Remove my import</button></div>' : '') +
+      '<div class="small muted">Only import characters you made or have permission to use. Files can be large, so a Wi-Fi connection is not needed but a modern phone is.</div>';
+  }
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!t || !t.hasAttribute || !t.hasAttribute('data-vrm-file')) return;
+    var f = t.files && t.files[0]; if (!f) return;
+    var say = function (m) { C3.msg = m; var el = document.getElementById('vrm-msg'); if (el) el.textContent = m; };
+    if (f.size > 80 * 1048576) { say('That file is over 80 MB. Export a lighter version from VRoid Studio.'); return; }
+    say('Reading ' + f.name + '…');
+    f.arrayBuffer().then(function (buf) {
+      if (!C3.st) throw new Error('Wait a moment for the character to appear, then try again.');
+      return C3.st.load(buf.slice(0), 'aria').then(function () { return idbPut(vrmKey(), buf); }).then(function () {
+        C3.custom = true; C3.loaded = 'custom'; var c = charGet(); c.model = 'custom'; charStore(c); save(); say('Done. Your own character is active.'); render();
+      });
+    }).catch(function (er) { say('That file did not work: ' + ((er && er.message) || 'unknown problem') + ' Pick a .vrm file.'); C3.loaded = ''; c3Sync(); });
+  });
 
   /* ---------- small tips: appear, stay a few seconds, fade away. Each one is shown once. ---------- */
   var HINT_OFF_KEY = 'ascension-hints-off', HINT_SEEN = 'ascension-hints:';
@@ -2364,6 +2859,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var hasEx = [S.tasks, S.goals, S.workouts, S.reminders, S.checkins, S.people, S.money].some(function (l) { return l.some(function (x) { return x.ex; }); });
     var restList = Object.keys(L.rest).sort().reverse().slice(0, 4).map(function (d) { return short(d); }).join(', ');
     return '<div class="cols"><div class="stack">' + '<section class="panel"><h3>How Ascension works</h3><div class="small muted">A one-minute walk through quests, XP, pillars, community and themes.</div><div class="row"><button class="tiny primary" data-act="tour-start">Show me around</button></div></section>' + accountPanel() +
+      '<section class="panel"><h3>Credits</h3><div class="small muted">3D characters: Seed-san by VirtualCast, Inc. and the VRM sample character by pixiv Inc., used under the VRM Public License 1.0 (vrm.dev/licenses/1.0). Drawn with three.js and three-vrm (MIT licence).</div></section>' +
       '<section class="panel"><h3>Settings</h3><div class="row">' + (acct.guest ? '<label class="f">Your name<input type="text" id="s-name" data-set="name" maxlength="30" value="' + esc(S.settings.name) + '" placeholder="Optional"></label>' : '') +
       '<label class="f">Currency symbol<input type="text" id="s-cur" data-set="cur" maxlength="4" value="' + esc(S.settings.cur) + '"></label></div>' +
       '<label class="row small" style="gap:8px"><input type="checkbox" id="s-sound" data-set="sound"' + (S.settings.sound ? ' checked' : '') + '> Play a sound with reminders</label>' +
@@ -2378,8 +2874,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       (ui.armed ? '<button class="tiny danger" data-act="reset-yes">Yes, erase everything</button><button class="tiny ghost" data-act="reset-no">Cancel</button>' : '<button class="tiny ghost danger" data-act="reset">Erase all data</button>') + '</div><div id="msg2" class="small muted" role="status"></div></section></div></div>';
   }
   function viewMore() {
-    var sub = ui.msub === 'settings' ? subSettings() : ui.msub === 'look' ? subLook() : subReminders();
-    return '<div class="stack">' + seg([['reminders', 'Reminders'], ['look', 'Appearance'], ['settings', 'Account']], ui.msub, 'msub') + sub + '</div>';
+    var sub = ui.msub === 'settings' ? subSettings() : ui.msub === 'look' ? subLook() : ui.msub === 'char' ? subChar() : subReminders();
+    return '<div class="stack">' + seg([['reminders', 'Reminders'], ['char', 'Character'], ['look', 'Appearance'], ['settings', 'Account']], ui.msub, 'msub') + sub + '</div>';
   }
 
   /* ---------- community: lessons, feed, ranks, and the creator dashboard ---------- */
@@ -2765,7 +3261,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   function checkLevel() {
     try {
       var L = LG().level.L, k = 'ascension-lastlevel:' + acct.id, prev = +(localStorage.getItem(k) || 0);
-      if (prev && L !== prev) toast(L > prev ? 'Level up! You are now level ' + L + ', ' + LG().level.rank + '.' : 'You dropped to level ' + L + '. Earn it back today.');
+      if (prev && L !== prev) if (L > prev) levelFx(L); toast(L > prev ? 'Level up! You are now level ' + L + ', ' + LG().level.rank + '.' : 'You dropped to level ' + L + '. Earn it back today.');
       if (prev !== L) localStorage.setItem(k, String(L));
     } catch (e) {}
   }
@@ -2774,6 +3270,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var saved = {}, y = window.scrollY, tl = tabs();
     if (!tl.some(function (x) { return x[0] === ui.tab; })) ui.tab = 'today';
     document.querySelectorAll('#view [id]').forEach(function (el) {
+      if (el.type === 'file') return;
       if (el.tagName === 'INPUT' || el.tagName === 'SELECT' || el.tagName === 'TEXTAREA') saved[el.id] = el.type === 'checkbox' ? el.checked : el.value;
     });
     var v = tabBanner() + (ui.tab === 'today' ? viewToday() : ui.tab === 'progress' ? viewProgress() : ui.tab === 'life' ? viewLife() : ui.tab === 'community' ? viewCommunity() : ui.tab === 'creator' ? viewCreator() : viewMore());
@@ -2791,13 +3288,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     }).join('');
     var li = LG().level;
     $('#side-foot').textContent = (acct.guest ? '' : acct.handle + ' · ') + 'Level ' + li.L + ' · ' + li.rank;
-    $('#acct-chip').innerHTML = acct.guest ? '' : '<b>' + esc(acct.handle) + '</b>' + (acct.admin ? ' <span class="badge">Creator</span>' : '');
+    $('#acct-chip').innerHTML = acct.guest ? '' : '<span class="mini-av" data-act="goto-char">' + miniChar() + '</span><b>' + esc(acct.handle) + '</b>' + (acct.admin ? ' <span class="badge">Creator</span>' : '');
     $('#today-label').textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
     document.querySelectorAll('.sync-label').forEach(function (el) { el.textContent = SYNC_TEXT[sync.state]; });
     window.scrollTo(0, y);
-    checkLevel(); ensureTab(); if (!tourOpen) { tourSoon(); hintSoon(); } msgAfter();
+    checkLevel(); ensureTab(); if (!tourOpen) { tourSoon(); hintSoon(); } msgAfter(); charAfter();
   }
-  function go(t) { ui.tab = t; ui.lesson = ''; try { history.replaceState(null, '', '#' + t); } catch (e) {} render(); window.scrollTo(0, 0); }
+  function go(t) { bootFx(); ui.tab = t; ui.lesson = ''; try { history.replaceState(null, '', '#' + t); } catch (e) {} render(); window.scrollTo(0, 0); }
   function msg(m) { var e = $('#msg2') || $('#msg'); if (e) e.textContent = m; }
 
   /* ---------- clicks ---------- */
@@ -2813,12 +3310,19 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var b = e.target.closest('[data-act]'); if (!b) return;
     var a = b.getAttribute('data-act'), id = b.getAttribute('data-id'), v = b.getAttribute('data-v'), t = today();
     if (a === 'tab') { markStale(); return go(b.getAttribute('data-tab')); }
-    if (a === 'sub' || a === 'psub' || a === 'csub' || a === 'msub' || a === 'crsub') { ui[a] = v; if (a === 'csub') { ui.lesson = ''; ui.thread = ''; } if (a === 'csub' || a === 'crsub') markStale(); render(); return; }
+    if (a === 'sub' || a === 'psub' || a === 'csub' || a === 'msub' || a === 'crsub') { bootFx(); ui[a] = v; if (a === 'csub') { ui.lesson = ''; ui.thread = ''; } if (a === 'csub' || a === 'crsub') markStale(); render(); return; }
     if (a === 'goto') { var tb = b.getAttribute('data-tab'), sb2 = b.getAttribute('data-sub'); if (tb === 'progress' && sb2) ui.psub = sb2; if (tb === 'life' && sb2) ui.sub = sb2; if (tb === 'community' && sb2) { ui.csub = sb2; markStale(); } go(tb); return; }
     if (a === 'focus-task') { var ti = document.getElementById('t-text'); if (ti) { ti.scrollIntoView({ behavior: 'smooth', block: 'center' }); ti.focus(); } return; }
     if (a === 'gfilter') { ui.gfilter = b.getAttribute('data-area'); render(); return; }
+    if (a === 'goto-char') { ui.msub = 'char'; go('more'); return; }
+    if (a === 'motion') { setMotion(v); return; }
+    if (a === 'char-set') { charSet(b.getAttribute('data-k'), v); return; }
+    if (a === 'char-random') { charRandom(); return; }
+    if (a === 'ctab') { ui.ctab = v; render(); return; }
+    if (a === 'vrm-remove') { idbDel(vrmKey()).then(function () { C3.custom = false; C3.msg = 'Removed.'; var c = charGet(); c.model = 'seed'; charStore(c); save(); render(); }); return; }
+    if (a === 'char-reset') { S.settings.char = E.charDefault(); save(); render(); return; }
     if (a === 'look') { setLook(id); render(); return; }
-    if (a === 'look-reset') { look = { id: 'monarch', custom: null }; lookSave(); applyLook(); render(); return; }
+    if (a === 'look-reset') { look = { id: 'monarch', custom: null, motion: look.motion }; lookSave(); applyLook(); render(); return; }
     if (a === 'look-open' || a === 'theme') { ui.tab = 'more'; ui.msub = 'look'; try { history.replaceState(null, '', '#more'); } catch (x) {} render(); window.scrollTo(0, 0); return; }
     if (a === 'noop') return;
     if (a === 'pillar') { ui.pillar = id; render(); window.scrollTo(0, 0); return; }
@@ -3010,7 +3514,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   })();
   /* test hooks: only exist when the test server sets window.ASCENSION_TEST (never in the real app) */
   if (window.ASCENSION_TEST) {
-    window.__asc = { pull: function () { sbPull(); }, presence: pushPresence, state: function () { return S; }, setState: function (o) { S = E.normalize(o, today()); S.updatedAt = Date.now(); persistLocal(); render(); },
+    window.__asc = { c3: function () { return C3; }, charSvg: function (c, l) { return charSvg(c, l, {}); }, levelFx: function (n) { levelFx(n); }, go: function (t) { go(t); }, view: function (t, m) { ui.tab = t; if (m) ui.msub = m; render(); }, setLook: function (i) { setLook(i); }, pull: function () { sbPull(); }, presence: pushPresence, state: function () { return S; }, setState: function (o) { S = E.normalize(o, today()); S.updatedAt = Date.now(); persistLocal(); render(); },
       acct: function () { return acct; }, ledger: function () { return LG(); }, render: render, save: save, tick: tick, E: E, sync: function () { return sync; }, cache: function () { return C; }, push: push, loadMembers: loadMembers };
   }
 
