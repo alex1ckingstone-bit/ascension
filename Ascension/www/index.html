@@ -553,6 +553,28 @@ html[data-motion=off] .ch-bolt path { opacity: .8; }
 .seg.tabs button { flex: 1 1 auto; padding-left: 12px; padding-right: 12px; white-space: nowrap; }
 .stage3d { -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 52%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 78% 72% at 50% 52%, #000 62%, transparent 100%); }
 
+/* v9.1: on phones the picture banners are shorter so tasks and daily progress show without scrolling */
+@media (max-width: 699px) {
+  .hero-photo { height: 132px; margin-bottom: 12px; }
+  .hero-photo img { object-position: 50% 20%; }
+  .hero-photo .hp-cap { bottom: 8px; }
+  .banner { height: 104px; margin-bottom: 12px; }
+  .banner.big { height: 130px; }
+  .hero { padding: 16px; gap: 10px; }
+  .hero .lv b { font-size: 44px; }
+}
+
+/* v9.1: tidy task rows: tick | name + small tags underneath | quiet delete */
+.item.task { display: grid; grid-template-columns: auto 1fr auto; column-gap: 12px; row-gap: 4px; align-items: center; padding: 12px 0; }
+.item.task .check { grid-row: 1 / 3; grid-column: 1; align-self: center; }
+.item.task .txt { grid-column: 2; grid-row: 1; flex: none; min-width: 0; }
+.item.task .meta { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.item.task .meta .time { width: auto; font-size: 11px; }
+.item.task .meta .chip { font-size: 11px; padding: 1px 8px; }
+.item.task .meta .tag { font-size: 11px; }
+.item.task .del { grid-column: 3; grid-row: 1 / 3; border-color: transparent; background: transparent; min-height: 36px; min-width: 36px; padding: 0; opacity: .55; }
+.item.task .del:hover, .item.task .del:focus-visible { opacity: 1; }
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -2491,11 +2513,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
         return '<div class="item' + (past ? ' past' : '') + '"><span class="time">' + esc(r.time) + '</span><span class="bell">' + bell_svg + '</span><span class="txt">' + esc(r.r.text) + '</span>' + chip(r.r.area) + '</div>';
       }
       var x = r.x, d = r.done, a = area(x.area), pen = Math.ceil(E.TASK_XP[x.prio || 2] / 2);
-      return '<div class="item task' + (d ? ' done' : '') + '">' + (x.time ? '<span class="time">' + esc(x.time) + '</span>' : '') +
+      return '<div class="item task' + (d ? ' done' : '') + '">' +
         '<button class="check" style="--c:' + a.color + '" data-act="toggle" data-id="' + x.id + '" aria-pressed="' + d + '" aria-label="Mark ' + esc(x.text) + ' as done">' + tick_svg + '</button>' +
-        '<span class="txt">' + esc(x.text) + (x.prio === 3 ? ' <span class="tag hot">high</span>' : '') + '</span>' +
-        (x.repeat ? '<span class="tag">daily</span>' : (x.date < t ? '<span class="tag hot">from ' + short(x.date) + '</span>' : '')) + (d ? '' : '<span class="tag" title="XP lost if missed">−' + pen + '</span>') + chip(x.area) +
-        '<button class="ghost tiny danger" data-act="del" data-coll="tasks" data-id="' + x.id + '" aria-label="Delete task">✕</button></div>';
+        '<span class="txt">' + esc(x.text) + '</span>' +
+        '<span class="meta">' + (x.time ? '<span class="time">' + esc(x.time) + '</span>' : '') + chip(x.area) + (x.prio === 3 ? '<span class="tag hot">high</span>' : '') +
+        (x.repeat ? '<span class="tag">daily</span>' : (x.date < t ? '<span class="tag hot">from ' + short(x.date) + '</span>' : '')) + (d ? '' : '<span class="tag" title="XP lost if missed">−' + pen + ' XP if missed</span>') + '</span>' +
+        '<button class="ghost tiny danger del" data-act="del" data-coll="tasks" data-id="' + x.id + '" aria-label="Delete task">✕</button></div>';
     }).join('');
     var ci = S.checkins.filter(function (c) { return c.date === t; })[0];
     var ax = E.areaXp(L, S.areas, t, 7, 0), low = S.areas[0];

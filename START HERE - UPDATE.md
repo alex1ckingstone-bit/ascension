@@ -8,4 +8,4 @@ Upload each file INTO the matching folder on GitHub (open the folder first, then
 4. Actions tab: wait for the green tick (about 10 minutes), then install the new APK / Setup.exe, or reopen your link.
 
 **Fixed:** a mood check-in no longer counts as one of your 3 daily actions (it still earns XP).
-**Better:** characters now stand with their arms down naturally.
+**Better:** characters stand with arms down; Today and Life banners are shorter on phones so your tasks show sooner; task rows are tidier (name, then small tags underneath, quiet delete button).
