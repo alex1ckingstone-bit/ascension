@@ -1,11 +1,13 @@
-# Update to version 9.1 (tiny: 3 files)
+# Update to version 10.2: set your own XP for a task (tiny: 2 files)
+(Includes everything from versions 10 and 10.1.)
 
-Upload each file INTO the matching folder on GitHub (open the folder first, then Add file > Upload files, drag the file in, Commit changes):
+1. On GitHub open `Ascension` > `www`. Upload `index.html`. Commit changes.
+2. Open `Ascension`. Upload `package.json`. Commit changes.
+3. Actions tab: wait for the green tick (about 10 minutes). Install the new APK / Setup.exe, or reopen your link.
 
-1. Open `Ascension` > `www` on GitHub. Upload `index.html` (from `Ascension/www` in this zip).
-2. Open `Ascension` > `www` > `char`. Upload `char3d.js` (from `Ascension/www/char`).
-3. Open `Ascension`. Upload `package.json`.
-4. Actions tab: wait for the green tick (about 10 minutes), then install the new APK / Setup.exe, or reopen your link.
-
-**Fixed:** a mood check-in no longer counts as one of your 3 daily actions (it still earns XP).
-**Better:** characters stand with arms down; Today and Life banners are shorter on phones so your tasks show sooner; task rows are tidier (name, then small tags underneath, quiet delete button).
+**New**
+- When you add a task you can type your own XP ("Or set your own XP").
+- Limit for members: 200 XP at levels 1 to 10, then 20 more per level (level 11 = 220, level 30 = 600), up to 1,000 at level 50 and above.
+- Limit for the creator: 5,000 XP from the start.
+- XP numbers are on a bigger scale than before (a Normal task is 40 XP, Big 80), and level costs scale with it, so relative speed is unchanged.
+- Everything from 10.1 stays: measuring tasks (amount and quality), improvement bonus, many-small-tasks penalty, Where you are improving, the full rank ladder.

@@ -620,17 +620,22 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
 
   /* ---------- rules (change numbers here and everywhere follows) ---------- */
   var RANKS = ['Initiate', 'Climber', 'Trailblazer', 'Vanguard', 'Pathfinder', 'Summiteer', 'Ascendant', 'Luminary', 'Paragon', 'Apex'];
-  var TASK_XP = [0, 5, 10, 20];
+  var XM = 4;             // every XP number below is four times the old scale
+  var TASK_XP = [0, 20, 40, 80, 100, 200];   // Light, Normal, Big, Huge, Extreme
+  var XP_MAX = 1000;      // hard ceiling on XP for one task (the creator's is 5,000, set by the app)
+  function setXpMax(n) { XP_MAX = n >= 5000 ? 5000 : 1000; }
+  /* what a person may set as the XP of one of their own tasks right now: 200 at levels 1-10, then +20 per level up to 1,000 at level 50. The creator has 5,000 from the start. */
+  function xpCeiling(L, owner) { if (owner) return 5000; return L <= 10 ? 200 : Math.min(1000, 200 + 20 * (L - 10)); }
   var DAILY_MIN = 3;      // actions you must complete each day to avoid a penalty
-  var SHORT_PER = 3;      // XP lost for every action you are short of the daily minimum
-  var IDLE_STEP = 5;      // extra XP lost per day in a row with nothing done (day 1: 5, day 2: 10 ...)
-  var IDLE_MAX = 30;
-  var DAY_PEN_CAP = 60;   // you can never lose more than this on one day
+  var SHORT_PER = 3 * XM;      // XP lost for every action you are short of the daily minimum
+  var IDLE_STEP = 5 * XM;      // extra XP lost per day in a row with nothing done (day 1: 5, day 2: 10 ...)
+  var IDLE_MAX = 30 * XM;
+  var DAY_PEN_CAP = 60 * XM;   // you can never lose more than this on one day
   var GRACE = 2;          // the day you start and the day after are free
   var ACT_CAP = 3;        // at most 3 actions of one kind count toward the daily minimum
-  var SRC_CAP = { task: 300, workout: 80, checkin: 10, person: 24, money: 12, goal: 15, track: 30, pr: 30, reach: 200 };
+  var SRC_CAP = { task: 300 * XM, workout: 80 * XM, checkin: 10 * XM, person: 24 * XM, money: 12 * XM, goal: 15 * XM, track: 30 * XM, pr: 30 * XM, reach: 200 * XM };
   var LATE_MS = 4 * 864e5; // entries logged more than 4 days after their date earn nothing
-  var PR_BONUS = 10, TRACK_XP = 6, GOAL_REACH_XP = 40, GOAL_LOG_XP = 5;
+  var PR_BONUS = 10 * XM, TRACK_XP = 6 * XM, GOAL_REACH_XP = 40 * XM, GOAL_LOG_XP = 5 * XM;
 
   /* ---------- dates (all keys are local 'YYYY-MM-DD') ---------- */
   var pad = function (n) { return String(n).padStart(2, '0'); };
@@ -700,11 +705,24 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   }
 
   /* ---------- levels ---------- */
+  /* Ranks: levels 1-10 are the named climb; then each tier covers a block of levels (10 apart, then 20, then 30). */
+  var RANK_BANDS = [ // [first level, name]
+    [1, 'Initiate'], [2, 'Climber'], [3, 'Trailblazer'], [4, 'Vanguard'], [5, 'Pathfinder'], [6, 'Summiteer'], [7, 'Ascendant'], [8, 'Luminary'], [9, 'Paragon'], [10, 'Apex'],
+    [11, 'F Rank'], [21, 'E Rank'], [31, 'D Rank'], [41, 'C Rank'], [51, 'B Rank'], [61, 'A Rank'], [71, 'S Rank'], [81, 'SS Rank'], [91, 'SSS Rank'], [101, 'X Rank'],
+    [111, 'Copper'], [121, 'Bronze'], [131, 'Silver'], [141, 'Gold'], [151, 'Platinum'], [161, 'Diamond'],
+    [171, 'Private'], [191, 'Corporal'], [211, 'Sergeant'], [231, 'Lieutenant'], [251, 'Captain'], [271, 'Major'], [291, 'Colonel'], [311, 'General'],
+    [331, 'First Order: Acolyte'], [361, 'First Order: Adept'], [391, 'First Order: Magister'], [421, 'First Order: Archon'], [451, 'First Order: Sovereign'], [481, 'First Order: Eternal']
+  ];
+  function rankFor(L) { var r = RANK_BANDS[0][1]; for (var i = 0; i < RANK_BANDS.length; i++) if (L >= RANK_BANDS[i][0]) r = RANK_BANDS[i][1]; return r; }
+  /* XP to reach a level (old scale x4): the first ten levels cost 400 x level each; after that every level costs about 2,800 XP, rising slowly. */
+  function xpAt0(L) { if (L <= 10) return 50 * (L - 1) * L; var k = L - 10; return 4500 + 700 * k + 5 * k * (k - 1); }
+  function xpAt(L) { return xpAt0(L) * XM; }
   function levelInfo(xp) {
-    xp = Math.max(0, xp);
-    var L = Math.floor((1 + Math.sqrt(1 + xp * 0.08)) / 2);
-    var cur = 50 * (L - 1) * L, nxt = 50 * L * (L + 1);
-    return { L: L, rank: RANKS[Math.min(L - 1, RANKS.length - 1)], pct: Math.round((xp - cur) / (nxt - cur) * 100), toNext: nxt - xp, floor: cur, next: nxt };
+    xp = Math.max(0, xp); var x = xp / XM;
+    var L = x < 4500 ? Math.floor((1 + Math.sqrt(1 + x * 0.08)) / 2) : 10 + Math.floor((-695 + Math.sqrt(695 * 695 + 20 * (x - 4500))) / 10);
+    while (xpAt(L + 1) <= xp) L++; while (L > 1 && xpAt(L) > xp) L--;
+    var cur = xpAt(L), nxt = xpAt(L + 1);
+    return { L: L, rank: rankFor(L), pct: Math.round((xp - cur) / (nxt - cur) * 100), toNext: nxt - xp, floor: cur, next: nxt };
   }
 
   /* ---------- trackers ---------- */
@@ -846,6 +864,73 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   }
 
   /* ---------- XP events ---------- */
+
+  /* ---------- measured work: how much, how well, and did you improve ---------- */
+  var QF = [0, 0.6, 0.8, 1, 1.25, 1.5];            // quality 1 to 5
+  var QNAME = ['', 'Poor', 'Weak', 'Solid', 'Great', 'Excellent'];
+  function clampN(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function qOf(e) { return clampN(Math.round(e && e.q || 3), 1, 5); }
+  function medianOf(a) { if (!a.length) return 0; var b = a.slice().sort(function (x, y) { return x - y; }), m = Math.floor(b.length / 2); return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; }
+  function meanOf(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 0; }
+  /* compare this result with the average of your last three: up, flat or down */
+  function impFactor(prevScores, s) {
+    var last = prevScores.slice(-3); if (!last.length || !(s > 0)) return { imp: 1, tag: 'first', pct: 0 };
+    var avg = meanOf(last); if (!(avg > 0)) return { imp: 1, tag: 'first', pct: 0 };
+    var r = s / avg, pct = Math.round((r - 1) * 100);
+    if (r >= 1.05) return { imp: 1 + Math.min(0.5, r - 1), tag: 'up', pct: pct };
+    if (r >= 0.95) return { imp: 0.9, tag: 'flat', pct: pct };
+    return { imp: Math.max(0.7, r), tag: 'down', pct: pct };
+  }
+  function taskResults(t, before) {
+    var res = t.res || {}; return Object.keys(res).filter(function (d) { return (!before || d < before) && res[d] && res[d].n > 0; }).sort().map(function (d) { return { d: d, n: +res[d].n, q: qOf(res[d]) }; });
+  }
+  function taskBase(t) { var c = Math.round(+t.xp || 0); return c > 0 ? clampN(c, 1, XP_MAX) : (TASK_XP[t.prio || 2] || 40); }
+  function taskXpInfo(t, d) {
+    var base = taskBase(t), e = t.res && t.res[d];
+    if (!t.m || !e || !(+e.n > 0)) return { xp: base, base: base, measured: false, tag: 'none' };
+    var prev = taskResults(t, d).slice(-5), n = +e.n, q = QF[qOf(e)], target = +t.m.target || 0;
+    var ref = target > 0 ? target : (prev.length ? medianOf(prev.map(function (x) { return x.n; })) : n);
+    var vol = clampN(Math.sqrt(n / (ref || n)), 0.5, 1.5), score = n * q;
+    var im = impFactor(prev.map(function (x) { return x.n * QF[x.q]; }), score);
+    var xp = clampN(Math.round(base * q * vol * im.imp), 1, +t.xp > 0 ? XP_MAX : base * 3);
+    return { xp: xp, base: base, measured: true, q: qOf(e), qf: q, vol: vol, imp: im.imp, tag: im.tag, pct: im.pct, score: score };
+  }
+  function workoutXpInfo(S, w) {
+    var base = (15 + Math.min(25, Math.round(num(w.min) / 3))) * XM, q = w.q ? QF[qOf(w)] : 1;
+    var val = function (x) { return (num(x.km) > 0 ? num(x.km) : num(x.min)) * (x.q ? QF[qOf(x)] : 1); };
+    var prev = (S.workouts || []).filter(function (x) { return x.type === w.type && x.date < w.date && (num(x.km) > 0) === (num(w.km) > 0); }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }).map(val);
+    var im = impFactor(prev, val(w)), xp = clampN(Math.round(base * q * im.imp), 3 * XM, base * 2);
+    return { xp: xp, base: base, tag: im.tag, pct: im.pct };
+  }
+  function trendOf(vals) { // vals oldest to newest
+    if (vals.length < 2) return { tag: 'first', pct: 0 };
+    var cut = Math.max(1, Math.min(3, Math.floor(vals.length / 2))), recent = vals.slice(-cut), before = vals.slice(Math.max(0, vals.length - 2 * cut), vals.length - cut), a = meanOf(recent), b = meanOf(before);
+    if (!(b > 0)) return { tag: 'first', pct: 0 };
+    var r = a / b, pct = Math.round((r - 1) * 100); return { tag: r >= 1.05 ? 'up' : r >= 0.95 ? 'flat' : 'down', pct: pct };
+  }
+  function improvementReport(S, today) {
+    var out = [];
+    (S.tasks || []).forEach(function (t) {
+      var r = taskResults(t); if (!t.m || r.length < 2) return;
+      var tr = trendOf(r.map(function (x) { return x.n * QF[x.q]; })), avgQ = meanOf(r.slice(-3).map(function (x) { return x.q; })), unit = t.m.unit || '';
+      var last = r[r.length - 1], tip;
+      if (tr.tag === 'up') tip = 'Up ' + tr.pct + '% on your earlier results. Keep the quality high, then raise your target a little.';
+      else if (tr.tag === 'flat') tip = 'No real change in your last entries. Change one thing: add about 10% more, or aim for a higher quality score.';
+      else tip = 'Down ' + Math.abs(tr.pct) + '%. Check sleep and timing, lower the amount for a few days, and rebuild with better quality.';
+      if (avgQ <= 2.2) tip += ' Your quality scores are low. Fewer done well earns more XP than many done poorly.';
+      out.push({ name: t.text, unit: unit, area: t.area, n: r.length, last: last.n, lastQ: last.q, tag: tr.tag, pct: tr.pct, tip: tip });
+    });
+    var types = {}; (S.workouts || []).forEach(function (w) { if (w.type) (types[w.type] = types[w.type] || []).push(w); });
+    Object.keys(types).forEach(function (ty) {
+      var ws = types[ty].sort(function (a, b) { return a.date < b.date ? -1 : 1; }), useKm = ws.filter(function (w) { return num(w.km) > 0; }).length >= 2;
+      var list = ws.filter(function (w) { return useKm ? num(w.km) > 0 : true; }); if (list.length < 2) return;
+      var tr = trendOf(list.map(function (w) { return (useKm ? num(w.km) : num(w.min)) * (w.q ? QF[qOf(w)] : 1); })), last = list[list.length - 1];
+      var tip = tr.tag === 'up' ? 'Up ' + tr.pct + '%. Nice. Add a little more each week, not each day.' : tr.tag === 'flat' ? 'Flat. Try a bit longer or a bit harder next session.' : 'Down ' + Math.abs(tr.pct) + '%. Rest well and repeat an easier session, then build back up.';
+      out.push({ name: ty, unit: useKm ? 'km' : 'min', area: 'physical', n: list.length, last: useKm ? num(last.km) : num(last.min), lastQ: last.q || 0, tag: tr.tag, pct: tr.pct, tip: tip });
+    });
+    var rank = { down: 0, flat: 1, up: 2, first: 3 }; out.sort(function (a, b) { return rank[a.tag] - rank[b.tag]; });
+    return out;
+  }
   var SRC_ORDER = ['task', 'workout', 'checkin', 'person', 'money', 'goal', 'track', 'pr', 'reach'];
   function late(item, d) { return !!(item && item.at && item.at - parse(d).getTime() > LATE_MS); }
 
@@ -853,14 +938,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var ev = [];
     var add = function (d, a, xp, src, act, item) { if (!d || late(item, d)) return; ev.push({ d: d, a: a, xp: xp, src: src, act: act ? 1 : 0 }); };
     (S.tasks || []).forEach(function (t) {
-      var xp = TASK_XP[t.prio || 2];
-      if (t.repeat) (t.doneDates || []).forEach(function (d) { add(d, t.area, xp, 'task', 1); });
-      else if (t.done) add(t.doneOn || t.date, t.area, xp, 'task', 1);
+      if (t.repeat) (t.doneDates || []).forEach(function (d) { add(d, t.area, taskXpInfo(t, d).xp, 'task', 1); });
+      else if (t.done) { var dd = t.doneOn || t.date; add(dd, t.area, taskXpInfo(t, dd).xp, 'task', 1); }
     });
-    (S.workouts || []).forEach(function (w) { add(w.date, 'physical', 15 + Math.min(25, Math.round(num(w.min) / 3)), 'workout', 1, w); });
-    (S.checkins || []).forEach(function (c) { if (c.mood || c.sleep || c.note) add(c.date, 'mental', 5 + (c.note ? 5 : 0), 'checkin', 0); });
-    (S.people || []).forEach(function (p) { (p.log || []).forEach(function (d) { add(d, 'social', 8, 'person', 1); }); });
-    (S.money || []).forEach(function (m) { add(m.date, 'financial', m.kind === 'save' ? 6 : 3, 'money', 1, m); });
+    (S.workouts || []).forEach(function (w) { add(w.date, 'physical', workoutXpInfo(S, w).xp, 'workout', 1, w); });
+    (S.checkins || []).forEach(function (c) { if (c.mood || c.sleep || c.note) add(c.date, 'mental', (5 + (c.note ? 5 : 0)) * XM, 'checkin', 0); });
+    (S.people || []).forEach(function (p) { (p.log || []).forEach(function (d) { add(d, 'social', 8 * XM, 'person', 1); }); });
+    (S.money || []).forEach(function (m) { add(m.date, 'financial', (m.kind === 'save' ? 6 : 3) * XM, 'money', 1, m); });
     (S.goals || []).forEach(function (g) {
       (g.log || []).forEach(function (l) { add(l.d, g.area, GOAL_LOG_XP, 'goal', 1, l); });
       var gp = goalProgress(g, S, today || key(new Date()));
@@ -878,9 +962,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     return ev;
   }
   function capEvents(ev) {
-    var used = {};
+    var used = {}, cnt = {};
     return ev.slice().sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : SRC_ORDER.indexOf(a.src) - SRC_ORDER.indexOf(b.src); }).map(function (e) {
-      var k = e.d + '|' + e.src, cap = SRC_CAP[e.src] || 50, got = used[k] || 0, xp = Math.max(0, Math.min(e.xp, cap - got));
+      var k = e.d + '|' + e.src, cap = e.src === 'task' ? Math.max(SRC_CAP.task, XP_MAX * 2) : (SRC_CAP[e.src] || 50), got = used[k] || 0, raw = e.xp;
+      if (e.src === 'task') { var c = cnt[k] = (cnt[k] || 0) + 1; raw = c <= 5 ? raw : c <= 10 ? Math.round(raw * 0.5) : Math.round(raw * 0.25); }   // doing lots of small things earns less and less
+      var xp = Math.max(0, Math.min(raw, cap - got));
       used[k] = got + xp;
       return { d: e.d, a: e.a, xp: xp, src: e.src, act: e.act };
     });
@@ -919,7 +1005,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       if (rest[d]) { run = 0; byDay[d] = { rest: true, penalty: 0, n: nAct(d), reasons: [] }; lastEval = d; continue; }
       var n = nAct(d), reasons = [], pen = 0;
       tasksScheduled(S, d).forEach(function (t) {
-        if (!taskDoneBy(t, d)) { var p = Math.ceil(TASK_XP[t.prio || 2] / 2); pen += p; reasons.push({ k: 'task', text: t.text, p: p, area: t.area }); }
+        if (!taskDoneBy(t, d)) { var p = Math.ceil(taskBase(t) / 2); pen += p; reasons.push({ k: 'task', text: t.text, p: p, area: t.area }); }
       });
       if (n < DAILY_MIN) { var p2 = SHORT_PER * (DAILY_MIN - n); pen += p2; reasons.push({ k: 'short', text: n + ' of ' + DAILY_MIN + ' daily actions', p: p2 }); }
       if (n === 0) { run++; var p3 = Math.min(IDLE_MAX, IDLE_STEP * run); pen += p3; reasons.push({ k: 'idle', text: run === 1 ? 'A day with nothing done' : run + ' empty days in a row', p: p3 }); }
@@ -940,7 +1026,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var n = L.nAct(today), exempt = today < shift(L.start, GRACE) || !!L.rest[today];
     var missed = tasksScheduled(S, today).filter(function (t) { return !taskDoneBy(t, today); });
     var pen = 0, short = Math.max(0, DAILY_MIN - n);
-    missed.forEach(function (t) { pen += Math.ceil(TASK_XP[t.prio || 2] / 2); });
+    missed.forEach(function (t) { pen += Math.ceil(taskBase(t) / 2); });
     pen += SHORT_PER * short;
     if (n === 0) pen += Math.min(IDLE_MAX, IDLE_STEP * (L.idleRun + 1));
     pen = Math.min(DAY_PEN_CAP, pen);
@@ -980,7 +1066,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
 
 
   /* ---------- life balance: each area slowly fades when it is neglected ---------- */
-  var BAL_DECAY = 0.82, BAL_DAYS = 30, BAL_FULL = 20;   // about 5 XP a day in an area keeps it around three quarters full
+  var BAL_DECAY = 0.82, BAL_DAYS = 30, BAL_FULL = 20 * XM;   // about 20 XP a day in an area keeps it around three quarters full
   function balanceAt(L, areas, day) {
     var out = {}, k = {}; areas.forEach(function (a) { out[a.id] = 0; k[a.id] = 1; });
     var first = areas[0] && areas[0].id;
@@ -1207,7 +1293,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     return best ? CLASSES[best] : 'Initiate';
   }
   return {
-    RANKS: RANKS, TASK_XP: TASK_XP, DAILY_MIN: DAILY_MIN, SHORT_PER: SHORT_PER, GRACE: GRACE, IDLE_STEP: IDLE_STEP, IDLE_MAX: IDLE_MAX, DAY_PEN_CAP: DAY_PEN_CAP,
+    QF: QF, QNAME: QNAME, taskBase: taskBase, setXpMax: setXpMax, xpCeiling: xpCeiling, xpMax: function () { return XP_MAX; }, taskXpInfo: taskXpInfo, workoutXpInfo: workoutXpInfo, taskResults: taskResults, improvementReport: improvementReport, RANKS: RANKS, RANK_BANDS: RANK_BANDS, rankFor: rankFor, xpAt: xpAt, TASK_XP: TASK_XP, XM: XM, DAILY_MIN: DAILY_MIN, SHORT_PER: SHORT_PER, GRACE: GRACE, IDLE_STEP: IDLE_STEP, IDLE_MAX: IDLE_MAX, DAY_PEN_CAP: DAY_PEN_CAP,
     ACT_CAP: ACT_CAP, SRC_CAP: SRC_CAP, TRACK_XP: TRACK_XP, PR_BONUS: PR_BONUS, GOAL_REACH_XP: GOAL_REACH_XP, GOAL_LOG_XP: GOAL_LOG_XP,
     pad: pad, key: key, parse: parse, shift: shift, diff: diff, weekStart: weekStart, uid: uid, num: num, baseAreas: baseAreas, empty: empty, normalize: normalize, LISTS: LISTS,
     levelInfo: levelInfo, score: score, sortedLog: sortedLog, trackerStats: trackerStats, suggest: suggest, stepFor: stepFor, fmtN: fmtN,
@@ -1303,7 +1389,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   function persistLocal() { try { localStorage.setItem(storeKey(), JSON.stringify(S)); } catch (e) {} }
   function save() { S.updatedAt = Date.now(); persistLocal(); queuePush(); queuePresence(); try { scheduleNative(); } catch (e) {} }
   var _lg = { k: '', v: null };
-  function LG() { var k = [S.updatedAt, today(), acct.id, S.tasks.length].join('|'); if (_lg.k !== k || _lg.s !== S) { _lg = { k: k, s: S, v: E.ledger(S, today()) }; } return _lg.v; }
+  function xpLimit() { return E.xpCeiling(LG().level.L, !!(acct.admin && !acct.guest)); }
+  function LG() { E.setXpMax(acct.admin && !acct.guest ? 5000 : 1000); var k = [S.updatedAt, today(), acct.id, S.tasks.length, acct.admin ? 1 : 0].join('|'); if (_lg.k !== k || _lg.s !== S) { _lg = { k: k, s: S, v: E.ledger(S, today()) }; } return _lg.v; }
 
   /* Reminder bookkeeping stays on each device, so a reminder rings on every device. */
   var FIRED_KEY = 'ascension-fired', FIRED = {};
@@ -2512,11 +2599,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
         var past = toMin(r.time) < nm;
         return '<div class="item' + (past ? ' past' : '') + '"><span class="time">' + esc(r.time) + '</span><span class="bell">' + bell_svg + '</span><span class="txt">' + esc(r.r.text) + '</span>' + chip(r.r.area) + '</div>';
       }
-      var x = r.x, d = r.done, a = area(x.area), pen = Math.ceil(E.TASK_XP[x.prio || 2] / 2);
+      var x = r.x, d = r.done, a = area(x.area), pen = Math.ceil(E.taskBase(x) / 2);
       return '<div class="item task' + (d ? ' done' : '') + '">' +
         '<button class="check" style="--c:' + a.color + '" data-act="toggle" data-id="' + x.id + '" aria-pressed="' + d + '" aria-label="Mark ' + esc(x.text) + ' as done">' + tick_svg + '</button>' +
         '<span class="txt">' + esc(x.text) + '</span>' +
-        '<span class="meta">' + (x.time ? '<span class="time">' + esc(x.time) + '</span>' : '') + chip(x.area) + (x.prio === 3 ? '<span class="tag hot">high</span>' : '') +
+        '<span class="meta">' + (x.time ? '<span class="time">' + esc(x.time) + '</span>' : '') + chip(x.area) + (x.prio === 3 ? '<span class="tag hot">big</span>' : x.prio === 4 ? '<span class="tag hot">huge</span>' : x.prio === 5 ? '<span class="tag hot">extreme</span>' : x.prio === 1 ? '<span class="tag">light</span>' : '') + measTag(x, d, t) +
         (x.repeat ? '<span class="tag">daily</span>' : (x.date < t ? '<span class="tag hot">from ' + short(x.date) + '</span>' : '')) + (d ? '' : '<span class="tag" title="XP lost if missed">−' + pen + ' XP if missed</span>') + '</span>' +
         '<button class="ghost tiny danger del" data-act="del" data-coll="tasks" data-id="' + x.id + '" aria-label="Delete task">✕</button></div>';
     }).join('');
@@ -2553,15 +2640,19 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       '<section class="panel"><div class="row between"><h3>Daily minimum</h3><span class="row"><span class="dots" role="img" aria-label="' + risk.n + ' of ' + E.DAILY_MIN + ' actions done">' + dots + '</span><span class="small mono">' + risk.n + ' / ' + E.DAILY_MIN + '</span></span></div>' + riskBox +
       '<div class="small muted">Counts: tasks done, workouts, tracker entries, goal progress, people contacted, money logged.</div>' + restBtn + '</section>' +
       '<section class="panel"><div class="row between"><h2>Your day</h2><span class="small muted">' + done + ' of ' + list.length + ' tasks done</span></div>' +
-      (items ? '<div class="list">' + items + '</div>' : '<div class="empty">Nothing scheduled yet. Add your first task.</div>') + '</section>' +
+      (items ? '<div class="list">' + items + '</div>' : '<div class="empty">Nothing scheduled yet. Add your first task.</div>') + '</section>' + resForm() +
       '<section class="panel"><h3>Add to your day</h3><form data-form="task" class="row">' +
       '<label class="f" style="flex-basis:100%">What needs doing<input type="text" id="t-text" required maxlength="140" autocomplete="off" placeholder="e.g. Pay the electricity bill"></label>' +
       '<label class="f">Time (optional)<input type="time" id="t-time"></label>' +
       '<label class="f">Life area<select id="t-area">' + areaOpts('') + '</select></label>' +
-      '<label class="f">Priority<select id="t-prio"><option value="1">Low</option><option value="2" selected>Normal</option><option value="3">High</option></select></label>' +
+      '<label class="f">Size (the XP it is worth)<select id="t-prio"><option value="1">Light · 20 XP</option><option value="2" selected>Normal · 40 XP</option><option value="3">Big · 80 XP</option><option value="4">Huge · 100 XP</option><option value="5">Extreme · 200 XP</option></select></label>' +
+      '<label class="f">Or set your own XP (1 to ' + xpLimit() + ')<input type="number" id="t-xp" min="1" max="' + xpLimit() + '" step="1" placeholder="e.g. 150"></label>' +
+      '<div class="small muted" style="flex-basis:100%">' + (acct.admin && !acct.guest ? 'Creator: you can give a task up to 5,000 XP.' : 'Your limit now is ' + xpLimit() + ' XP. It grows with your level: 200 at levels 1 to 10, then 20 more per level, up to 1,000 at level 50.') + '</div>' +
+      '<label class="f">Measure it (optional)<input type="text" id="t-unit" list="units" maxlength="16" autocomplete="off" placeholder="km, pages, minutes, people"></label><datalist id="units"><option value="km"><option value="pages"><option value="minutes"><option value="people"><option value="reps"><option value="words"><option value="calls"><option value="sessions"></datalist>' +
+      '<label class="f">Target each time (optional)<input type="number" id="t-target" min="0" step="any" placeholder="e.g. 10"></label>' +
       '<label class="row small" style="flex:1 1 150px;gap:8px"><input type="checkbox" id="t-repeat"> Repeat every day</label>' +
       '<label class="row small" style="flex:1 1 150px;gap:8px"><input type="checkbox" id="t-remind"> Remind me at the time</label>' +
-      '<button class="primary" type="submit">Add</button></form><div class="small muted">Low = 5 XP, Normal = 10, High = 20. Missing a task costs half its XP.</div></section></div>' +
+      '<button class="primary" type="submit">Add</button></form><div class="small muted">Size sets the XP: 20, 40, 80, 100 or 200. Missing a task costs half. If you measure a task, each time you log how much and how well: more, better and improving earns up to 3 times its size, while repeating the same with no improvement earns less.</div></section></div>' +
       '<div class="stack">' + plan + nudge +
       '<section class="panel"><h3>How are you today?</h3><div class="mood">' + MOODS.map(function (m, i) {
         return '<button data-act="mood" data-v="' + (i + 1) + '" aria-pressed="' + (!!ci && ci.mood === i + 1) + '"><b>' + (i + 1) + '</b>' + m + '</button>';
@@ -2696,15 +2787,45 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       return '<div class="item block" style="gap:4px"><div class="row between"><b>' + short(d) + '</b><span class="neg mono">−' + b.penalty + ' XP</span></div><div class="small muted">' + b.reasons.map(function (r) { return esc(r.text) + ' (−' + r.p + ')'; }).join(' · ') + '</div></div>';
     }).join('');
     var rules = '<details class="more"><summary>How XP works</summary><div class="small stack" style="gap:8px;margin-top:6px">' +
-      '<div><b>You earn:</b> tasks 5 / 10 / 20 (by priority), workouts 15 to 40, tracker entries ' + E.TRACK_XP + ', a new personal record +' + E.PR_BONUS + ', check-ins 5 to 10, people 8, money 3 to 6, goal progress ' + E.GOAL_LOG_XP + ', reaching a goal +' + E.GOAL_REACH_XP + '. Each kind has a daily cap so spamming does not pay.</div>' +
+      '<div><b>You earn:</b> tasks 20 / 40 / 80 / 100 / 200 (the size you choose; measured tasks pay more for more, better and improving work, and less for repeating the same), workouts 60 to 160 (rate your effort, beat your last session for a bonus), tracker entries ' + E.TRACK_XP + ', a new personal record +' + E.PR_BONUS + ', check-ins 20 to 40, people 32, money 12 to 24, goal progress ' + E.GOAL_LOG_XP + ', reaching a goal +' + E.GOAL_REACH_XP + '. Each kind has a daily cap so spamming does not pay.</div>' +
       '<div><b>You lose:</b> half a task’s XP when you miss it, ' + E.SHORT_PER + ' XP for every action short of the daily minimum of ' + E.DAILY_MIN + ', and an extra ' + E.IDLE_STEP + ' XP (growing each day, up to ' + E.IDLE_MAX + ') for each day in a row with nothing done. The most you can lose in one day is ' + E.DAY_PEN_CAP + '.</div>' +
       '<div><b>Fair play:</b> your first ' + E.GRACE + ' days are free. One rest day per week is allowed. Entries logged more than 4 days after their date earn nothing. Your level can go down, and it climbs back as you act.</div></div></details>';
-    return '<div class="cols"><div class="stack"><section class="panel"><h2>Life balance</h2><div class="small muted">How strong each area is right now. Every day you skip an area it fades, and a missed task pulls its area down. Doing something in it brings it back up.</div>' + radar(vals) + '<div class="stack" style="gap:12px">' + bars + '</div></section>' +
-      '<section class="panel"><h3>XP earned per day</h3>' + chart(dxp, 'XP earned per day', Math.max(40, Math.max.apply(null, dxp)), function (v) { return v; }, days) + '</section>' +
-      (Math.max.apply(null, dls) > 0 ? '<section class="panel"><h3>XP lost per day</h3>' + chart(dls, 'XP lost per day', Math.max(20, Math.max.apply(null, dls)), function (v) { return '−' + v; }, days, 'loss') + '</section>' : '') + '</div>' +
+    return '<div class="cols"><div class="stack">' + improvePanel() + '<section class="panel"><h2>Life balance</h2><div class="small muted">How strong each area is right now. Every day you skip an area it fades, and a missed task pulls its area down. Doing something in it brings it back up.</div>' + radar(vals) + '<div class="stack" style="gap:12px">' + bars + '</div></section>' +
+      '<section class="panel"><h3>XP earned per day</h3>' + chart(dxp, 'XP earned per day', Math.max(160, Math.max.apply(null, dxp)), function (v) { return v; }, days) + '</section>' +
+      (Math.max.apply(null, dls) > 0 ? '<section class="panel"><h3>XP lost per day</h3>' + chart(dls, 'XP lost per day', Math.max(80, Math.max.apply(null, dls)), function (v) { return '−' + v; }, days, 'loss') + '</section>' : '') + '</div>' +
       '<div class="stack"><section class="panel"><h3>Your climb</h3><div class="stats"><div class="stat"><b>' + li.L + '</b><span>level, ' + li.rank + '</span></div><div class="stat"><b>' + L.xp + '</b><span>XP now</span></div><div class="stat"><b>' + E.streakOf(S, t, L) + '</b><span>day streak</span></div><div class="stat"><b>' + tasksDone + '</b><span>tasks completed</span></div>' +
       '<div class="stat"><b class="pos">+' + L.earnedTotal + '</b><span>XP earned, all time</span></div><div class="stat"><b class="neg">−' + L.penaltyTotal + '</b><span>XP lost, all time</span></div></div>' + rules + '</section>' +
+      '<section class="panel"><h3>Rank ladder</h3><div class="small muted">Your next rank starts at level ' + (function () { for (var i = 0; i < E.RANK_BANDS.length; i++) if (E.RANK_BANDS[i][0] > li.L) return E.RANK_BANDS[i][0] + ' (' + E.RANK_BANDS[i][1] + ')'; return '–'; })() + '.</div><details><summary class="small">Show all ranks</summary><div class="list ladder">' + E.RANK_BANDS.map(function (b, i) { var nx = E.RANK_BANDS[i + 1], hi = nx ? nx[0] - 1 : null, on = li.rank === b[1]; return '<div class="item' + (on ? ' me' : '') + '"><span class="txt">' + esc(b[1]) + (on ? ' <span class="badge">You</span>' : '') + '</span><span class="small mono muted">Lv ' + b[0] + (hi && hi > b[0] ? '–' + hi : (hi ? '' : '+')) + ' · ' + fmtXp(E.xpAt(b[0])) + ' XP</span></div>'; }).join('') + '</div></details></section>' +
       '<section class="panel"><h3>Recent XP losses</h3>' + (plog || '<div class="empty">No XP lost yet. Keep it that way.</div>') + '</section></div></div>';
+  }
+  function fmtXp(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function measTag(x, d, t) {
+    if (!x.m) return '';
+    var rs = E.taskResults(x), last = rs[rs.length - 1], u = esc(x.m.unit || '');
+    if (d) { var info = E.taskXpInfo(x, t); return '<span class="tag">' + (x.res && x.res[t] ? esc(x.res[t].n) + ' ' + u : '') + ' · +' + info.xp + ' XP' + (info.tag === 'up' ? ' ▲' : info.tag === 'flat' ? ' ＝' : info.tag === 'down' ? ' ▼' : '') + '</span>'; }
+    return '<span class="tag">' + (x.m.target ? 'aim ' + esc(x.m.target) + ' ' + u : 'measured: ' + u) + (last ? ' · last ' + last.n : '') + '</span>';
+  }
+  function resForm() {
+    var x = ui.logTask && S.tasks.filter(function (y) { return y.id === ui.logTask; })[0]; if (!x || !x.m) return '';
+    var rs = E.taskResults(x), last = rs[rs.length - 1], u = esc(x.m.unit || ''), prev = x.res && last && x.res[last.d] || {};
+    var qs = [1, 2, 3, 4, 5].map(function (i) { return '<label class="chip"><input type="radio" name="r-q" value="' + i + '"' + (i === 3 ? ' checked' : '') + '>' + i + ' ' + E.QNAME[i] + '</label>'; }).join('');
+    return '<form data-form="tres" data-id="' + x.id + '" class="panel resform"><h3>Log: ' + esc(x.text) + '</h3>' +
+      '<div class="small muted">' + (last ? 'Last time: ' + last.n + ' ' + u + ', quality ' + last.q + '.' : 'First time: this sets your starting point.') + (x.m.target ? ' Your aim is ' + esc(x.m.target) + ' ' + u + '.' : '') + '</div>' +
+      (prev.next ? '<div class="notice"><b>Last time you planned to:</b> ' + esc(prev.next) + '</div>' : '') +
+      '<label class="f">How much? (' + (u || 'amount') + ')<input type="number" id="r-n" min="0" step="any" required placeholder="' + (last ? last.n : '') + '"></label>' +
+      '<div class="f">How well did you do it?<div class="row" style="gap:6px;flex-wrap:wrap">' + qs + '</div><div class="small muted">Be honest. Quality multiplies your XP.</div></div>' +
+      '<label class="f">What did you do or learn? (optional)<input type="text" id="r-note" maxlength="200" autocomplete="off"></label>' +
+      '<label class="f">What will you improve next time? (optional)<input type="text" id="r-next" maxlength="200" autocomplete="off"></label>' +
+      '<div class="row"><button class="primary" type="submit">Save and mark done</button><button type="button" class="ghost" data-act="res-cancel">Cancel</button></div></form>';
+  }
+  function improvePanel() {
+    var rep = E.improvementReport(S, today());
+    if (!rep.length) return '<section class="panel"><h3>Where you are improving</h3><div class="empty">Measure a task (give it a unit like km or pages when you add it) and log it a few times. Ascension then shows whether you are improving, flat or slipping, and what to try.</div></section>';
+    var lab = { up: '▲ improving', flat: '＝ flat', down: '▼ slipping' };
+    return '<section class="panel"><h3>Where you are improving</h3><div class="list">' + rep.map(function (r) {
+      return '<div class="item block"><div class="row between"><span class="txt"><b>' + esc(r.name) + '</b> ' + chip(r.area) + '</span><span class="tag ' + (r.tag === 'up' ? '' : 'hot') + '">' + lab[r.tag] + (r.tag !== 'flat' ? ' ' + (r.pct > 0 ? '+' : '') + r.pct + '%' : '') + '</span></div>' +
+        '<div class="small muted">Last: ' + r.last + ' ' + esc(r.unit) + (r.lastQ ? ', quality ' + r.lastQ : '') + ' · ' + r.n + ' entries</div><div class="small">' + esc(r.tip) + '</div></div>';
+    }).join('') + '</div></section>';
   }
   function viewProgress() {
     var sub = ui.psub === 'goals' ? subGoals() : ui.psub === 'growth' ? subGrowth() : subTrackers();
@@ -2732,6 +2853,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       '<label class="f">Date<input type="date" id="w-date" value="' + today() + '" required></label>' +
       '<label class="f">Minutes<input type="number" id="w-min" min="1" step="any" required placeholder="30"></label>' +
       '<label class="f">Distance km (optional)<input type="number" id="w-km" min="0" step="any" placeholder="5"></label>' +
+      '<label class="f">Effort and quality (optional)<select id="w-q"><option value="">Not rated</option><option value="1">1 Poor</option><option value="2">2 Weak</option><option value="3">3 Solid</option><option value="4">4 Great</option><option value="5">5 Excellent</option></select></label>' +
       '<label class="f" style="flex-basis:100%">Note<input type="text" id="w-note" maxlength="80" placeholder="How did it feel?"></label>' +
       '<button class="primary" type="submit">Save workout</button></form></section>' + ideas('physical') + '</div>' +
       '<div class="stack"><section class="panel"><h3>Weekly plan</h3><div class="row">' + plan + '</div><div class="small muted">Today’s planned workout appears on the Today tab.</div></section>' +
@@ -3378,6 +3500,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     /* your own data */
     if (a === 'toggle' || a === 'al-done') {
       var k = S.tasks.filter(function (x) { return x.id === id; })[0]; if (!k) return;
+      var wasDone = k.repeat ? (k.doneDates || []).indexOf(t) > -1 : !!k.done;
+      if (k.m && !wasDone) { ui.logTask = id; ui.tab = 'today'; if (a === 'al-done') alerts = alerts.filter(function (x) { return x.k !== b.getAttribute('data-k'); }); render(); setTimeout(function () { var el = document.getElementById('r-n'); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } }, 60); return; }
+      if (k.m && wasDone && k.res) delete k.res[t];
       if (k.repeat) { k.doneDates = k.doneDates || []; var i = k.doneDates.indexOf(t); if (i > -1) k.doneDates.splice(i, 1); else k.doneDates.push(t); }
       else { k.done = !k.done; k.doneOn = k.done ? t : null; }
       if (a === 'al-done') alerts = alerts.filter(function (x) { return x.k !== b.getAttribute('data-k'); });
@@ -3388,6 +3513,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       if (item) { snoozed.push({ d: item, until: Date.now() + 600000 }); alerts = alerts.filter(function (x) { return x.k !== kk; }); renderAlerts(); toast('Snoozed for 10 minutes.'); }
       return;
     }
+    else if (a === 'res-cancel') { ui.logTask = ''; render(); return; }
     else if (a === 'del') { var c = b.getAttribute('data-coll'); S[c] = S[c].filter(function (x) { return x.id !== id; }); S.tomb[id] = Date.now(); }
     else if (a === 'del-log') {
       var tr = S.trackers.filter(function (x) { return x.id === id; })[0]; if (!tr) return;
@@ -3469,10 +3595,20 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     if (f === 'task') {
       if (!v('t-text')) return;
       var rep = document.getElementById('t-repeat').checked;
-      var tk = { id: uid(), text: v('t-text'), area: v('t-area') || S.areas[0].id, prio: +v('t-prio') || 2, time: v('t-time'), remind: document.getElementById('t-remind').checked && !!v('t-time'), repeat: rep };
+      var cx = Math.round(num(v('t-xp'))), tk = { id: uid(), text: v('t-text'), area: v('t-area') || S.areas[0].id, prio: Math.max(1, Math.min(5, +v('t-prio') || 2)), time: v('t-time'), remind: document.getElementById('t-remind').checked && !!v('t-time'), repeat: rep };
+      if (cx > 0) { var lim = xpLimit(); tk.xp = Math.min(cx, lim); if (cx > lim) toast('Your limit is ' + lim + ' XP right now, so this task was set to ' + lim + '.'); }
+      if (v('t-unit')) { tk.m = { unit: v('t-unit').slice(0, 16) }; var tg = num(v('t-target')); if (tg > 0) tk.m.target = tg; tk.res = {}; }
       if (rep) { tk.created = t; tk.doneDates = []; } else { tk.date = t; tk.done = false; }
-      S.tasks.push(tk); ['t-text', 't-time'].forEach(function (i) { document.getElementById(i).value = ''; });
+      S.tasks.push(tk); ['t-text', 't-time', 't-unit', 't-target', 't-xp'].forEach(function (i) { document.getElementById(i).value = ''; });
       document.getElementById('t-repeat').checked = false; document.getElementById('t-remind').checked = false;
+    } else if (f === 'tres') {
+      var rk = S.tasks.filter(function (x) { return x.id === e.target.getAttribute('data-id'); })[0]; if (!rk || !rk.m) return;
+      var rn = num(v('r-n')); if (!(rn > 0)) { toast('Enter how much you did.'); return; }
+      var rq = e.target.querySelector('input[name="r-q"]:checked'); rk.res = rk.res || {};
+      rk.res[t] = { n: rn, q: rq ? +rq.value : 3 }; if (v('r-note')) rk.res[t].note = v('r-note').slice(0, 200); if (v('r-next')) rk.res[t].next = v('r-next').slice(0, 200);
+      if (rk.repeat) { rk.doneDates = rk.doneDates || []; if (rk.doneDates.indexOf(t) < 0) rk.doneDates.push(t); } else { rk.done = true; rk.doneOn = t; }
+      var ri = E.taskXpInfo(rk, t); ui.logTask = '';
+      toast('+' + ri.xp + ' XP' + (ri.tag === 'up' ? ' · up ' + ri.pct + '% on your recent results' : ri.tag === 'flat' ? ' · same as before, try to beat it next time' : ri.tag === 'down' ? ' · below your recent results' : ' · starting point set') + '.');
     } else if (f === 'tracker') {
       var kn = v('k-name'); if (!kn) return; var kind = v('k-kind') || 'best';
       S.trackers.push({ id: uid(), name: kn, area: v('k-area') || S.areas[0].id, unit: v('k-unit'), kind: kind, dir: v('k-dir') === 'down' ? 'down' : 'up', reps: kind === 'best' && document.getElementById('k-reps').checked, created: t, log: [] });
@@ -3497,7 +3633,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       ['g-title', 'g-target', 'g-unit', 'g-due'].forEach(function (i) { document.getElementById(i).value = ''; });
     } else if (f === 'workout') {
       var mn = num(v('w-min')); if (!mn) return; var ty = v('w-type'), wd = v('w-date') || t; if (wd > t) wd = t;
-      S.workouts.push({ id: uid(), type: ty, date: wd, min: mn, km: DIST[ty] ? num(v('w-km')) : 0, note: v('w-note'), at: Date.now() });
+      var wk = { id: uid(), type: ty, date: wd, min: mn, km: DIST[ty] ? num(v('w-km')) : 0, note: v('w-note'), at: Date.now() };
+      if (+v('w-q') >= 1) wk.q = +v('w-q'); S.workouts.push(wk);
       ['w-min', 'w-km', 'w-note'].forEach(function (i) { document.getElementById(i).value = ''; }); toast('Workout saved.');
     } else if (f === 'checkin') {
       var ci = S.checkins.filter(function (x) { return x.date === t; })[0]; if (!ci) { ci = { date: t, mood: 3, sleep: 0, note: '' }; S.checkins.push(ci); }
