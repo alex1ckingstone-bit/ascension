@@ -268,3 +268,94 @@ end;
 $$;
 drop trigger if exists stamp_message_trg on public.messages;
 create trigger stamp_message_trg before insert on public.messages for each row execute function public.stamp_message();
+
+------------------------------------------------------------------
+-- 11. Arena: fighter cards and battles between members
+------------------------------------------------------------------
+create table if not exists public.fighters (
+  user_id    uuid primary key references auth.users (id) on delete cascade,
+  handle     text not null default '',
+  power      int  not null default 0,
+  card       jsonb not null default '{}'::jsonb,
+  updated_at timestamptz not null default now(),
+  constraint fighter_card_small check (pg_column_size(card) < 20000)
+);
+alter table public.fighters enable row level security;
+drop policy if exists "fighters: read"   on public.fighters;
+drop policy if exists "fighters: insert" on public.fighters;
+drop policy if exists "fighters: update" on public.fighters;
+create policy "fighters: read" on public.fighters for select to authenticated
+  using (user_id = auth.uid() or public.is_admin()
+         or exists (select 1 from public.profiles p where p.user_id = fighters.user_id and p.share_progress));
+create policy "fighters: insert" on public.fighters for insert to authenticated with check (user_id = auth.uid());
+create policy "fighters: update" on public.fighters for update to authenticated
+  using (user_id = auth.uid()) with check (user_id = auth.uid());
+grant select, insert, update on public.fighters to authenticated;
+
+create or replace function public.stamp_fighter() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  select handle into new.handle from public.profiles where user_id = new.user_id;
+  if new.handle is null then raise exception 'Choose your name in Ascension first.'; end if;
+  new.power := greatest(0, least(100000, coalesce(new.power, 0)));
+  new.updated_at := now();
+  return new;
+end;
+$$;
+drop trigger if exists stamp_fighter_trg on public.fighters;
+create trigger stamp_fighter_trg before insert or update on public.fighters for each row execute function public.stamp_fighter();
+
+create table if not exists public.battles (
+  id            uuid primary key default gen_random_uuid(),
+  challenger_id uuid not null references auth.users (id) on delete cascade,
+  defender_id   uuid not null references auth.users (id) on delete cascade,
+  c_handle      text not null default '',
+  d_handle      text not null default '',
+  c_card        jsonb not null default '{}'::jsonb,
+  d_card        jsonb not null default '{}'::jsonb,
+  seed          int  not null,
+  winner_id     uuid not null,
+  c_reward      int  not null default 0,
+  d_reward      int  not null default 0,
+  created_at    timestamptz not null default now(),
+  constraint battles_not_self check (challenger_id <> defender_id),
+  constraint battles_winner_is_fighter check (winner_id = challenger_id or winner_id = defender_id)
+);
+create index if not exists battles_c_idx on public.battles (challenger_id, created_at desc);
+create index if not exists battles_d_idx on public.battles (defender_id, created_at desc);
+alter table public.battles enable row level security;
+drop policy if exists "battles: read"   on public.battles;
+drop policy if exists "battles: insert" on public.battles;
+create policy "battles: read" on public.battles for select to authenticated
+  using (challenger_id = auth.uid() or defender_id = auth.uid() or public.is_admin());
+create policy "battles: insert" on public.battles for insert to authenticated
+  with check (challenger_id = auth.uid() and not public.is_blocked(challenger_id, defender_id));
+revoke all on public.battles from authenticated;
+grant select, insert on public.battles to authenticated;
+
+-- The server decides the names, the fighter cards that were fought, the daily limit and the coin rewards.
+create or replace function public.stamp_battle() returns trigger
+language plpgsql security definer set search_path = public as $$
+declare cp int; dp int; recent int; pair int; wp int; lp int; win_reward int;
+begin
+  select handle into new.c_handle from public.profiles where user_id = new.challenger_id;
+  select handle into new.d_handle from public.profiles where user_id = new.defender_id;
+  if new.c_handle is null or new.d_handle is null then raise exception 'Both fighters need a name first.'; end if;
+  select card, power into new.c_card, cp from public.fighters where user_id = new.challenger_id;
+  if not found then raise exception 'Open the Arena once so your fighter card is saved.'; end if;
+  select card, power into new.d_card, dp from public.fighters where user_id = new.defender_id;
+  if not found then raise exception 'That person has not entered the Arena yet.'; end if;
+  select count(*) into recent from public.battles where challenger_id = new.challenger_id and created_at > now() - interval '24 hours';
+  if recent >= 5 then raise exception 'You have used your 5 challenges for today. Come back tomorrow.'; end if;
+  select count(*) into pair from public.battles where created_at > now() - interval '1 hour'
+    and ((challenger_id = new.challenger_id and defender_id = new.defender_id) or (challenger_id = new.defender_id and defender_id = new.challenger_id));
+  if pair > 0 then raise exception 'You two already fought within the last hour.'; end if;
+  if new.winner_id = new.challenger_id then wp := cp; lp := dp; else wp := dp; lp := cp; end if;
+  win_reward := least(40, 10 + greatest(0, (lp - wp) / 10));
+  new.c_reward := case when new.winner_id = new.challenger_id then win_reward else 2 end;
+  new.d_reward := case when new.winner_id = new.defender_id then win_reward else 2 end;
+  return new;
+end;
+$$;
+drop trigger if exists stamp_battle_trg on public.battles;
+create trigger stamp_battle_trg before insert on public.battles for each row execute function public.stamp_battle();
