@@ -102,7 +102,7 @@ label.chip:has(input:focus-visible) { outline: 2px solid var(--focus); outline-o
 .stat span { font-size: 12px; color: var(--muted); }
 .bar { --c: var(--b1); height: 10px; background: var(--surface2); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
 .bar i { display: block; height: 100%; background: var(--c); border-radius: 99px; }
-.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.seg { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
 .seg button { border: 0; background: transparent; min-height: 40px; color: var(--muted); }
 .seg button[aria-pressed=true] { background: var(--brand); color: var(--ink); }
 .item.block { flex-direction: column; align-items: stretch; gap: 10px; }
@@ -1215,6 +1215,88 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   }
 
 
+  /* ---------- review: what you did, what you stick with, what is lacking ---------- */
+  function reviewOf(S, L, today, days) {
+    days = days || 7;
+    var ar = S.areas || [], aName = {}; ar.forEach(function (a) { aName[a.id] = a.name; });
+    function win(n, off) { var o = []; for (var i = n - 1; i >= 0; i--) o.push(shift(today, -(i + (off || 0)))); return o; }
+    function taskSlots(t, ds) { // [{d, done}] for the days this task was due; today only counts if it is already done
+      var out = [];
+      ds.forEach(function (d) {
+        if (t.repeat) { if (t.created > d) return; var dn = (t.doneDates || []).indexOf(d) > -1; if (d === today && !dn) return; out.push({ d: d, done: dn }); }
+        else if (t.date === d) { var dn2 = !!t.done && (t.doneOn || t.date) <= today; if (d === today && !dn2) return; out.push({ d: d, done: dn2 }); }
+      });
+      return out;
+    }
+    function summary(ds) {
+      var sch = 0, dn = 0, act = {}, xp = 0, pen = 0;
+      (S.tasks || []).forEach(function (t) { taskSlots(t, ds).forEach(function (x) { sch++; if (x.done) dn++; }); });
+      ds.forEach(function (d) { xp += L.earned[d] || 0; pen += (L.byDay[d] && L.byDay[d].penalty) || 0; });
+      L.events.forEach(function (e) { if (e.act && ds.indexOf(e.d) > -1) act[e.d] = 1; });
+      var best = null; ds.forEach(function (d) { if ((L.earned[d] || 0) > (best ? best.xp : 0)) best = { d: d, xp: L.earned[d] }; });
+      return { scheduled: sch, done: dn, missed: sch - dn, rate: sch ? Math.round(dn / sch * 100) : null, xp: xp, penalty: pen, activeDays: Object.keys(act).length, days: ds.length, best: best };
+    }
+    var cur = win(days, 0), prv = win(days, days);
+    var out = { days: days, now: summary(cur), before: summary(prv) };
+    /* day by day */
+    out.log = cur.slice().reverse().map(function (d) {
+      var did = [], miss = [];
+      (S.tasks || []).forEach(function (t) {
+        taskSlots(t, [d]).forEach(function (x) { if (x.done) did.push({ k: 'task', text: t.text, area: t.area }); else miss.push({ k: 'task', text: t.text, area: t.area }); });
+      });
+      (S.workouts || []).forEach(function (w) { if (w.date === d) did.push({ k: 'workout', text: (w.type || 'Workout') + (w.km ? ' ' + w.km + ' km' : '') + (w.min ? ' ' + w.min + ' min' : ''), area: 'physical' }); });
+      (S.checkins || []).forEach(function (c) { if (c.date === d && (c.mood || c.sleep || c.note)) did.push({ k: 'checkin', text: 'Daily check-in', area: 'mental' }); });
+      (S.trackers || []).forEach(function (tr) { (tr.log || []).forEach(function (e) { if (e.d === d) did.push({ k: 'tracker', text: 'Logged ' + tr.name, area: tr.area }); }); });
+      (S.money || []).forEach(function (m) { if (m.date === d) did.push({ k: 'money', text: (m.kind === 'save' ? 'Saved ' : 'Money: ') + (m.note || m.amount || ''), area: 'financial' }); });
+      (S.people || []).forEach(function (p) { if ((p.log || []).indexOf(d) > -1) did.push({ k: 'person', text: 'Connected with ' + p.name, area: 'social' }); });
+      (S.goals || []).forEach(function (g) { (g.log || []).forEach(function (l) { if (l.d === d) did.push({ k: 'goal', text: 'Goal: ' + g.title, area: g.area }); }); });
+      return { d: d, did: did, missed: miss, xp: L.earned[d] || 0, penalty: (L.byDay[d] && L.byDay[d].penalty) || 0 };
+    });
+    /* habits: each repeating task, how it is going now against the period before */
+    var habits = [], oneMissed = [], recent14 = win(14, 0);
+    (S.tasks || []).forEach(function (t) {
+      var a = taskSlots(t, cur), b = taskSlots(t, prv);
+      if (!t.repeat) { a.forEach(function (x) { if (!x.done) oneMissed.push({ text: t.text, area: t.area, d: x.d }); }); return; }
+      var da = a.filter(function (x) { return x.done; }).length, db = b.filter(function (x) { return x.done; }).length;
+      var ra = a.length ? Math.round(da / a.length * 100) : null, rb = b.length ? Math.round(db / b.length * 100) : null;
+      var last = (t.doneDates || []).slice().sort().pop() || null, since = last ? diff(today, last) : null;
+      var st = 'new';
+      if (a.length >= 3) {
+        if (ra >= 70) st = (rb !== null && ra < rb - 20) ? 'slipping' : 'solid';
+        else if (da === 0 || (since !== null && since >= 14) || since === null) st = 'avoided';
+        else if (rb !== null && ra < rb - 20) st = 'slipping';
+        else if (ra < 35) st = 'avoided';
+        else st = 'mixed';
+      }
+      if (a.length >= 3 && since !== null && since >= 14 && recent14.length) st = 'stopped';
+      habits.push({ id: t.id, text: t.text, area: t.area, scheduled: a.length, done: da, rate: ra, before: rb, last: last, since: since, status: st });
+    });
+    var rank = { stopped: 0, avoided: 1, slipping: 2, mixed: 3, new: 4, solid: 5 };
+    habits.sort(function (x, y) { return rank[x.status] - rank[y.status] || (x.rate || 0) - (y.rate || 0); });
+    out.habits = habits; out.neverDone = oneMissed.slice(0, 8);
+    /* areas and weekdays */
+    var ax = areaXp(L, ar, today, days, 0), ap = areaXp(L, ar, today, days, days);
+    out.areas = ar.map(function (a) {
+      var sch = 0, dn = 0; (S.tasks || []).forEach(function (t) { if (t.area === a.id) taskSlots(t, cur).forEach(function (x) { sch++; if (x.done) dn++; }); });
+      return { id: a.id, name: a.name, scheduled: sch, done: dn, rate: sch ? Math.round(dn / sch * 100) : null, xp: ax[a.id] || 0, before: ap[a.id] || 0 };
+    });
+    var wd = [0, 0, 0, 0, 0, 0, 0], wn = [0, 0, 0, 0, 0, 0, 0], span = win(Math.max(days, 28), 0);
+    (S.tasks || []).forEach(function (t) { taskSlots(t, span).forEach(function (x) { var w = parse(x.d).getDay(); wn[w]++; if (x.done) wd[w]++; }); });
+    out.weekdays = wd.map(function (v, i) { return { dow: i, scheduled: wn[i], done: v, rate: wn[i] ? Math.round(v / wn[i] * 100) : null }; });
+    /* lacking: the stats and areas that got the least in the last 14 days (and the last 30) */
+    var st = statsOf(L), a14 = areaXp(L, ar, today, 14, 0), a30 = areaXp(L, ar, today, 30, 0), lack = [];
+    STATS.forEach(function (s) {
+      if (!aName[s.area]) return;
+      lack.push({ stat: s.id, name: s.name, area: s.area, areaName: aName[s.area], level: st[s.id].L, pct: st[s.id].pct, xp14: a14[s.area] || 0, xp30: a30[s.area] || 0, what: s.what });
+    });
+    var top = Math.max.apply(null, lack.map(function (x) { return x.xp14; }).concat([1]));
+    lack.forEach(function (x) { x.share = Math.round(x.xp14 / top * 100); x.level0 = x.xp14 === 0; });
+    lack.sort(function (x, y) { return x.xp14 - y.xp14 || x.level - y.level; });
+    out.lacking = lack.slice(0, 4).filter(function (x) { return x.share < 50; });
+    out.strongest = lack.length ? lack[lack.length - 1] : null;
+    return out;
+  }
+
   /* ---------- hero: stat levels, coins, the shop, gear and combat numbers ---------- */
   var STATS = [
     { id: 'strength', name: 'Strength', area: 'physical', what: 'Fitness work' },
@@ -1442,7 +1524,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     levelInfo: levelInfo, score: score, sortedLog: sortedLog, trackerStats: trackerStats, suggest: suggest, stepFor: stepFor, fmtN: fmtN,
     goalProgress: goalProgress, rawEvents: rawEvents, capEvents: capEvents, ledger: ledger, dayRisk: dayRisk, streakOf: streakOf,
     CHAR_OPTS: CHAR_OPTS, CHAR_COLORS: CHAR_COLORS, CLASSES: CLASSES, charDefault: charDefault, charClean: charClean, charTier: charTier, charClass: charClass,
-    THEMES: THEMES, themeById: themeById, customTheme: customTheme, themeVars: themeVars, contrast: contrast, lum: lum, mix: mix, readable: readable, windowXp: windowXp, areaXp: areaXp, balanceAt: balanceAt, idleInfo: idleInfo, BAL_DECAY: BAL_DECAY, IDLE_WARN: IDLE_WARN, IDLE_LIMIT: IDLE_LIMIT, tasksScheduled: tasksScheduled, taskDoneBy: taskDoneBy, honoredRest: honoredRest,
+    THEMES: THEMES, themeById: themeById, customTheme: customTheme, themeVars: themeVars, contrast: contrast, lum: lum, mix: mix, readable: readable, windowXp: windowXp, areaXp: areaXp, reviewOf: reviewOf, balanceAt: balanceAt, idleInfo: idleInfo, BAL_DECAY: BAL_DECAY, IDLE_WARN: IDLE_WARN, IDLE_LIMIT: IDLE_LIMIT, tasksScheduled: tasksScheduled, taskDoneBy: taskDoneBy, honoredRest: honoredRest,
     canon: canon, mergeStates: mergeStates, publicStats: publicStats, isOnline: isOnline, TRACKER_TEMPLATES: TRACKER_TEMPLATES
   };
 });
@@ -1494,7 +1576,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
 
   /* ---------- who is using the app ---------- */
   var acct = { id: 'guest', email: '', handle: '', admin: false, guest: true, ready: true, hasProfile: false, share: true };
-  var ui = { tab: 'today', sub: 'pillars', pillar: '', psub: 'trackers', hsub: 'stats', csub: 'learn', ctab: 'body', thread: '', mq: '', msub: 'reminders', crsub: 'members', gfilter: 'all', exportText: '', armed: false, guest: false, gate: '', gateMsg: '', busy: false, lesson: '', topic: 'all', feedKind: 'all', openPost: '', open: {}, member: '', hideYest: '' };
+  var ui = { tab: 'today', sub: 'pillars', pillar: '', psub: 'trackers', rv: '7', hsub: 'stats', csub: 'learn', ctab: 'body', thread: '', mq: '', msub: 'reminders', crsub: 'members', gfilter: 'all', exportText: '', armed: false, guest: false, gate: '', gateMsg: '', busy: false, lesson: '', topic: 'all', feedKind: 'all', openPost: '', open: {}, member: '', hideYest: '' };
   var TABS_BASE = [
     ['today', 'Today', '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'],
     ['progress', 'Progress', '<path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/>'],
@@ -2972,8 +3054,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     }).join('') + '</div></section>';
   }
   function viewProgress() {
-    var sub = ui.psub === 'goals' ? subGoals() : ui.psub === 'growth' ? subGrowth() : ui.psub === 'hero' ? subHero() : subTrackers();
-    return '<div class="stack">' + seg([['trackers', 'Trackers'], ['goals', 'Goals'], ['growth', 'Growth'], ['hero', 'Hero']], ui.psub, 'psub') + sub + '</div>';
+    var sub = ui.psub === 'goals' ? subGoals() : ui.psub === 'growth' ? subGrowth() : ui.psub === 'hero' ? subHero() : ui.psub === 'review' ? subReview() : subTrackers();
+    return '<div class="stack">' + seg([['trackers', 'Trackers'], ['goals', 'Goals'], ['growth', 'Growth'], ['review', 'Review'], ['hero', 'Hero']], ui.psub, 'psub') + sub + '</div>';
   }
 
   /* ---------- Life ---------- */
@@ -3374,6 +3456,70 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       '<div class="small muted">Pick a member and challenge them. Your stats and gear fight their stats and gear. The winner earns coins, and an underdog win pays more (up to 40). The loser still gets 2. Raise your stats and wear better gear in Progress > Hero. You can challenge 5 times a day and each person once an hour.</div>' + (AR.busy ? '<div class="small">Fighting…</div>' : '') + '</section>' +
       '<section class="panel"><h3>Challenge someone</h3>' + (rows ? '<div class="list">' + rows + '</div>' : '<div class="empty">No other fighters yet. Members appear here once they open the Arena.</div>') + '</section></div>' +
       '<div class="stack"><section class="panel"><h3>Your battles</h3>' + (hist ? '<div class="list">' + hist + '</div>' : '<div class="empty">No battles yet.</div>') + '</section></div></div>';
+  }
+
+  /* ---------- Progress > Review: what you did, what you keep, what is lacking ---------- */
+  var RV_STATUS = { solid: ['Sticking with it', 'pos'], mixed: ['Up and down', ''], slipping: ['Slipping', 'neg'], avoided: ['Avoiding it', 'neg'], stopped: ['Stopped', 'neg'], new: ['Too new to judge', ''] };
+  function rvDay(d) { var dt = parse(d); return DOW[dt.getDay()] + ' ' + short(d); }
+  function rvDelta(a, b, unit, goodUp) {
+    if (a === null || b === null || a === undefined || b === undefined) return '';
+    var x = a - b; if (!x) return '<span class="muted">same as before</span>';
+    return '<span class="' + ((x > 0) === (goodUp !== false) ? 'pos' : 'neg') + '">' + (x > 0 ? '+' : '−') + Math.abs(x) + (unit || '') + ' vs before</span>';
+  }
+  function subReview() {
+    var n = +ui.rv || 7, t = today(), L = LG(), R = E.reviewOf(S, L, t, n), now = R.now, bf = R.before;
+    var per = seg([['7', '7 days'], ['30', '30 days'], ['90', '90 days']], String(n), 'rvp');
+    var head = per + '<div class="stats">' +
+      '<div class="stat"><b>' + (now.rate === null ? '–' : now.rate + '%') + '</b><span>of planned tasks finished</span></div>' +
+      '<div class="stat"><b>' + now.done + '/' + now.scheduled + '</b><span>tasks done</span></div>' +
+      '<div class="stat"><b>' + now.activeDays + '/' + n + '</b><span>days you took action</span></div>' +
+      '<div class="stat"><b class="pos">+' + fmtXp(now.xp) + '</b><span>XP earned</span></div></div>' +
+      '<div class="small" style="margin-top:8px">' + (now.rate === null ? '' : 'Finish rate: ' + rvDelta(now.rate, bf.rate, ' points') + '. ') + 'XP: ' + rvDelta(now.xp, bf.xp, '') + '.' + (now.penalty ? ' <span class="neg">Lost ' + fmtXp(now.penalty) + ' XP.</span>' : '') + (now.best ? ' Best day: <b>' + rvDay(now.best.d) + '</b> (+' + fmtXp(now.best.xp) + ').' : '') + '</div>';
+    /* trend bars */
+    var trend;
+    if (n === 7) {
+      var ds = R.log.slice().reverse().map(function (x) { return x.d; }), vals = R.log.slice().reverse().map(function (x) { return x.xp; });
+      trend = '<h3>XP each day</h3>' + chart(vals, 'XP earned each day', Math.max(160, Math.max.apply(null, vals)), fmtXp, ds);
+    } else {
+      var rows = [], wk = Math.ceil(n / 7);
+      for (var i = wk - 1; i >= 0; i--) { var w = E.reviewOf(S, L, shift(t, -7 * i), 7).now; rows.push('<div class="row between small"><span>' + (i === 0 ? 'This week' : i + (i === 1 ? ' week ago' : ' weeks ago')) + '</span><span class="mono">' + (w.rate === null ? 'no tasks' : w.rate + '% · ' + w.done + '/' + w.scheduled) + '</span></div><div class="bar"><i style="width:' + (w.rate || 0) + '%"></i></div>'); }
+      trend = '<h3>Tasks finished, week by week</h3><div class="stack" style="gap:5px">' + rows.join('') + '</div>';
+    }
+    /* habits */
+    var hb = R.habits.length ? R.habits.map(function (h) {
+      var s = RV_STATUS[h.status]; return '<div class="item block" style="gap:3px"><div class="row between"><b>' + esc(h.text) + '</b><span class="small ' + s[1] + '">' + s[0] + '</span></div>' +
+        '<div class="row between small muted"><span>' + chip(h.area) + '</span><span>' + (h.rate === null ? '' : 'done ' + h.done + ' of ' + h.scheduled + ' (' + h.rate + '%)') + (h.since !== null ? ' · last ' + (h.since === 0 ? 'today' : h.since + ' day' + (h.since === 1 ? '' : 's') + ' ago') : ' · never done') + '</span></div></div>';
+    }).join('') : '<div class="empty">Make a task repeat to see how well you keep a habit.</div>';
+    var nd = R.neverDone.length ? '<div class="small muted" style="margin-top:8px"><b>One-off tasks you did not finish:</b> ' + R.neverDone.map(function (x) { return esc(x.text) + ' (' + rvDay(x.d) + ')'; }).join(', ') + '</div>' : '';
+    var liked = R.habits.filter(function (h) { return h.status === 'solid'; }).slice(0, 3), dropped = R.habits.filter(function (h) { return h.status === 'avoided' || h.status === 'stopped' || h.status === 'slipping'; }).slice(0, 3);
+    var talk = '<div class="stack" style="gap:6px">' + (liked.length ? '<div>👍 <b>You keep doing:</b> ' + liked.map(function (h) { return esc(h.text); }).join(', ') + '.</div>' : '') +
+      (dropped.length ? '<div>⚠ <b>You are drifting away from:</b> ' + dropped.map(function (h) { return esc(h.text); }).join(', ') + '. Make it smaller, move it to a better time, or remove it if it no longer fits.</div>' : '') +
+      (!liked.length && !dropped.length ? '<div class="muted">Not enough repeating tasks yet to tell what you like. Keep logging for a few days.</div>' : '') + '</div>';
+    /* days */
+    var shown = R.log.slice(0, 14).map(function (x, i) {
+      var items = x.did.map(function (d) { return '<div class="small">✓ ' + esc(d.text) + ' ' + chip(d.area) + '</div>'; }).join('') + x.missed.map(function (d) { return '<div class="small muted">✗ ' + esc(d.text) + ' <i>(not done)</i></div>'; }).join('');
+      return '<details class="more"' + (i < 3 ? ' open' : '') + '><summary>' + rvDay(x.d) + (x.d === t ? ' (today)' : '') + ' · ' + x.did.length + ' done' + (x.missed.length ? ', ' + x.missed.length + ' missed' : '') + ' · <span class="pos">+' + x.xp + '</span>' + (x.penalty ? ' <span class="neg">−' + x.penalty + '</span>' : '') + '</summary><div class="stack" style="gap:3px;margin:4px 0 8px">' + (items || '<div class="small muted">Nothing recorded.</div>') + '</div></details>';
+    }).join('');
+    /* areas */
+    var maxX = Math.max.apply(null, R.areas.map(function (a) { return a.xp; }).concat([1]));
+    var areas = R.areas.map(function (a) {
+      return '<div class="stack" style="gap:3px"><div class="row between small"><span>' + esc(a.name) + '</span><span class="mono">' + fmtXp(a.xp) + ' XP' + (a.rate === null ? '' : ' · ' + a.rate + '% tasks') + '</span></div><div class="bar" style="--c:' + area(a.id).color + '"><i style="width:' + Math.round(a.xp / maxX * 100) + '%"></i></div></div>';
+    }).join('');
+    var wdTotal = R.weekdays.filter(function (w) { return w.rate !== null; });
+    var bestW = wdTotal.slice().sort(function (a, b) { return b.rate - a.rate; })[0], worstW = wdTotal.slice().sort(function (a, b) { return a.rate - b.rate; })[0];
+    var wdTxt = wdTotal.length > 2 && bestW.rate !== worstW.rate ? '<div class="small" style="margin-top:8px">Your best day for finishing tasks is <b>' + DOW[bestW.dow] + '</b> (' + bestW.rate + '%). Your weakest is <b>' + DOW[worstW.dow] + '</b> (' + worstW.rate + '%).</div>' : '';
+    /* lacking */
+    var lack = R.lacking.length ? R.lacking.map(function (x) {
+      return '<div class="item block" style="gap:3px"><div class="row between"><b>' + esc(x.name) + ' · level ' + x.level + '</b><span class="small neg">' + (x.level0 ? 'nothing for 14 days' : x.share + '% of your top area') + '</span></div><div class="small muted">' + esc(x.what) + ' feeds it. Add one small repeating ' + esc(x.areaName.toLowerCase()) + ' task (Size: small) and do it a few times this week.</div></div>';
+    }).join('') : '<div class="empty">Nothing is badly behind. Your effort is spread well across your life areas.</div>';
+    var strong = R.strongest && R.strongest.xp14 > 0 ? '<div class="small muted" style="margin-top:8px">Strongest right now: <b>' + esc(R.strongest.name) + '</b> (level ' + R.strongest.level + ').</div>' : '';
+    return '<div class="cols"><div class="stack"><section class="panel"><h2>Your review</h2><div class="small muted">Last ' + n + ' days compared with the ' + n + ' before.</div>' + head + '</section>' +
+      '<section class="panel">' + trend + '</section>' +
+      '<section class="panel"><h3>What you like, what you drop</h3>' + talk + '</section>' +
+      '<section class="panel"><h3>Day by day</h3>' + shown + (n > 14 ? '<div class="small muted">Showing the last 14 days.</div>' : '') + '</section></div>' +
+      '<div class="stack"><section class="panel"><h3>Stats that are lacking</h3><div class="small muted">The stats that got the least from you in the last 14 days.</div><div class="stack" style="gap:8px;margin-top:6px">' + lack + '</div>' + strong + '</section>' +
+      '<section class="panel"><h3>Habits</h3><div class="stack" style="gap:8px">' + hb + '</div>' + nd + '</section>' +
+      '<section class="panel"><h3>Effort by life area</h3><div class="stack" style="gap:8px">' + areas + '</div>' + wdTxt + '</section></div></div>';
   }
 
   /* ---------- community: lessons, feed, ranks, and the creator dashboard ---------- */
@@ -3809,7 +3955,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var b = e.target.closest('[data-act]'); if (!b) return;
     var a = b.getAttribute('data-act'), id = b.getAttribute('data-id'), v = b.getAttribute('data-v'), t = today();
     if (a === 'tab') { markStale(); return go(b.getAttribute('data-tab')); }
-    if (a === 'sub' || a === 'psub' || a === 'hsub' || a === 'csub' || a === 'msub' || a === 'crsub') { bootFx(); ui[a] = v; if (a === 'csub') { ui.lesson = ''; ui.thread = ''; } if (a === 'csub' || a === 'crsub') markStale(); render(); return; }
+    if (a === 'sub' || a === 'psub' || a === 'hsub' || a === 'rvp' || a === 'csub' || a === 'msub' || a === 'crsub') { bootFx(); ui[a === 'rvp' ? 'rv' : a] = v; if (a === 'csub') { ui.lesson = ''; ui.thread = ''; } if (a === 'csub' || a === 'crsub') markStale(); render(); return; }
     if (a === 'goto') { var tb = b.getAttribute('data-tab'), sb2 = b.getAttribute('data-sub'); if (tb === 'progress' && sb2) ui.psub = sb2; if (tb === 'life' && sb2) ui.sub = sb2; if (tb === 'community' && sb2) { ui.csub = sb2; markStale(); } go(tb); return; }
     if (a === 'focus-task') { var ti = document.getElementById('t-text'); if (ti) { ti.scrollIntoView({ behavior: 'smooth', block: 'center' }); ti.focus(); } return; }
     if (a === 'gfilter') { ui.gfilter = b.getAttribute('data-area'); render(); return; }
