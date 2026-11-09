@@ -1,15 +1,41 @@
-name: Build Ascension installers
+Claude
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Build · YML
+name: Build and publish Ascension
+ 
 on:
   workflow_dispatch:
   push:
     branches: [main, master]
-
+ 
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+ 
 # The app lives in the "Ascension" folder of this repository.
 defaults:
   run:
     working-directory: Ascension
-
+ 
 jobs:
   windows:
     name: Windows Setup.exe
@@ -29,8 +55,9 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Ascension-Windows-Setup
-          path: Ascension/dist/*.exe
-
+          path: Ascension/dist/Ascension-Setup.exe
+          retention-days: 1
+ 
   android:
     name: Android APK
     runs-on: ubuntu-latest
@@ -65,8 +92,53 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk Ascension.apk
       - name: Save the APK
         uses: actions/upload-artifact@v4
         with:
           name: Ascension-Android-APK
-          path: Ascension/android/app/build/outputs/apk/debug/app-debug.apk
+          path: Ascension/Ascension.apk
+          retention-days: 1
+ 
+  release:
+    name: Publish download links
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: files
+          merge-multiple: true
+      - name: Publish a release with both installers
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v2.0.${{ github.run_number }}
+          name: Ascension 2.0.${{ github.run_number }}
+          make_latest: "true"
+          files: |
+            files/Ascension-Setup.exe
+            files/Ascension.apk
+ 
+  website:
+    name: Publish the web app and download page
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Put the pages together
+        working-directory: .
+        run: |
+          mkdir -p public/app
+          cp -r Ascension/www/. public/app/
+          cp -r site/. public/
+          touch public/.nojekyll
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+      - id: deploy
+        uses: actions/deploy-pages@v4
+ 
+Claude finished the response
