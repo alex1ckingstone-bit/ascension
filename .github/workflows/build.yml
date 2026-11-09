@@ -119,5 +119,3 @@ jobs:
           path: public
       - id: deploy
         uses: actions/deploy-pages@v4
- 
-Claude finished the response
