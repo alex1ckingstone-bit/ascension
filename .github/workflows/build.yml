@@ -1,20 +1,18 @@
 name: Build and publish Ascension
- 
+
 on:
   workflow_dispatch:
   push:
     branches: [main, master]
- 
+
 permissions:
   contents: write
-  pages: write
-  id-token: write
- 
+
 # The app lives in the "Ascension" folder of this repository.
 defaults:
   run:
     working-directory: Ascension
- 
+
 jobs:
   windows:
     name: Windows Setup.exe
@@ -36,7 +34,7 @@ jobs:
           name: Ascension-Windows-Setup
           path: Ascension/dist/Ascension-Setup.exe
           retention-days: 1
- 
+
   android:
     name: Android APK
     runs-on: ubuntu-latest
@@ -79,7 +77,7 @@ jobs:
           name: Ascension-Android-APK
           path: Ascension/Ascension.apk
           retention-days: 1
- 
+
   release:
     name: Publish download links
     needs: [windows, android]
@@ -98,24 +96,3 @@ jobs:
           files: |
             files/Ascension-Setup.exe
             files/Ascension.apk
- 
-  website:
-    name: Publish the web app and download page
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-      - name: Put the pages together
-        working-directory: .
-        run: |
-          mkdir -p public/app
-          cp -r Ascension/www/. public/app/
-          cp -r site/. public/
-          touch public/.nojekyll
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: public
-      - id: deploy
-        uses: actions/deploy-pages@v4
