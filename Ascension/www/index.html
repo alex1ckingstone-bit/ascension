@@ -97,6 +97,28 @@ label.chip:has(input:focus-visible) { outline: 2px solid var(--focus); outline-o
 .bell { width: 28px; height: 28px; flex: none; display: grid; place-items: center; color: var(--muted); }
 .bell svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; }
+/* calendar (Progress > Review) */
+.cal { display: flex; flex-direction: column; gap: 4px; }
+.cal-h, .cal-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-h span { text-align: center; font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; }
+.cal-d { --c: var(--line); appearance: none; font: inherit; color: var(--fg); min-height: 50px; padding: 4px 2px; border-radius: 9px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface), var(--c) 22%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; min-width: 0; }
+.cal-d b { font-size: 13px; line-height: 1.1; }
+.cal-d span { font-family: var(--mono); font-size: 9.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cal-d.blank { visibility: hidden; }
+.cal-d[disabled] { cursor: default; opacity: .35; background: transparent; }
+.cal-d.s-full { --c: var(--good); border-color: color-mix(in srgb, var(--good) 55%, var(--line)); }
+.cal-d.s-part { --c: #F2B93B; }
+.cal-d.s-skip { --c: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, var(--line)); }
+.cal-d.s-rest { --c: var(--muted); border-style: dashed; }
+.cal-d.s-today { --c: var(--accent); }
+.cal-d.now b { text-decoration: underline; text-underline-offset: 3px; }
+.cal-d.on { outline: 2px solid var(--focus); outline-offset: 1px; }
+.cal-d:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cal-key { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.cal-key span { display: inline-flex; align-items: center; gap: 6px; }
+.cal-key i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; border: 1px solid var(--line); }
+.cal-key i.s-full { background: var(--good); } .cal-key i.s-part { background: #F2B93B; } .cal-key i.s-skip { background: var(--danger); } .cal-key i.s-rest { border-style: dashed; }
+.cal-detail { border-top: 1px solid var(--line); padding-top: 10px; }
 .stat { background: var(--surface2); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 2px; }
 .stat b { font-family: var(--display); font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .stat span { font-size: 12px; color: var(--muted); }
@@ -635,10 +657,17 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   var RANKS = ['Initiate', 'Climber', 'Trailblazer', 'Vanguard', 'Pathfinder', 'Summiteer', 'Ascendant', 'Luminary', 'Paragon', 'Apex'];
   var XM = 4;             // every XP number below is four times the old scale
   var TASK_XP = [0, 20, 40, 80, 100, 200];   // Light, Normal, Big, Huge, Extreme
-  var XP_MAX = 1000;      // hard ceiling on XP for one task (the creator's is 5,000, set by the app)
-  function setXpMax(n) { XP_MAX = n >= 5000 ? 5000 : 1000; }
-  /* what a person may set as the XP of one of their own tasks right now: 200 at levels 1-10, then +20 per level up to 1,000 at level 50. The creator has 5,000 from the start. */
-  function xpCeiling(L, owner) { if (owner) return 5000; return L <= 10 ? 200 : Math.min(1000, 200 + 20 * (L - 10)); }
+  var MAX_LEVEL = 500;    // the highest level anyone can reach
+  var XP_MAX = 1000000;   // hard ceiling on XP for one task (the creator has no ceiling, set by the app)
+  var OWNER = false;      // true for the creator: no task ceiling and no daily XP limit
+  function setXpMax(n) { OWNER = n === Infinity || n >= 5000; XP_MAX = OWNER ? Infinity : 1000000; }
+  /* tiers: [last level of the tier, most XP on one task, most XP you can earn in one day] */
+  var XP_TIERS = [[10, 500, 1000], [110, 10000, 2000], [170, 100000, 4000], [330, 500000, 8000], [Infinity, 1000000, 12000]];
+  function tierOf(L) { for (var i = 0; i < XP_TIERS.length; i++) if (L <= XP_TIERS[i][0]) return XP_TIERS[i]; return XP_TIERS[XP_TIERS.length - 1]; }
+  /* what a person may set as the XP of one of their own tasks right now. The creator has no limit. */
+  function xpCeiling(L, owner) { return owner ? Infinity : tierOf(L)[1]; }
+  /* the most XP a person can earn in one day at this level. The creator has no limit. */
+  function dailyCap(L, owner) { return owner ? Infinity : tierOf(L)[2]; }
   var DAILY_MIN = 3;      // actions you must complete each day to avoid a penalty
   var SHORT_PER = 3 * XM;      // XP lost for every action you are short of the daily minimum
   var IDLE_STEP = 5 * XM;      // extra XP lost per day in a row with nothing done (day 1: 5, day 2: 10 ...)
@@ -725,7 +754,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     [111, 'Copper'], [121, 'Bronze'], [131, 'Silver'], [141, 'Gold'], [151, 'Platinum'], [161, 'Diamond'],
     [171, 'Private'], [191, 'Corporal'], [211, 'Sergeant'], [231, 'Lieutenant'], [251, 'Captain'], [271, 'Major'], [291, 'Colonel'], [311, 'General'],
     [331, 'First Order: Acolyte'], [361, 'First Order: Adept'], [391, 'First Order: Magister'], [421, 'First Order: Archon'], [451, 'First Order: Sovereign'], [481, 'First Order: Eternal']
-  ];
+  ];  // Eternal runs from 481 to the top, level 500
   function rankFor(L) { var r = RANK_BANDS[0][1]; for (var i = 0; i < RANK_BANDS.length; i++) if (L >= RANK_BANDS[i][0]) r = RANK_BANDS[i][1]; return r; }
   /* XP to reach a level (old scale x4): the first ten levels cost 400 x level each; after that every level costs about 2,800 XP, rising slowly. */
   function xpAt0(L) { if (L <= 10) return 50 * (L - 1) * L; var k = L - 10; return 4500 + 700 * k + 5 * k * (k - 1); }
@@ -733,9 +762,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   function levelInfo(xp) {
     xp = Math.max(0, xp); var x = xp / XM;
     var L = x < 4500 ? Math.floor((1 + Math.sqrt(1 + x * 0.08)) / 2) : 10 + Math.floor((-695 + Math.sqrt(695 * 695 + 20 * (x - 4500))) / 10);
-    while (xpAt(L + 1) <= xp) L++; while (L > 1 && xpAt(L) > xp) L--;
+    while (L < MAX_LEVEL && xpAt(L + 1) <= xp) L++; while (L > 1 && xpAt(L) > xp) L--;
+    if (L >= MAX_LEVEL) { L = MAX_LEVEL; return { L: L, rank: rankFor(L), pct: 100, toNext: 0, floor: xpAt(L), next: xpAt(L), max: true }; }
     var cur = xpAt(L), nxt = xpAt(L + 1);
-    return { L: L, rank: rankFor(L), pct: Math.round((xp - cur) / (nxt - cur) * 100), toNext: nxt - xp, floor: cur, next: nxt };
+    return { L: L, rank: rankFor(L), pct: Math.round((xp - cur) / (nxt - cur) * 100), toNext: nxt - xp, floor: cur, next: nxt, max: false };
   }
 
   /* ---------- trackers ---------- */
@@ -905,7 +935,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var ref = target > 0 ? target : (prev.length ? medianOf(prev.map(function (x) { return x.n; })) : n);
     var vol = clampN(Math.sqrt(n / (ref || n)), 0.5, 1.5), score = n * q;
     var im = impFactor(prev.map(function (x) { return x.n * QF[x.q]; }), score);
-    var xp = clampN(Math.round(base * q * vol * im.imp), 1, +t.xp > 0 ? XP_MAX : base * 3);
+    var xp = clampN(Math.round(base * q * vol * im.imp), 1, Math.min(XP_MAX, base * 3));
     return { xp: xp, base: base, measured: true, q: qOf(e), qf: q, vol: vol, imp: im.imp, tag: im.tag, pct: im.pct, score: score };
   }
   function workoutXpInfo(S, w) {
@@ -1004,9 +1034,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   }
 
   function ledger(S, today) {
-    var ev = capEvents(rawEvents(S, today)), acts = {}, earned = {};
+    var ev = capEvents(rawEvents(S, today)), acts = {}, earned = {}, capped = {}, capOf = {};
     ev.forEach(function (e) {
-      earned[e.d] = (earned[e.d] || 0) + e.xp;
       if (e.act) { var m = acts[e.d] = acts[e.d] || {}; m[e.src] = (m[e.src] || 0) + 1; }
     });
     var nAct = function (d) { var m = acts[d], n = 0; if (!m) return 0; Object.keys(m).forEach(function (k) { n += Math.min(ACT_CAP, m[k]); }); return n; };
@@ -1027,10 +1056,28 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       byDay[d] = { penalty: pen, n: n, reasons: reasons };
       penaltyTotal += pen; lastEval = d;
     }
+    /* daily XP limit: walk the days in order; your level at the start of a day sets how much that day can pay.
+       Everything you do still counts as done (streaks, daily minimum, reviews); only the XP over the limit is not added. */
+    var spentBy = {}; (S.conv || []).forEach(function (c) { if (c.d) spentBy[c.d] = (spentBy[c.d] || 0) + Math.max(0, +c.xp || 0); });
+    var run2 = 0, curDay = '', dayGot = 0, dayCapNow = 0;
+    var closeDay = function (d) { run2 = Math.max(0, run2 + dayGot - ((byDay[d] && byDay[d].penalty) || 0) - (spentBy[d] || 0)); };
+    ev.forEach(function (e) {
+      if (e.d !== curDay) {
+        if (curDay) closeDay(curDay);
+        for (var gap = curDay ? shift(curDay, 1) : e.d; curDay && gap < e.d; gap = shift(gap, 1)) { dayGot = 0; closeDay(gap); }   // penalties on empty days
+        curDay = e.d; dayGot = 0; dayCapNow = dailyCap(levelInfo(run2).L, OWNER); capOf[e.d] = dayCapNow;
+      }
+      var room = Math.max(0, dayCapNow - dayGot), keep = Math.min(e.xp, room);
+      if (keep < e.xp) capped[e.d] = (capped[e.d] || 0) + (e.xp - keep);
+      e.xp = keep; dayGot += keep;
+      earned[e.d] = (earned[e.d] || 0) + keep;
+    });
     var earnedTotal = ev.reduce(function (a, e) { return a + e.xp; }, 0);
     var spent = (S.conv || []).reduce(function (a, c) { return a + Math.max(0, +c.xp || 0); }, 0);   // XP turned into coins
     var xp = Math.max(0, earnedTotal - penaltyTotal - spent);
-    return { events: ev, earned: earned, earnedTotal: earnedTotal, penaltyTotal: penaltyTotal, spent: spent, xp: xp, level: levelInfo(xp), byDay: byDay,
+    var lv = levelInfo(xp);
+    return { events: ev, earned: earned, earnedTotal: earnedTotal, penaltyTotal: penaltyTotal, spent: spent, xp: xp, level: lv, byDay: byDay,
+      capped: capped, capOf: capOf, capToday: capOf[today] !== undefined ? capOf[today] : dailyCap(levelInfo(Math.max(0, xp - (earned[today] || 0))).L, OWNER), owner: OWNER,
       nAct: nAct, rest: rest, idleRun: lastEval === shift(today, -1) ? run : 0, start: start, today: today };
   }
 
@@ -1216,6 +1263,57 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
 
 
   /* ---------- review: what you did, what you stick with, what is lacking ---------- */
+  /* one task on one day: null if it was not due, otherwise whether it was done (today only counts once it is done) */
+  function slotOn(t, d, today) {
+    if (t.repeat) { if (t.created > d) return null; var dn = (t.doneDates || []).indexOf(d) > -1; if (d === today && !dn) return null; return dn; }
+    if (t.date === d) { var dn2 = !!t.done && (t.doneOn || t.date) <= today; if (d === today && !dn2) return null; return dn2; }
+    return null;
+  }
+  /* everything about one day: what you did, what you missed, XP in and out, and how the day went */
+  function dayDetail(S, L, d, today) {
+    var did = [], miss = [], dueToday = 0, doneToday = 0;
+    (S.tasks || []).forEach(function (t) {
+      var x = slotOn(t, d, today); if (x === null) return;
+      if (x) did.push({ k: 'task', text: t.text, area: t.area }); else miss.push({ k: 'task', text: t.text, area: t.area });
+    });
+    if (d === today) (S.tasks || []).forEach(function (t) { if (t.repeat ? t.created <= d : t.date === d) { dueToday++; if (taskDoneBy(t, d)) doneToday++; } });
+    (S.workouts || []).forEach(function (w) { if (w.date === d) did.push({ k: 'workout', text: (w.type || 'Workout') + (w.km ? ' ' + w.km + ' km' : '') + (w.min ? ' ' + w.min + ' min' : ''), area: 'physical' }); });
+    (S.checkins || []).forEach(function (c) { if (c.date === d && (c.mood || c.sleep || c.note)) did.push({ k: 'checkin', text: 'Daily check-in', area: 'mental' }); });
+    (S.trackers || []).forEach(function (tr) { (tr.log || []).forEach(function (e) { if (e.d === d) did.push({ k: 'tracker', text: 'Logged ' + tr.name, area: tr.area }); }); });
+    (S.money || []).forEach(function (m) { if (m.date === d) did.push({ k: 'money', text: (m.kind === 'save' ? 'Saved ' : 'Money: ') + (m.note || m.amount || ''), area: 'financial' }); });
+    (S.people || []).forEach(function (p) { if ((p.log || []).indexOf(d) > -1) did.push({ k: 'person', text: 'Connected with ' + p.name, area: 'social' }); });
+    (S.goals || []).forEach(function (g) { (g.log || []).forEach(function (l) { if (l.d === d) did.push({ k: 'goal', text: 'Goal: ' + g.title, area: g.area }); }); });
+    var b = L.byDay[d], start = L.start || today, n = L.nAct(d), xp = L.earned[d] || 0, pen = (b && b.penalty) || 0;
+    var status;
+    if (d > today) status = 'future';
+    else if (d < start) status = 'before';
+    else if (L.rest[d] || (b && b.rest)) status = 'rest';
+    else if (d === today) status = n === 0 && !did.length ? 'today' : (n >= DAILY_MIN && doneToday === dueToday) ? 'full' : 'part';
+    else if (n === 0 && !did.length) status = 'skip';
+    else if (n >= DAILY_MIN && !miss.length) status = 'full';
+    else status = 'part';
+    return { d: d, did: did, missed: miss, xp: xp, penalty: pen, net: xp - pen, n: n, status: status, reasons: (b && b.reasons) || [], capped: (L.capped && L.capped[d]) || 0, cap: L.capOf && L.capOf[d] };
+  }
+  /* one month for the calendar. ym = 'YYYY-MM' */
+  function calendarMonth(S, L, ym, today) {
+    var p = ym.split('-').map(Number), first = new Date(p[0], p[1] - 1, 1), n = new Date(p[0], p[1], 0).getDate();
+    var days = [], sum = { full: 0, part: 0, skip: 0, rest: 0, xp: 0, penalty: 0, active: 0, tracked: 0 };
+    for (var i = 1; i <= n; i++) {
+      var d = key(new Date(p[0], p[1] - 1, i)), x = dayDetail(S, L, d, today); days.push(x);
+      if (sum[x.status] !== undefined) sum[x.status]++;
+      if (x.status === 'full' || x.status === 'part' || x.status === 'skip' || x.status === 'rest' || x.status === 'today') sum.tracked++;
+      if (x.n > 0) sum.active++;
+      sum.xp += x.xp; sum.penalty += x.penalty;
+    }
+    /* streaks of days with the daily minimum done (rest days do not break them) */
+    var best = 0, cur = 0, start = L.start || today;
+    for (var d2 = start, g = 0; d2 <= today && g < 3000; d2 = shift(d2, 1), g++) {
+      if (L.rest[d2]) continue;
+      if (L.nAct(d2) >= DAILY_MIN) { cur++; if (cur > best) best = cur; } else if (d2 !== today) cur = 0;
+    }
+    return { ym: ym, lead: (first.getDay() + 6) % 7, days: days, sum: sum, longest: best };
+  }
+
   function reviewOf(S, L, today, days) {
     days = days || 7;
     var ar = S.areas || [], aName = {}; ar.forEach(function (a) { aName[a.id] = a.name; });
@@ -1239,21 +1337,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var cur = win(days, 0), prv = win(days, days);
     var out = { days: days, now: summary(cur), before: summary(prv) };
     /* day by day */
-    out.log = cur.slice().reverse().map(function (d) {
-      var did = [], miss = [];
-      (S.tasks || []).forEach(function (t) {
-        taskSlots(t, [d]).forEach(function (x) { if (x.done) did.push({ k: 'task', text: t.text, area: t.area }); else miss.push({ k: 'task', text: t.text, area: t.area }); });
-      });
-      (S.workouts || []).forEach(function (w) { if (w.date === d) did.push({ k: 'workout', text: (w.type || 'Workout') + (w.km ? ' ' + w.km + ' km' : '') + (w.min ? ' ' + w.min + ' min' : ''), area: 'physical' }); });
-      (S.checkins || []).forEach(function (c) { if (c.date === d && (c.mood || c.sleep || c.note)) did.push({ k: 'checkin', text: 'Daily check-in', area: 'mental' }); });
-      (S.trackers || []).forEach(function (tr) { (tr.log || []).forEach(function (e) { if (e.d === d) did.push({ k: 'tracker', text: 'Logged ' + tr.name, area: tr.area }); }); });
-      (S.money || []).forEach(function (m) { if (m.date === d) did.push({ k: 'money', text: (m.kind === 'save' ? 'Saved ' : 'Money: ') + (m.note || m.amount || ''), area: 'financial' }); });
-      (S.people || []).forEach(function (p) { if ((p.log || []).indexOf(d) > -1) did.push({ k: 'person', text: 'Connected with ' + p.name, area: 'social' }); });
-      (S.goals || []).forEach(function (g) { (g.log || []).forEach(function (l) { if (l.d === d) did.push({ k: 'goal', text: 'Goal: ' + g.title, area: g.area }); }); });
-      return { d: d, did: did, missed: miss, xp: L.earned[d] || 0, penalty: (L.byDay[d] && L.byDay[d].penalty) || 0 };
-    });
+    out.log = cur.slice().reverse().map(function (d) { return dayDetail(S, L, d, today); });
     /* habits: each repeating task, how it is going now against the period before */
-    var habits = [], oneMissed = [], recent14 = win(14, 0);
+    var habits = [], oneMissed = [];
     (S.tasks || []).forEach(function (t) {
       var a = taskSlots(t, cur), b = taskSlots(t, prv);
       if (!t.repeat) { a.forEach(function (x) { if (!x.done) oneMissed.push({ text: t.text, area: t.area, d: x.d }); }); return; }
@@ -1268,7 +1354,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
         else if (ra < 35) st = 'avoided';
         else st = 'mixed';
       }
-      if (a.length >= 3 && since !== null && since >= 14 && recent14.length) st = 'stopped';
+      if (a.length >= 3 && since !== null && since >= 14) st = 'stopped';
       habits.push({ id: t.id, text: t.text, area: t.area, scheduled: a.length, done: da, rate: ra, before: rb, last: last, since: since, status: st });
     });
     var rank = { stopped: 0, avoided: 1, slipping: 2, mixed: 3, new: 4, solid: 5 };
@@ -1285,8 +1371,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     out.weekdays = wd.map(function (v, i) { return { dow: i, scheduled: wn[i], done: v, rate: wn[i] ? Math.round(v / wn[i] * 100) : null }; });
     /* lacking: the stats and areas that got the least in the last 14 days (and the last 30) */
     var st = statsOf(L), a14 = areaXp(L, ar, today, 14, 0), a30 = areaXp(L, ar, today, 30, 0), lack = [];
+    /* only areas you actually use: you have had XP in it, or you have a task, tracker or goal in it */
+    var used = {};
+    (L.events || []).forEach(function (e) { if (e.xp > 0) used[e.a] = 1; });
+    ['tasks', 'trackers', 'goals'].forEach(function (k) { (S[k] || []).forEach(function (x) { if (x.area) used[x.area] = 1; }); });
+    out.unusedAreas = ar.filter(function (a) { return !used[a.id]; }).map(function (a) { return a.name; });
     STATS.forEach(function (s) {
-      if (!aName[s.area]) return;
+      if (!aName[s.area] || !used[s.area]) return;
       lack.push({ stat: s.id, name: s.name, area: s.area, areaName: aName[s.area], level: st[s.id].L, pct: st[s.id].pct, xp14: a14[s.area] || 0, xp30: a30[s.area] || 0, what: s.what });
     });
     var top = Math.max.apply(null, lack.map(function (x) { return x.xp14; }).concat([1]));
@@ -1524,7 +1615,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     levelInfo: levelInfo, score: score, sortedLog: sortedLog, trackerStats: trackerStats, suggest: suggest, stepFor: stepFor, fmtN: fmtN,
     goalProgress: goalProgress, rawEvents: rawEvents, capEvents: capEvents, ledger: ledger, dayRisk: dayRisk, streakOf: streakOf,
     CHAR_OPTS: CHAR_OPTS, CHAR_COLORS: CHAR_COLORS, CLASSES: CLASSES, charDefault: charDefault, charClean: charClean, charTier: charTier, charClass: charClass,
-    THEMES: THEMES, themeById: themeById, customTheme: customTheme, themeVars: themeVars, contrast: contrast, lum: lum, mix: mix, readable: readable, windowXp: windowXp, areaXp: areaXp, reviewOf: reviewOf, balanceAt: balanceAt, idleInfo: idleInfo, BAL_DECAY: BAL_DECAY, IDLE_WARN: IDLE_WARN, IDLE_LIMIT: IDLE_LIMIT, tasksScheduled: tasksScheduled, taskDoneBy: taskDoneBy, honoredRest: honoredRest,
+    THEMES: THEMES, themeById: themeById, customTheme: customTheme, themeVars: themeVars, contrast: contrast, lum: lum, mix: mix, readable: readable, windowXp: windowXp, areaXp: areaXp, reviewOf: reviewOf, balanceAt: balanceAt, idleInfo: idleInfo, BAL_DECAY: BAL_DECAY, IDLE_WARN: IDLE_WARN, IDLE_LIMIT: IDLE_LIMIT, tasksScheduled: tasksScheduled, dailyCap: dailyCap, XP_TIERS: XP_TIERS, MAX_LEVEL: MAX_LEVEL, dayDetail: dayDetail, calendarMonth: calendarMonth, taskDoneBy: taskDoneBy, honoredRest: honoredRest,
     canon: canon, mergeStates: mergeStates, publicStats: publicStats, isOnline: isOnline, TRACKER_TEMPLATES: TRACKER_TEMPLATES
   };
 });
@@ -1615,6 +1706,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   function save() { S.updatedAt = Date.now(); persistLocal(); queuePush(); queuePresence(); try { scheduleNative(); } catch (e) {} }
   var _lg = { k: '', v: null };
   function xpLimit() { return E.xpCeiling(LG().level.L, !!(acct.admin && !acct.guest)); }
+  function limTxt(n) { return n === Infinity ? 'no limit' : fmtXp(n); }
+  function tierHelp() { return E.XP_TIERS.map(function (t, i) { var from = i ? E.XP_TIERS[i - 1][0] + 1 : 1; return 'levels ' + from + (t[0] === Infinity ? '+' : '–' + t[0]) + ': ' + fmtXp(t[1]) + ' per task, ' + fmtXp(t[2]) + ' a day'; }).join(' · '); }
   function LG() { E.setXpMax(acct.admin && !acct.guest ? 5000 : 1000); var k = [S.updatedAt, today(), acct.id, S.tasks.length, acct.admin ? 1 : 0].join('|'); if (_lg.k !== k || _lg.s !== S) { _lg = { k: k, s: S, v: E.ledger(S, today()) }; } return _lg.v; }
 
   /* Reminder bookkeeping stays on each device, so a reminder rings on every device. */
@@ -2860,8 +2953,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       '<section class="hero"><div class="hi">' + greet + (who ? ', ' + esc(who) : '') + (acct.admin ? ' <span class="badge" style="background:rgba(27,18,8,.85);color:#F2B93B">Creator</span>' : '') + '</div>' +
       '<div class="lv"><b>' + li.L + '</b><span>' + li.rank + '</span></div>' +
       '<div class="xpbar" role="img" aria-label="' + li.pct + ' percent to next level"><i style="width:' + li.pct + '%"></i></div>' +
-      '<div class="meta"><span><b>' + L.xp + '</b> XP</span><span><b>' + li.toNext + '</b> to level ' + (li.L + 1) + '</span><span><b>+' + xpToday + '</b> today</span><span><b>' + E.streakOf(S, t, L) + '</b> day streak</span>' +
-      (wk.penalty ? '<span class="loss"><b>−' + wk.penalty + '</b> lost this week</span>' : '') + '</div></section>' +
+      '<div class="meta"><span><b>' + fmtXp(L.xp) + '</b> XP</span>' + (li.max ? '<span><b>Max level</b> reached</span>' : '<span><b>' + fmtXp(li.toNext) + '</b> to level ' + (li.L + 1) + '</span>') + '<span><b>+' + fmtXp(xpToday) + '</b>' + (L.capToday === Infinity ? '' : ' / ' + fmtXp(L.capToday)) + ' today</span><span><b>' + E.streakOf(S, t, L) + '</b> day streak</span>' +
+      (wk.penalty ? '<span class="loss"><b>−' + wk.penalty + '</b> lost this week</span>' : '') + '</div>' +
+      (L.capped[t] ? '<div class="small" style="margin-top:6px">Daily XP limit reached (' + fmtXp(L.capToday) + '). Everything else you finish today still counts for your streak and your daily minimum.</div>' : '') + '</section>' +
       '<div class="cols"><div class="stack">' + yestBox +
       '<section class="panel"><div class="row between"><h3>Daily minimum</h3><span class="row"><span class="dots" role="img" aria-label="' + risk.n + ' of ' + E.DAILY_MIN + ' actions done">' + dots + '</span><span class="small mono">' + risk.n + ' / ' + E.DAILY_MIN + '</span></span></div>' + riskBox +
       '<div class="small muted">Counts: tasks done, workouts, tracker entries, goal progress, people contacted, money logged.</div>' + restBtn + '</section>' +
@@ -2872,8 +2966,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       '<label class="f">Time (optional)<input type="time" id="t-time"></label>' +
       '<label class="f">Life area<select id="t-area">' + areaOpts('') + '</select></label>' +
       '<label class="f">Size (the XP it is worth)<select id="t-prio"><option value="1">Light · 20 XP</option><option value="2" selected>Normal · 40 XP</option><option value="3">Big · 80 XP</option><option value="4">Huge · 100 XP</option><option value="5">Extreme · 200 XP</option></select></label>' +
-      '<label class="f">Or set your own XP (1 to ' + xpLimit() + ')<input type="number" id="t-xp" min="1" max="' + xpLimit() + '" step="1" placeholder="e.g. 150"></label>' +
-      '<div class="small muted" style="flex-basis:100%">' + (acct.admin && !acct.guest ? 'Creator: you can give a task up to 5,000 XP.' : 'Your limit now is ' + xpLimit() + ' XP. It grows with your level: 200 at levels 1 to 10, then 20 more per level, up to 1,000 at level 50.') + '</div>' +
+      '<label class="f">Or set your own XP (' + (xpLimit() === Infinity ? 'no limit' : '1 to ' + fmtXp(xpLimit())) + ')<input type="number" id="t-xp" min="1"' + (xpLimit() === Infinity ? '' : ' max="' + xpLimit() + '"') + ' step="1" placeholder="e.g. 150"></label>' +
+      '<div class="small muted" style="flex-basis:100%">' + (acct.admin && !acct.guest ? 'Creator: no limit on task XP and no daily XP limit.' : 'Your limit now is ' + fmtXp(xpLimit()) + ' XP per task and ' + fmtXp(LG().capToday) + ' XP a day. Both grow with your level (' + tierHelp() + '). XP over the daily limit is not added, but the task still counts as done.') + '</div>' +
       '<label class="f">Measure it (optional)<input type="text" id="t-unit" list="units" maxlength="16" autocomplete="off" placeholder="km, pages, minutes, people"></label><datalist id="units"><option value="km"><option value="pages"><option value="minutes"><option value="people"><option value="reps"><option value="words"><option value="calls"><option value="sessions"></datalist>' +
       '<label class="f">Target each time (optional)<input type="number" id="t-target" min="0" step="any" placeholder="e.g. 10"></label>' +
       '<label class="row small" style="flex:1 1 150px;gap:8px"><input type="checkbox" id="t-repeat"> Repeat every day</label>' +
@@ -3013,8 +3107,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       return '<div class="item block" style="gap:4px"><div class="row between"><b>' + short(d) + '</b><span class="neg mono">−' + b.penalty + ' XP</span></div><div class="small muted">' + b.reasons.map(function (r) { return esc(r.text) + ' (−' + r.p + ')'; }).join(' · ') + '</div></div>';
     }).join('');
     var rules = '<details class="more"><summary>How XP works</summary><div class="small stack" style="gap:8px;margin-top:6px">' +
-      '<div><b>You earn:</b> tasks 20 / 40 / 80 / 100 / 200 (the size you choose; measured tasks pay more for more, better and improving work, and less for repeating the same), workouts 60 to 160 (rate your effort, beat your last session for a bonus), tracker entries ' + E.TRACK_XP + ', a new personal record +' + E.PR_BONUS + ', check-ins 20 to 40, people 32, money 12 to 24, goal progress ' + E.GOAL_LOG_XP + ', reaching a goal +' + E.GOAL_REACH_XP + '. Each kind has a daily cap so spamming does not pay.</div>' +
+      '<div><b>You earn:</b> tasks 20 / 40 / 80 / 100 / 200 (the size you choose; measured tasks pay more for more, better and improving work, and less for repeating the same) or your own XP up to your limit, workouts 60 to 160 (rate your effort, beat your last session for a bonus), tracker entries ' + E.TRACK_XP + ', a new personal record +' + E.PR_BONUS + ', check-ins 20 to 40, people 32, money 12 to 24, goal progress ' + E.GOAL_LOG_XP + ', reaching a goal +' + E.GOAL_REACH_XP + '. Each kind has a daily cap so spamming does not pay.</div>' +
       '<div><b>You lose:</b> half a task’s XP when you miss it, ' + E.SHORT_PER + ' XP for every action short of the daily minimum of ' + E.DAILY_MIN + ', and an extra ' + E.IDLE_STEP + ' XP (growing each day, up to ' + E.IDLE_MAX + ') for each day in a row with nothing done. The most you can lose in one day is ' + E.DAY_PEN_CAP + '.</div>' +
+      '<div><b>Limits:</b> ' + tierHelp() + '. XP over the daily limit is not added, but what you did still counts. The highest level is ' + E.MAX_LEVEL + '.</div>' +
       '<div><b>Fair play:</b> your first ' + E.GRACE + ' days are free. One rest day per week is allowed. Entries logged more than 4 days after their date earn nothing. Your level can go down, and it climbs back as you act.</div></div></details>';
     return '<div class="cols"><div class="stack">' + improvePanel() + '<section class="panel"><h2>Life balance</h2><div class="small muted">How strong each area is right now. Every day you skip an area it fades, and a missed task pulls its area down. Doing something in it brings it back up.</div>' + radar(vals) + '<div class="stack" style="gap:12px">' + bars + '</div></section>' +
       '<section class="panel"><h3>XP earned per day</h3>' + chart(dxp, 'XP earned per day', Math.max(160, Math.max.apply(null, dxp)), function (v) { return v; }, days) + '</section>' +
@@ -3464,7 +3559,48 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   function rvDelta(a, b, unit, goodUp) {
     if (a === null || b === null || a === undefined || b === undefined) return '';
     var x = a - b; if (!x) return '<span class="muted">same as before</span>';
-    return '<span class="' + ((x > 0) === (goodUp !== false) ? 'pos' : 'neg') + '">' + (x > 0 ? '+' : '−') + Math.abs(x) + (unit || '') + ' vs before</span>';
+    return '<span class="' + ((x > 0) === (goodUp !== false) ? 'pos' : 'neg') + '">' + (x > 0 ? '+' : '−') + fmtXp(Math.abs(x)) + (unit || '') + ' vs before</span>';
+  }
+  /* ---------- Progress > Review: a calendar of every day ---------- */
+  var CAL_TXT = { full: 'Did it all', part: 'Partly done', skip: 'Skipped', rest: 'Rest day', today: 'Today', before: 'Before you started', future: '' };
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function calendarPanel(t, L) {
+    var thisM = t.slice(0, 7), first = (L.start || t).slice(0, 7), ym = ui.calM || thisM;
+    if (ym > thisM) ym = thisM; if (ym < first) ym = first;
+    var M = E.calendarMonth(S, L, ym, t), p = ym.split('-').map(Number);
+    var sel = ui.calD && ui.calD.slice(0, 7) === ym ? ui.calD : (ym === thisM ? t : '');
+    var cells = '';
+    for (var i = 0; i < M.lead; i++) cells += '<span class="cal-d blank"></span>';
+    M.days.forEach(function (x) {
+      var dn = +x.d.slice(8), live = x.status !== 'future' && x.status !== 'before';
+      var net = !live ? '' : (x.net > 0 ? '+' + fmtXp(x.net) : x.net < 0 ? '−' + fmtXp(-x.net) : '0');
+      var aria = dn + ' ' + MONTHS[p[1] - 1] + ': ' + (CAL_TXT[x.status] || 'not yet') + (net ? ', ' + net + ' XP' : '');
+      cells += '<button class="cal-d s-' + x.status + (x.d === sel ? ' on' : '') + (x.d === t ? ' now' : '') + '"' + (live ? ' data-act="cal-day" data-v="' + x.d + '"' : ' disabled') +
+        ' aria-label="' + aria + '" aria-pressed="' + (x.d === sel) + '"><b>' + dn + '</b><span>' + net + '</span></button>';
+    });
+    var prevOk = ym > first, nextOk = ym < thisM;
+    var head = '<div class="row between"><h3>Calendar</h3><span class="row" style="gap:6px"><button class="tiny" data-act="cal-m" data-v="-1"' + (prevOk ? '' : ' disabled') + ' aria-label="Previous month">‹</button>' +
+      '<b class="small" style="min-width:118px;text-align:center">' + MONTHS[p[1] - 1] + ' ' + p[0] + '</b><button class="tiny" data-act="cal-m" data-v="1"' + (nextOk ? '' : ' disabled') + ' aria-label="Next month">›</button></span></div>';
+    var sm = M.sum, streak = E.streakOf(S, t, L);
+    var sumTxt = '<div class="stats"><div class="stat"><b class="pos">' + sm.full + '</b><span>days you did it all</span></div><div class="stat"><b>' + sm.part + '</b><span>partly done</span></div>' +
+      '<div class="stat"><b class="neg">' + sm.skip + '</b><span>days skipped</span></div><div class="stat"><b>' + sm.rest + '</b><span>rest days</span></div></div>' +
+      '<div class="small muted">This month: <span class="pos">+' + fmtXp(sm.xp) + '</span>' + (sm.penalty ? ' <span class="neg">−' + fmtXp(sm.penalty) + '</span>' : '') + ' XP. Current streak <b>' + streak + '</b> day' + (streak === 1 ? '' : 's') + ', longest ever <b>' + M.longest + '</b>.</div>';
+    var legend = '<div class="cal-key small muted"><span><i class="s-full"></i>Did it all</span><span><i class="s-part"></i>Partly done</span><span><i class="s-skip"></i>Skipped</span><span><i class="s-rest"></i>Rest day</span></div>';
+    var detail = '';
+    var x = sel ? M.days.filter(function (y) { return y.d === sel; })[0] : null;
+    if (x) {
+      var items = x.did.map(function (d) { return '<div class="small">✓ ' + esc(d.text) + ' ' + chip(d.area) + '</div>'; }).join('') +
+        x.missed.map(function (d) { return '<div class="small muted">✗ ' + esc(d.text) + ' ' + chip(d.area) + ' <i>(not done)</i></div>'; }).join('');
+      var lost = x.reasons.filter(function (r) { return r.k !== 'task'; }).map(function (r) { return esc(r.text) + ' (−' + r.p + ')'; }).join(' · ');
+      var empty = x.status === 'rest' ? 'Rest day. Nothing was needed.' : x.status === 'today' ? 'Nothing done yet today.' : 'Nothing recorded on this day.';
+      detail = '<div class="cal-detail"><div class="row between"><b>' + rvDay(x.d) + (x.d === t ? ' (today)' : '') + '</b><span class="small ' + (x.status === 'full' ? 'pos' : x.status === 'skip' ? 'neg' : 'muted') + '">' + (CAL_TXT[x.status] || '') + '</span></div>' +
+        '<div class="small" style="margin:2px 0 6px">' + x.did.length + ' done' + (x.missed.length ? ', ' + x.missed.length + ' missed' : '') + ' · <span class="pos">+' + fmtXp(x.xp) + '</span>' + (x.penalty ? ' <span class="neg">−' + fmtXp(x.penalty) + '</span>' : '') + ' XP' +
+        (x.capped ? ' · <span class="muted">' + fmtXp(x.capped) + ' over the daily limit, not added</span>' : '') + '</div>' +
+        '<div class="stack" style="gap:3px">' + (items || '<div class="small muted">' + empty + '</div>') + '</div>' +
+        (lost ? '<div class="small neg" style="margin-top:6px">' + lost + '</div>' : '') + '</div>';
+    }
+    return '<section class="panel">' + head + '<div class="cal"><div class="cal-h">' + ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(function (d) { return '<span>' + d + '</span>'; }).join('') + '</div>' +
+      '<div class="cal-g">' + cells + '</div></div>' + legend + detail + sumTxt + '</section>';
   }
   function subReview() {
     var n = +ui.rv || 7, t = today(), L = LG(), R = E.reviewOf(S, L, t, n), now = R.now, bf = R.before;
@@ -3481,9 +3617,14 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       var ds = R.log.slice().reverse().map(function (x) { return x.d; }), vals = R.log.slice().reverse().map(function (x) { return x.xp; });
       trend = '<h3>XP each day</h3>' + chart(vals, 'XP earned each day', Math.max(160, Math.max.apply(null, vals)), fmtXp, ds);
     } else {
+      /* the period cut into blocks of 7 days, newest ending today; the oldest block holds what is left so the rows cover exactly n days */
       var rows = [], wk = Math.ceil(n / 7);
-      for (var i = wk - 1; i >= 0; i--) { var w = E.reviewOf(S, L, shift(t, -7 * i), 7).now; rows.push('<div class="row between small"><span>' + (i === 0 ? 'This week' : i + (i === 1 ? ' week ago' : ' weeks ago')) + '</span><span class="mono">' + (w.rate === null ? 'no tasks' : w.rate + '% · ' + w.done + '/' + w.scheduled) + '</span></div><div class="bar"><i style="width:' + (w.rate || 0) + '%"></i></div>'); }
-      trend = '<h3>Tasks finished, week by week</h3><div class="stack" style="gap:5px">' + rows.join('') + '</div>';
+      for (var i = wk - 1; i >= 0; i--) {
+        var size = Math.min(7, n - 7 * i), end = shift(t, -7 * i), from = shift(end, -(size - 1)), w = E.reviewOf(S, L, end, size).now;
+        var label = i === 0 ? 'Last 7 days' : short(from) + (size > 1 ? ' – ' + short(end) : '');
+        rows.push('<div class="row between small"><span>' + label + '</span><span class="mono">' + (w.rate === null ? 'no tasks' : w.rate + '% · ' + w.done + '/' + w.scheduled) + '</span></div><div class="bar"><i style="width:' + (w.rate || 0) + '%"></i></div>');
+      }
+      trend = '<h3>Tasks finished, 7 days at a time</h3><div class="stack" style="gap:5px">' + rows.join('') + '</div>';
     }
     /* habits */
     var hb = R.habits.length ? R.habits.map(function (h) {
@@ -3497,7 +3638,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       (!liked.length && !dropped.length ? '<div class="muted">Not enough repeating tasks yet to tell what you like. Keep logging for a few days.</div>' : '') + '</div>';
     /* days */
     var shown = R.log.slice(0, 14).map(function (x, i) {
-      var items = x.did.map(function (d) { return '<div class="small">✓ ' + esc(d.text) + ' ' + chip(d.area) + '</div>'; }).join('') + x.missed.map(function (d) { return '<div class="small muted">✗ ' + esc(d.text) + ' <i>(not done)</i></div>'; }).join('');
+      var items = x.did.map(function (d) { return '<div class="small">✓ ' + esc(d.text) + ' ' + chip(d.area) + '</div>'; }).join('') + x.missed.map(function (d) { return '<div class="small muted">✗ ' + esc(d.text) + ' ' + chip(d.area) + ' <i>(not done)</i></div>'; }).join('');
       return '<details class="more"' + (i < 3 ? ' open' : '') + '><summary>' + rvDay(x.d) + (x.d === t ? ' (today)' : '') + ' · ' + x.did.length + ' done' + (x.missed.length ? ', ' + x.missed.length + ' missed' : '') + ' · <span class="pos">+' + x.xp + '</span>' + (x.penalty ? ' <span class="neg">−' + x.penalty + '</span>' : '') + '</summary><div class="stack" style="gap:3px;margin:4px 0 8px">' + (items || '<div class="small muted">Nothing recorded.</div>') + '</div></details>';
     }).join('');
     /* areas */
@@ -3512,8 +3653,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var lack = R.lacking.length ? R.lacking.map(function (x) {
       return '<div class="item block" style="gap:3px"><div class="row between"><b>' + esc(x.name) + ' · level ' + x.level + '</b><span class="small neg">' + (x.level0 ? 'nothing for 14 days' : x.share + '% of your top area') + '</span></div><div class="small muted">' + esc(x.what) + ' feeds it. Add one small repeating ' + esc(x.areaName.toLowerCase()) + ' task (Size: small) and do it a few times this week.</div></div>';
     }).join('') : '<div class="empty">Nothing is badly behind. Your effort is spread well across your life areas.</div>';
+    if (R.unusedAreas && R.unusedAreas.length) lack += '<div class="small muted" style="margin-top:4px">Not counted, because you do not use them yet: ' + R.unusedAreas.map(esc).join(', ') + '. Add a task in one to include it.</div>';
     var strong = R.strongest && R.strongest.xp14 > 0 ? '<div class="small muted" style="margin-top:8px">Strongest right now: <b>' + esc(R.strongest.name) + '</b> (level ' + R.strongest.level + ').</div>' : '';
-    return '<div class="cols"><div class="stack"><section class="panel"><h2>Your review</h2><div class="small muted">Last ' + n + ' days compared with the ' + n + ' before.</div>' + head + '</section>' +
+    return '<div class="cols"><div class="stack"><section class="panel"><h2>Your review</h2><div class="small muted">Last ' + n + ' days compared with the ' + n + ' before.</div>' + head + '</section>' + calendarPanel(t, L) +
       '<section class="panel">' + trend + '</section>' +
       '<section class="panel"><h3>What you like, what you drop</h3>' + talk + '</section>' +
       '<section class="panel"><h3>Day by day</h3>' + shown + (n > 14 ? '<div class="small muted">Showing the last 14 days.</div>' : '') + '</section></div>' +
@@ -3955,6 +4097,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var b = e.target.closest('[data-act]'); if (!b) return;
     var a = b.getAttribute('data-act'), id = b.getAttribute('data-id'), v = b.getAttribute('data-v'), t = today();
     if (a === 'tab') { markStale(); return go(b.getAttribute('data-tab')); }
+    if (a === 'cal-day') { ui.calD = v; render(); return; }
+    if (a === 'cal-m') { var cm = (ui.calM || t.slice(0, 7)).split('-').map(Number), nd = new Date(cm[0], cm[1] - 1 + (+v), 1); ui.calM = nd.getFullYear() + '-' + String(nd.getMonth() + 1).padStart(2, '0'); ui.calD = ''; render(); return; }
     if (a === 'sub' || a === 'psub' || a === 'hsub' || a === 'rvp' || a === 'csub' || a === 'msub' || a === 'crsub') { bootFx(); ui[a === 'rvp' ? 'rv' : a] = v; if (a === 'csub') { ui.lesson = ''; ui.thread = ''; } if (a === 'csub' || a === 'crsub') markStale(); render(); return; }
     if (a === 'goto') { var tb = b.getAttribute('data-tab'), sb2 = b.getAttribute('data-sub'); if (tb === 'progress' && sb2) ui.psub = sb2; if (tb === 'life' && sb2) ui.sub = sb2; if (tb === 'community' && sb2) { ui.csub = sb2; markStale(); } go(tb); return; }
     if (a === 'focus-task') { var ti = document.getElementById('t-text'); if (ti) { ti.scrollIntoView({ behavior: 'smooth', block: 'center' }); ti.focus(); } return; }
@@ -4098,7 +4242,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       if (!v('t-text')) return;
       var rep = document.getElementById('t-repeat').checked;
       var cx = Math.round(num(v('t-xp'))), tk = { id: uid(), text: v('t-text'), area: v('t-area') || S.areas[0].id, prio: Math.max(1, Math.min(5, +v('t-prio') || 2)), time: v('t-time'), remind: document.getElementById('t-remind').checked && !!v('t-time'), repeat: rep };
-      if (cx > 0) { var lim = xpLimit(); tk.xp = Math.min(cx, lim); if (cx > lim) toast('Your limit is ' + lim + ' XP right now, so this task was set to ' + lim + '.'); }
+      if (cx > 0) { var lim = xpLimit(); tk.xp = Math.min(cx, lim); if (cx > lim) toast('Your limit is ' + fmtXp(lim) + ' XP per task right now, so this task was set to ' + fmtXp(lim) + '.'); }
       if (v('t-unit')) { tk.m = { unit: v('t-unit').slice(0, 16) }; var tg = num(v('t-target')); if (tg > 0) tk.m.target = tg; tk.res = {}; }
       if (rep) { tk.created = t; tk.doneDates = []; } else { tk.date = t; tk.done = false; }
       S.tasks.push(tk); ['t-text', 't-time', 't-unit', 't-target', 't-xp'].forEach(function (i) { document.getElementById(i).value = ''; });
