@@ -5,7 +5,9 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0B0F17">
 <title>Ascension</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<!-- fonts load in the background, so the app opens straight away even on a slow connection -->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" media="print" onload="this.media='all'">
 <style>
 body{margin:0}[hidden]{display:none!important}
 /* Layout: sunrise-ember brand on a deep slate ground. Fixed sidebar on desktop, bottom bar on phones; content in auto-fitting panel columns. */
@@ -873,6 +875,19 @@ html[data-density=compact] .status { padding: 14px 16px; gap: 8px; }
 }
 @media (min-width: 700px) { .hero-photo { height: 240px; } }
 
+/* ===== Speed: keep scrolling and tapping smooth on phones and older computers ===== */
+/* Panels far down the page are only drawn when you scroll near them */
+#view > .stack > .panel, #view .tmain > .panel, #view .tside > .panel, .aw-grid > .aw { content-visibility: auto; contain-intrinsic-size: auto 320px; }
+.aw-grid > .aw { contain-intrinsic-size: auto 110px; }
+/* Big glowing frames keep their glow but no longer re-draw it many times a second */
+html[data-motion=pulse] .hero, html[data-motion=storm] .hero, html[data-motion=pulse] .char-win, html[data-motion=storm] .char-win, html[data-motion=pulse] .tour-card, html[data-motion=storm] .tour-card { animation: none; box-shadow: 0 0 calc(var(--glow) * 18px) color-mix(in srgb, var(--b1) 40%, transparent); }
+/* Touch screens: solid bars instead of see-through blurred ones (blur is slow to draw while scrolling) */
+@media (pointer: coarse), (max-width: 899px) {
+  nav, .top, #tour { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+  nav { background: color-mix(in srgb, var(--bg) 97%, #000) !important; }
+  .top { background: color-mix(in srgb, var(--bg) 97%, #000) !important; }
+}
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -1291,8 +1306,16 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   function tasksScheduled(S, d) {
     return (S.tasks || []).filter(function (t) { return t.repeat ? t.created <= d : t.date === d; });
   }
+  /* quick lookup of the days a repeating task was done (rebuilt only when its list changes) */
+  var DONE_SETS = typeof WeakMap === 'function' ? new WeakMap() : null;
+  function doneSet(arr) {
+    if (!DONE_SETS) return null;
+    var c = DONE_SETS.get(arr);
+    if (!c || c.n !== arr.length || c.last !== arr[arr.length - 1]) { c = { n: arr.length, last: arr[arr.length - 1], set: new Set(arr) }; DONE_SETS.set(arr, c); }
+    return c.set;
+  }
   function taskDoneBy(t, d) {
-    if (t.repeat) return (t.doneDates || []).indexOf(d) > -1;
+    if (t.repeat) { var dd = t.doneDates || []; if (dd.length < 12) return dd.indexOf(d) > -1; var ds = doneSet(dd); return ds ? ds.has(d) : dd.indexOf(d) > -1; }
     return !!t.done && (t.doneOn || t.date) <= d;
   }
 
@@ -2147,7 +2170,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   var LOOK_KEY = 'ascension-look';
   var MOTIONS = [['calm', 'Calm', 'Slow breathing glow'], ['pulse', 'Pulse', 'Glowing borders and scanning light'], ['storm', 'Storm', 'Full System energy'], ['off', 'Off', 'No movement']];
   var reduced = false; try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  var APP_VERSION = '15.0.0';   // shown in the sidebar and in More > Account, so you can check which version is running
+  var APP_VERSION = '15.1.0';   // shown in the sidebar and in More > Account, so you can check which version is running
   var look = { id: 'monarch', custom: null, motion: reduced ? 'off' : 'pulse', size: 'normal', corners: 'sharp', pattern: 'on', density: 'comfy' };
   var STYLE_OPTS = { size: [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']], corners: [['sharp', 'Sharp'], ['soft', 'Rounded']], pattern: [['on', 'On'], ['off', 'Off']], density: [['comfy', 'Roomy'], ['compact', 'Compact']] };
   function styleOk(k, v) { return STYLE_OPTS[k].some(function (o) { return o[0] === v; }); }
