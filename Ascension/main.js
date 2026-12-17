@@ -4,6 +4,13 @@ const path = require('path');
 
 app.setAppUserModelId('com.ascension.app');
 
+// Use the graphics card fully: some laptops block it by default, which makes the app feel slow.
+app.commandLine.appendSwitch('ignore-gpu-blocklist');
+app.commandLine.appendSwitch('enable-gpu-rasterization');
+app.commandLine.appendSwitch('enable-zero-copy');
+// On laptops with two graphics chips, use the faster one.
+app.commandLine.appendSwitch('force_high_performance_gpu');
+
 let win = null;
 
 if (!app.requestSingleInstanceLock()) {
@@ -26,7 +33,7 @@ if (!app.requestSingleInstanceLock()) {
       title: 'Ascension',
       icon: path.join(__dirname, 'build', 'icon.png'),
       autoHideMenuBar: true,
-      webPreferences: { contextIsolation: true, nodeIntegration: false, spellcheck: false }
+      webPreferences: { contextIsolation: true, nodeIntegration: false, spellcheck: false, backgroundThrottling: false }
     });
     win.removeMenu();
     win.loadFile(path.join(__dirname, 'www', 'index.html'));
