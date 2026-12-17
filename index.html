@@ -97,12 +97,34 @@ label.chip:has(input:focus-visible) { outline: 2px solid var(--focus); outline-o
 .bell { width: 28px; height: 28px; flex: none; display: grid; place-items: center; color: var(--muted); }
 .bell svg { width: 18px; height: 18px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 10px; }
+/* calendar (Progress > Review) */
+.cal { display: flex; flex-direction: column; gap: 4px; }
+.cal-h, .cal-g { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-h span { text-align: center; font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; }
+.cal-d { --c: var(--line); appearance: none; font: inherit; color: var(--fg); min-height: 50px; padding: 4px 2px; border-radius: 9px; border: 1px solid var(--line); background: color-mix(in srgb, var(--surface), var(--c) 22%); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; cursor: pointer; min-width: 0; }
+.cal-d b { font-size: 13px; line-height: 1.1; }
+.cal-d span { font-family: var(--mono); font-size: 9.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.cal-d.blank { visibility: hidden; }
+.cal-d[disabled] { cursor: default; opacity: .35; background: transparent; }
+.cal-d.s-full { --c: var(--good); border-color: color-mix(in srgb, var(--good) 55%, var(--line)); }
+.cal-d.s-part { --c: #F2B93B; }
+.cal-d.s-skip { --c: var(--danger); border-color: color-mix(in srgb, var(--danger) 50%, var(--line)); }
+.cal-d.s-rest { --c: var(--muted); border-style: dashed; }
+.cal-d.s-today { --c: var(--accent); }
+.cal-d.now b { text-decoration: underline; text-underline-offset: 3px; }
+.cal-d.on { outline: 2px solid var(--focus); outline-offset: 1px; }
+.cal-d:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.cal-key { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.cal-key span { display: inline-flex; align-items: center; gap: 6px; }
+.cal-key i { width: 11px; height: 11px; border-radius: 3px; display: inline-block; border: 1px solid var(--line); }
+.cal-key i.s-full { background: var(--good); } .cal-key i.s-part { background: #F2B93B; } .cal-key i.s-skip { background: var(--danger); } .cal-key i.s-rest { border-style: dashed; }
+.cal-detail { border-top: 1px solid var(--line); padding-top: 10px; }
 .stat { background: var(--surface2); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 2px; }
 .stat b { font-family: var(--display); font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .stat span { font-size: 12px; color: var(--muted); }
 .bar { --c: var(--b1); height: 10px; background: var(--surface2); border-radius: 99px; overflow: hidden; border: 1px solid var(--line); }
 .bar i { display: block; height: 100%; background: var(--c); border-radius: 99px; }
-.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
+.seg { display: grid; grid-template-columns: repeat(var(--n, 4), 1fr); gap: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
 .seg button { border: 0; background: transparent; min-height: 40px; color: var(--muted); }
 .seg button[aria-pressed=true] { background: var(--brand); color: var(--ink); }
 .item.block { flex-direction: column; align-items: stretch; gap: 10px; }
@@ -553,6 +575,303 @@ html[data-motion=off] .ch-bolt path { opacity: .8; }
 .seg.tabs button { flex: 1 1 auto; padding-left: 12px; padding-right: 12px; white-space: nowrap; }
 .stage3d { -webkit-mask-image: radial-gradient(ellipse 78% 72% at 50% 52%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 78% 72% at 50% 52%, #000 62%, transparent 100%); }
 
+/* v9.1: on phones the picture banners are shorter so tasks and daily progress show without scrolling */
+@media (max-width: 699px) {
+  .hero-photo { height: 132px; margin-bottom: 12px; }
+  .hero-photo img { object-position: 50% 20%; }
+  .hero-photo .hp-cap { bottom: 8px; }
+  .banner { height: 104px; margin-bottom: 12px; }
+  .banner.big { height: 130px; }
+  .hero { padding: 16px; gap: 10px; }
+  .hero .lv b { font-size: 44px; }
+}
+
+/* v9.1: tidy task rows: tick | name + small tags underneath | quiet delete */
+.item.task { display: grid; grid-template-columns: auto 1fr auto; column-gap: 12px; row-gap: 4px; align-items: center; padding: 12px 0; }
+.item.task .check { grid-row: 1 / 3; grid-column: 1; align-self: center; }
+.item.task .txt { grid-column: 2; grid-row: 1; flex: none; min-width: 0; }
+.item.task .meta { grid-column: 2; grid-row: 2; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.item.task .meta .time { width: auto; font-size: 11px; }
+.item.task .meta .chip { font-size: 11px; padding: 1px 8px; }
+.item.task .meta .tag { font-size: 11px; }
+.item.task .del { grid-column: 3; grid-row: 1 / 3; border-color: transparent; background: transparent; min-height: 36px; min-width: 36px; padding: 0; opacity: .55; }
+.item.task .del:hover, .item.task .del:focus-visible { opacity: 1; }
+
+/* v12: Arena */
+.arena-field { display: grid; grid-template-columns: 1fr auto 1fr; gap: 6px; align-items: end; }
+.arena-field .fighter { display: flex; flex-direction: column; gap: 4px; min-width: 0; text-align: center; }
+.arena-field .vs { font-family: var(--display); font-weight: 800; letter-spacing: .1em; align-self: center; color: var(--b2); }
+.arena-stage { position: relative; width: 100%; height: 250px; overflow: hidden; border-radius: 6px; background: radial-gradient(ellipse at 50% 85%, color-mix(in srgb, var(--b1) 22%, transparent), transparent 70%); }
+.arena-stage .stage3d-in { position: absolute; inset: 0; }
+.arena-stage canvas { width: 100%; height: 100%; display: block; }
+.hpbar { height: 10px; border-radius: 6px; background: color-mix(in srgb, var(--fg) 14%, transparent); overflow: hidden; }
+.hpbar i { display: block; height: 100%; background: linear-gradient(90deg, #ff5a4d, #ffb347); transition: width .45s ease; }
+.blogs { margin-top: 10px; display: flex; flex-direction: column; gap: 4px; min-height: 90px; font-size: 14px; }
+.blog.me { color: var(--b2); } .blog.them { color: var(--fg); opacity: .85; }
+@media (max-width: 520px) { .arena-stage { height: 200px; } }
+
+/* ===================== v15: appearance overhaul ===================== */
+/* Spacing and type rhythm */
+.main { max-width: 1160px; gap: 18px; }
+.panel { padding: 18px; gap: 14px; }
+@media (min-width: 900px) { .panel { padding: 20px 22px; } }
+h2 { font-size: 22px; }
+.stack { gap: 18px; }
+
+/* Header: one tidy line on every screen */
+.top { min-height: 44px; }
+.top-r { gap: 10px; flex-wrap: nowrap; }
+.sync { display: inline-flex; align-items: center; gap: 7px; font-family: var(--mono); font-size: 11px; letter-spacing: .04em; color: var(--muted); padding: 5px 10px; border-radius: 99px; border: 1px solid color-mix(in srgb, var(--edge) 30%, transparent); background: color-mix(in srgb, var(--bg) 60%, transparent); white-space: nowrap; }
+.sync i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.sync[data-state=synced] i { background: var(--good); box-shadow: 0 0 0 3px color-mix(in srgb, var(--good) 25%, transparent); }
+.sync[data-state=syncing] i, .sync[data-state=connecting] i { background: #F2B93B; animation: blink 1s steps(1) infinite; }
+.sync[data-state=error] i { background: var(--danger); }
+.icon-btn { display: inline-flex; align-items: center; gap: 7px; }
+.icon-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width: 899px) {
+  .top { position: sticky; top: 0; z-index: 9; margin: -18px calc(-1 * max(16px, env(safe-area-inset-left, 0px))) 0; padding: 10px max(16px, env(safe-area-inset-right, 0px)) 10px max(16px, env(safe-area-inset-left, 0px));
+    background: color-mix(in srgb, var(--bg) 82%, transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); border-bottom: 1px solid color-mix(in srgb, var(--edge) 22%, transparent); }
+  .top .brand { font-size: 14px; letter-spacing: .14em; }
+  .top .brand svg { width: 26px; height: 26px; }
+  .top .date { display: none; }
+  .icon-btn span { display: none; }
+  .icon-btn { width: 40px; min-height: 40px; padding: 0; justify-content: center; }
+  .sync { padding: 5px 9px; }
+}
+@media (max-width: 420px) { .sync .sync-label { display: none; } .sync { padding: 8px; } }
+
+/* Sidebar: your level at a glance */
+@media (min-width: 900px) {
+  nav .side-foot { padding: 12px; border-radius: 8px; border: 1px solid color-mix(in srgb, var(--edge) 30%, transparent); background: color-mix(in srgb, var(--surface) 80%, transparent); }
+}
+.sf { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.sf-lv { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 8px; font: 800 18px var(--display); color: var(--ink); background: var(--brand); box-shadow: 0 0 calc(var(--glow) * 14px) color-mix(in srgb, var(--b1) 55%, transparent); }
+.sf-t { min-width: 0; display: flex; flex-direction: column; }
+.sf-t b { color: var(--fg); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sf-t span { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sf-bar { height: 6px; }
+
+/* Today: the status window */
+.status { padding: 22px; gap: 12px; }
+.status::after { opacity: .7; }
+.st-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; position: relative; z-index: 1; }
+.st-head .hi { margin: 0; }
+.st-reset { font-size: 12px; color: var(--muted); font-family: var(--mono); letter-spacing: .04em; }
+.st-reset b { color: var(--accent); font-weight: 600; letter-spacing: .08em; }
+.st-body { display: flex; align-items: center; gap: 20px; position: relative; z-index: 1; }
+.st-lv { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; min-width: 108px; padding: 8px 14px 10px; border-radius: 8px;
+  border: 1px solid color-mix(in srgb, var(--edge) 60%, transparent); background: color-mix(in srgb, var(--bg) 55%, transparent);
+  box-shadow: inset 0 0 calc(var(--glow) * 24px) color-mix(in srgb, var(--b1) 22%, transparent), 0 0 calc(var(--glow) * 18px) color-mix(in srgb, var(--b1) 25%, transparent); }
+.st-lv span { font-family: var(--mono); font-size: 10px; letter-spacing: .3em; text-transform: uppercase; color: var(--accent); }
+.st-lv b { font-family: var(--display); font-weight: 800; font-size: 60px; line-height: .95; letter-spacing: -.03em; color: var(--fg); text-shadow: 0 0 calc(var(--glow) * 24px) var(--b1), 0 0 calc(var(--glow) * 5px) var(--b2); font-variant-numeric: tabular-nums; }
+.st-id { min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.st-rank { font-family: var(--display); font-weight: 800; font-size: 26px; line-height: 1.05; text-transform: uppercase; letter-spacing: .08em; color: var(--accent); text-shadow: 0 0 calc(var(--glow) * 16px) color-mix(in srgb, var(--b1) 70%, transparent); overflow-wrap: anywhere; }
+.st-tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.st-tags:empty { display: none; }
+.st-xp b { font-size: 20px; color: var(--fg); }
+.st-xp span { font-size: 13px; color: var(--muted); }
+.st-bar { display: flex; align-items: center; gap: 12px; position: relative; z-index: 1; }
+.st-bar .xpbar { flex: 1; height: 14px; }
+.st-bar > span { font-size: 13px; color: var(--accent); min-width: 40px; text-align: right; }
+.st-sub { font-size: 13px; color: var(--muted); margin-top: -4px; position: relative; z-index: 1; }
+.st-sub b { color: var(--fg); }
+.st-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; position: relative; z-index: 1; }
+.st-cell { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 6px; min-width: 0; background: color-mix(in srgb, var(--bg) 55%, transparent); border: 1px solid color-mix(in srgb, var(--edge) 26%, transparent); }
+.st-cell > span:first-child { font-size: 10px; font-family: var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--muted); }
+.st-cell b { font-size: 20px; color: var(--fg); display: inline-flex; align-items: center; gap: 4px; white-space: nowrap; }
+.st-cell b.pos { color: var(--good); } .st-cell b.neg { color: var(--danger); }
+.st-cell em { font-style: normal; font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-cell .dots { margin-top: 3px; }
+.st-cell .dots i { width: 11px; height: 11px; }
+.st-cell .fl { width: 19px; height: 19px; fill: none; stroke: #FF8A3D; stroke-width: 1.8; stroke-linejoin: round; filter: drop-shadow(0 0 calc(var(--glow) * 6px) #FF6A3D); }
+.mini { height: 4px; border-radius: 2px; margin-top: 5px; background: color-mix(in srgb, var(--fg) 12%, transparent); overflow: hidden; }
+.mini i { display: block; height: 100%; background: linear-gradient(90deg, var(--b1), var(--b2)); }
+.st-note { position: relative; z-index: 1; color: var(--accent); }
+.hero .loss { background: none; }
+@media (max-width: 699px) {
+  .status { padding: 16px; gap: 10px; }
+  .st-body { gap: 14px; }
+  .st-lv { min-width: 84px; padding: 6px 10px 8px; }
+  .st-lv b { font-size: 46px; }
+  .st-rank { font-size: 20px; }
+  .st-xp b { font-size: 17px; }
+  .st-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .st-cell { padding: 8px 10px; }
+  .st-cell b { font-size: 18px; }
+}
+html[data-theme=celestial] .st-lv, html[data-theme=celestial] .st-cell { background: color-mix(in srgb, #fff 70%, transparent); }
+
+/* Today: two columns on wide screens; on phones the order puts what matters first */
+.tgrid { display: grid; gap: 18px; align-items: start; }
+.tmain, .tside { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+@media (min-width: 1100px) {
+  .tgrid { grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr); }
+}
+@media (max-width: 1099px) {
+  .tgrid { grid-template-columns: minmax(0, 1fr); }
+  .tmain, .tside { display: contents; }
+  .tmain > *, .tside > * { order: 4; }
+  .tgrid .t-yest { order: 1; } .tgrid .t-min { order: 2; } .tgrid .day { order: 3; } .tgrid .t-award { order: 5; } .tgrid #add-panel { order: 6; } .tgrid .t-mood { order: 7; }
+}
+
+/* Your day */
+.day-count { font-size: 13px; color: var(--muted); }
+.day-count b { color: var(--fg); font-size: 15px; }
+.day-bar { height: 6px; margin-top: -4px; }
+.item.task { grid-template-columns: auto 1fr auto auto; padding: 12px 10px 12px 12px; margin: 0 -10px 0 -12px; border-radius: 6px; position: relative; transition: background-color .15s ease; }
+.item.task::before { content: ""; position: absolute; left: 0; top: 12px; bottom: 12px; width: 3px; border-radius: 2px; background: var(--c); opacity: .75; box-shadow: 0 0 calc(var(--glow) * 8px) var(--c); }
+.item.task.done::before { opacity: .25; box-shadow: none; }
+.item.task:hover { background: color-mix(in srgb, var(--c) 7%, transparent); }
+.item.task + .item.task { border-top-color: color-mix(in srgb, var(--edge) 16%, transparent); }
+.item.task .rew { grid-column: 3; grid-row: 1 / 3; align-self: center; font-family: var(--mono); font-weight: 600; font-size: 14px; color: var(--accent); white-space: nowrap; display: inline-flex; align-items: baseline; gap: 3px; padding: 4px 9px; border-radius: 5px;
+  border: 1px solid color-mix(in srgb, var(--accent) 35%, transparent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
+.item.task .rew small { font-size: 10px; opacity: .8; }
+.item.task .rew.got { color: var(--good); border-color: color-mix(in srgb, var(--good) 40%, transparent); background: color-mix(in srgb, var(--good) 10%, transparent); }
+.item.task .del { grid-column: 4; }
+.item.task .meta .tag.miss { color: color-mix(in srgb, var(--danger) 80%, var(--muted)); border-color: color-mix(in srgb, var(--danger) 30%, transparent); background: transparent; }
+.item.task.done .meta .tag:not(.miss) { opacity: .7; }
+@media (hover: hover) and (pointer: fine) {
+  .item.task .del { opacity: 0; }
+  .item.task:hover .del, .item.task .del:focus-visible { opacity: .75; }
+}
+@media (max-width: 520px) { .item.task .rew { font-size: 12px; padding: 3px 7px; } }
+
+/* Add a task */
+.add-foot { flex-basis: 100%; display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; }
+.add-foot button { margin-left: auto; min-width: 130px; }
+details.more > summary { list-style: none; display: inline-flex; align-items: center; gap: 8px; }
+details.more > summary::-webkit-details-marker { display: none; }
+details.more > summary::before { content: ""; width: 7px; height: 7px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s ease; }
+details.more[open] > summary::before { transform: rotate(45deg); }
+details.more .help { padding-top: 8px; display: flex; flex-direction: column; gap: 8px; }
+details.more .help p { margin: 0; }
+ul.lim { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+ul.lim li { display: grid; grid-template-columns: 1.2fr 1fr 1fr; gap: 8px; padding: 5px 8px; border-radius: 4px; background: color-mix(in srgb, var(--surface2) 70%, transparent); }
+ul.lim li b { text-align: right; color: var(--fg); font-weight: 500; }
+
+/* Notices read as small alert windows */
+.notice { border-left-width: 3px; }
+.notice.warn { border-left-color: var(--danger); }
+.notice.good { border-left-color: var(--good); }
+
+/* Titles next to names */
+.ttl { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; letter-spacing: .06em; padding: 2px 8px; border-radius: 4px; vertical-align: middle; white-space: nowrap;
+  color: var(--accent); border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent); background: color-mix(in srgb, var(--accent) 10%, transparent); text-shadow: 0 0 calc(var(--glow) * 8px) color-mix(in srgb, var(--b1) 60%, transparent); }
+.ttl::before { content: "✦"; font-size: 9px; }
+
+/* Achievements */
+.amedal { --s: 52px; --m1: #E0A56B; --m2: #8A5427; flex: none; width: var(--s); height: var(--s); display: grid; place-items: center; position: relative;
+  clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); background: linear-gradient(150deg, var(--m1), var(--m2)); }
+.amedal::after { content: ""; position: absolute; inset: 3px; clip-path: polygon(50% 0, 93% 25%, 93% 75%, 50% 100%, 7% 75%, 7% 25%); background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--m1) 35%, #0b0f1c), #0b0f1c 75%); }
+.amedal svg { position: relative; z-index: 1; width: 48%; height: 48%; fill: none; stroke: var(--m1); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--m1) 70%, transparent)); }
+.amedal.t2 { --m1: #E6ECF5; --m2: #7C8799; }
+.amedal.t3 { --m1: #FFD35A; --m2: #B9821B; }
+.amedal.t4 { --m1: var(--b2); --m2: var(--b1); }
+.amedal:not(.got) { filter: grayscale(1) brightness(.6); opacity: .75; }
+.aw-head .aw-count { font-family: var(--mono); color: var(--muted); }
+.aw-head .aw-count b { color: var(--accent); font-size: 18px; }
+.aw-me { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 14px; align-items: stretch; }
+.aw-title { display: flex; flex-direction: column; justify-content: center; gap: 6px; padding: 14px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--edge) 45%, transparent);
+  background: radial-gradient(circle at 20% 0, color-mix(in srgb, var(--b1) 22%, transparent), transparent 70%), color-mix(in srgb, var(--bg) 55%, transparent); }
+.aw-title b { font-family: var(--display); font-size: 24px; letter-spacing: .04em; color: var(--fg); text-shadow: 0 0 calc(var(--glow) * 16px) var(--b1); }
+.aw-title b.muted { color: var(--muted); font-size: 18px; text-shadow: none; }
+.aw-me .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.stat b small { font-size: 14px; color: var(--muted); font-weight: 600; }
+@media (max-width: 640px) { .aw-me { grid-template-columns: 1fr; } }
+.aw-next { display: flex; flex-direction: column; gap: 14px; }
+.aw-nx { display: flex; gap: 14px; align-items: center; }
+.aw-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; }
+.aw { display: flex; gap: 12px; align-items: flex-start; padding: 12px; border-radius: 6px; border: 1px solid color-mix(in srgb, var(--edge) 20%, transparent); background: color-mix(in srgb, var(--bg) 45%, transparent); }
+.aw.got { border-color: color-mix(in srgb, var(--edge) 50%, transparent); background: linear-gradient(160deg, color-mix(in srgb, var(--b1) 12%, transparent), transparent 70%), color-mix(in srgb, var(--bg) 45%, transparent); }
+.aw.got.t4 { box-shadow: 0 0 calc(var(--glow) * 18px) color-mix(in srgb, var(--b1) 35%, transparent); }
+.aw-t { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.aw-t b { font-size: 15px; }
+.aw:not(.got) .aw-t b { color: color-mix(in srgb, var(--fg) 80%, var(--muted)); }
+.aw-t .bar { height: 6px; margin-top: 2px; }
+.aw-foot { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.aw-tier { font-family: var(--mono); font-size: 10px; letter-spacing: .14em; text-transform: uppercase; padding: 1px 6px; border-radius: 3px; border: 1px solid currentColor; }
+.aw-tier.t1 { color: #E0A56B; } .aw-tier.t2 { color: #C9D2E0; } .aw-tier.t3 { color: #FFD35A; } .aw-tier.t4 { color: var(--accent); }
+.aw-gives { font-size: 11px; color: var(--accent); font-weight: 600; }
+html[data-theme=celestial] .amedal::after { background: radial-gradient(circle at 50% 35%, color-mix(in srgb, var(--m1) 30%, #fff), #f3f6fc 75%); }
+html[data-theme=celestial] .aw-tier.t2 { color: #6C7A90; } html[data-theme=celestial] .aw-tier.t1 { color: #A4652C; } html[data-theme=celestial] .aw-tier.t3 { color: #B07D10; }
+
+/* Achievement unlocked */
+#awfx { position: fixed; inset: 0; z-index: 61; display: grid; place-items: center; pointer-events: none; background: radial-gradient(circle, color-mix(in srgb, var(--bg) 55%, transparent), transparent 70%); animation: bootIn .4s ease both; transition: opacity .4s ease; }
+#awfx.out { opacity: 0; }
+.awfx-card { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; padding: 24px 30px; border-radius: 10px; border: 1px solid var(--edge); background: color-mix(in srgb, var(--bg2) 92%, transparent);
+  box-shadow: 0 0 calc(var(--glow) * 40px) color-mix(in srgb, var(--b1) 55%, transparent); }
+.awfx-card b { font-family: var(--display); font-size: 24px; letter-spacing: .06em; text-transform: uppercase; }
+.awfx-card span:last-child:not(.sys-tag) { color: var(--accent); font-weight: 600; }
+html:not([data-motion=off]) .awfx-card .amedal { animation: auraPulse 1.6s ease-in-out infinite; }
+
+/* Toasts: bottom right on wide screens, above the tab bar on phones */
+.toast { display: flex; align-items: center; gap: 10px; border-radius: 8px; border-left: 3px solid var(--edge); padding: 12px 16px; font-size: 14px; line-height: 1.4; max-width: min(420px, calc(100vw - 32px)); width: max-content; }
+.toast::before { content: "✦"; color: var(--accent); }
+html:not([data-motion=off]) .toast:not([hidden]) { animation: toastIn .28s ease both; }
+@keyframes toastIn { from { opacity: 0; transform: translate(-50%, 10px); } to { opacity: 1; transform: translate(-50%, 0); } }
+@media (min-width: 900px) {
+  .toast { left: auto; right: 28px; transform: none; bottom: 28px; }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+}
+
+/* Picture banners: text stays readable over any artwork */
+.bn-cap, .pc-cap { padding: 8px 14px 8px 8px; left: 8px; right: auto; max-width: calc(100% - 16px); border-radius: 8px; background: linear-gradient(90deg, rgba(4,6,18,.82), rgba(4,6,18,.55) 70%, rgba(4,6,18,0)); }
+.pcard .pc-cap { bottom: 10px; }
+
+/* Section tabs */
+.seg button { font-weight: 600; letter-spacing: .01em; }
+@media (max-width: 480px) { .seg { display: flex; overflow-x: auto; scrollbar-width: none; } .seg::-webkit-scrollbar { display: none; } .seg button { flex: 1 0 auto; white-space: nowrap; overflow-wrap: normal; padding-left: 9px; padding-right: 9px; } }
+
+/* Phones: the tab bar floats a little */
+@media (max-width: 899px) {
+  nav .links button[aria-current=page]::before { content: ""; position: absolute; top: -6px; left: 30%; right: 30%; height: 2px; border-radius: 2px; background: var(--edge); box-shadow: 0 0 calc(var(--glow) * 10px) var(--edge); }
+}
+
+/* ===== Appearance: extra style choices ===== */
+html[data-size=small] body { font-size: 14px; }
+html[data-size=large] body { font-size: 17px; }
+html[data-size=large] .small, html[data-size=large] .item.task .meta .tag, html[data-size=large] .item.task .meta .chip { font-size: 14px; }
+html[data-size=large] .item.task .txt { font-size: 18px; }
+html[data-size=large] h2 { font-size: 25px; }
+html[data-size=large] label.f { font-size: 13.5px; }
+html[data-corners=soft] .panel, html[data-corners=soft] .hero, html[data-corners=soft] .notice, html[data-corners=soft] .alert, html[data-corners=soft] .banner, html[data-corners=soft] .hero-photo, html[data-corners=soft] .pcard,
+html[data-corners=soft] .st-lv, html[data-corners=soft] .st-cell, html[data-corners=soft] .aw, html[data-corners=soft] .aw-title, html[data-corners=soft] .tile { border-radius: 16px; }
+html[data-corners=soft] button, html[data-corners=soft] input, html[data-corners=soft] select, html[data-corners=soft] textarea, html[data-corners=soft] .seg { border-radius: 10px; }
+html[data-corners=soft] .seg button { border-radius: 8px; }
+html[data-corners=soft] .panel { --brk: linear-gradient(transparent, transparent); }
+html[data-corners=soft] .hero { --brk: linear-gradient(transparent, transparent); }
+html[data-pattern=off] body::before { background: radial-gradient(900px 480px at 50% -8%, color-mix(in srgb, var(--b1) 18%, transparent), transparent 70%), linear-gradient(180deg, var(--bg), var(--bg2)) !important; }
+html[data-pattern=off] body::after { opacity: 0 !important; }
+html[data-density=compact] .panel { padding: 12px 14px; gap: 10px; }
+html[data-density=compact] .stack, html[data-density=compact] .tmain, html[data-density=compact] .tside, html[data-density=compact] .tgrid { gap: 12px; }
+html[data-density=compact] .item.task { padding-top: 8px; padding-bottom: 8px; }
+html[data-density=compact] .status { padding: 14px 16px; gap: 8px; }
+
+/* Theme tiles show a small preview of the app */
+.tile { min-height: 168px; }
+.tile .pv { display: flex; flex-direction: column; gap: 6px; padding: 8px; border-radius: 4px; border: 1px solid color-mix(in srgb, var(--te) 45%, transparent); background: color-mix(in srgb, var(--tb) 70%, transparent); }
+.tile .pv-r { display: flex; align-items: center; gap: 8px; }
+.tile .pv-l { font: 800 18px/1 var(--display); color: var(--tf); text-shadow: 0 0 calc(var(--tg) * 10px) var(--t1); }
+.tile .pv-n { font: 700 9px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--t2); }
+.tile .pv-b { height: 5px; border-radius: 2px; background: color-mix(in srgb, var(--tf) 14%, transparent); overflow: hidden; }
+.tile .pv-b i { display: block; width: 62%; height: 100%; background: linear-gradient(90deg, var(--t1), var(--t2)); box-shadow: 0 0 calc(var(--tg) * 8px) var(--t1); }
+.tile .pv-t { display: flex; align-items: center; gap: 6px; font-size: 10px; color: var(--tf); opacity: .85; }
+.tile .pv-t i { width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--t1); flex: none; }
+.tile .pv-t i.dn { background: var(--t1); }
+.tile .on { top: 12px; bottom: auto; }
+.tile b { padding-right: 64px; }
+.tile .pv-t em { margin-left: auto; font-style: normal; font-family: var(--mono); color: var(--t2); }
+.style-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.style-grid .opt-g { display: flex; flex-direction: column; gap: 8px; }
+.style-grid .opt-g > span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.style-grid .seg { --n: 3; }
+.style-grid .seg button { min-height: 36px; font-size: 13px; }
+@media (min-width: 900px) {
+  .hint { left: auto; right: 28px; bottom: 96px; transform: translateY(8px); }
+  .hint.show { transform: none; }
+}
+@media (min-width: 700px) { .hero-photo { height: 240px; } }
+
 </style>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
@@ -580,7 +899,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
 <div class="main">
   <header class="top">
     <div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="url(#asc)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 25l11-10 11 10"/><path d="M5 15L16 5l11 10"/></svg>Ascension</div>
-    <div class="row"><span class="small acct" id="acct-chip"></span><span class="tag sync-label" id="sync-pill">This device only</span><span class="date" id="today-label"></span><button class="tiny ghost" data-act="theme" id="theme-btn" aria-label="Open System Appearance">Appearance</button></div>
+    <div class="row top-r"><span class="small acct" id="acct-chip"></span><span class="sync" id="sync-pill" data-state="local" role="status"><i aria-hidden="true"></i><span class="sync-label">This device only</span></span><span class="date" id="today-label"></span><button class="tiny ghost icon-btn" data-act="theme" id="theme-btn" aria-label="Open System Appearance"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 100 17c1.200 0 1.800-.8 1.800-1.700 0-1.300-1.200-1.600-1.200-2.800 0-1 .8-1.700 1.900-1.700h2.200c2.200 0 3.800-1.600 3.800-3.800C20.500 6.600 16.700 3.500 12 3.500z"/><circle cx="7.800" cy="11" r="1.200"/><circle cx="10.500" cy="7.300" r="1.200"/><circle cx="15" cy="7.500" r="1.200"/></svg><span>Appearance</span></button></div>
   </header>
   <div class="alerts" id="alerts" role="alert"></div>
   <main id="view"></main>
@@ -598,17 +917,29 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
 
   /* ---------- rules (change numbers here and everywhere follows) ---------- */
   var RANKS = ['Initiate', 'Climber', 'Trailblazer', 'Vanguard', 'Pathfinder', 'Summiteer', 'Ascendant', 'Luminary', 'Paragon', 'Apex'];
-  var TASK_XP = [0, 5, 10, 20];
+  var XM = 4;             // every XP number below is four times the old scale
+  var TASK_XP = [0, 20, 40, 80, 100, 200];   // Light, Normal, Big, Huge, Extreme
+  var MAX_LEVEL = 500;    // the highest level anyone can reach
+  var XP_MAX = 1000000;   // hard ceiling on XP for one task (the creator has no ceiling, set by the app)
+  var OWNER = false;      // true for the creator: no task ceiling and no daily XP limit
+  function setXpMax(n) { OWNER = n === Infinity || n >= 5000; XP_MAX = OWNER ? Infinity : 1000000; }
+  /* tiers: [last level of the tier, most XP on one task, most XP you can earn in one day] */
+  var XP_TIERS = [[10, 500, 1000], [110, 10000, 2000], [170, 100000, 4000], [330, 500000, 8000], [Infinity, 1000000, 12000]];
+  function tierOf(L) { for (var i = 0; i < XP_TIERS.length; i++) if (L <= XP_TIERS[i][0]) return XP_TIERS[i]; return XP_TIERS[XP_TIERS.length - 1]; }
+  /* what a person may set as the XP of one of their own tasks right now. The creator has no limit. */
+  function xpCeiling(L, owner) { return owner ? Infinity : tierOf(L)[1]; }
+  /* the most XP a person can earn in one day at this level. The creator has no limit. */
+  function dailyCap(L, owner) { return owner ? Infinity : tierOf(L)[2]; }
   var DAILY_MIN = 3;      // actions you must complete each day to avoid a penalty
-  var SHORT_PER = 3;      // XP lost for every action you are short of the daily minimum
-  var IDLE_STEP = 5;      // extra XP lost per day in a row with nothing done (day 1: 5, day 2: 10 ...)
-  var IDLE_MAX = 30;
-  var DAY_PEN_CAP = 60;   // you can never lose more than this on one day
+  var SHORT_PER = 3 * XM;      // XP lost for every action you are short of the daily minimum
+  var IDLE_STEP = 5 * XM;      // extra XP lost per day in a row with nothing done (day 1: 5, day 2: 10 ...)
+  var IDLE_MAX = 30 * XM;
+  var DAY_PEN_CAP = 60 * XM;   // you can never lose more than this on one day
   var GRACE = 2;          // the day you start and the day after are free
   var ACT_CAP = 3;        // at most 3 actions of one kind count toward the daily minimum
-  var SRC_CAP = { task: 300, workout: 80, checkin: 10, person: 24, money: 12, goal: 15, track: 30, pr: 30, reach: 200 };
+  var SRC_CAP = { task: 300 * XM, workout: 80 * XM, checkin: 10 * XM, person: 24 * XM, money: 12 * XM, goal: 15 * XM, track: 30 * XM, pr: 30 * XM, reach: 200 * XM };
   var LATE_MS = 4 * 864e5; // entries logged more than 4 days after their date earn nothing
-  var PR_BONUS = 10, TRACK_XP = 6, GOAL_REACH_XP = 40, GOAL_LOG_XP = 5;
+  var PR_BONUS = 10 * XM, TRACK_XP = 6 * XM, GOAL_REACH_XP = 40 * XM, GOAL_LOG_XP = 5 * XM;
 
   /* ---------- dates (all keys are local 'YYYY-MM-DD') ---------- */
   var pad = function (n) { return String(n).padStart(2, '0'); };
@@ -638,7 +969,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   }
   function empty(today) {
     return { v: 3, examples: false, settings: { cur: '$', sound: true, name: '' }, areas: baseAreas(), tasks: [], reminders: [], goals: [], workouts: [], plan: {},
-      checkins: [], people: [], money: [], trackers: [], budget: 0, fired: {}, tomb: {}, rest: {}, startDate: today || key(new Date()) };
+      checkins: [], people: [], money: [], trackers: [], conv: [], items: [], budget: 0, fired: {}, tomb: {}, rest: {}, startDate: today || key(new Date()) };
   }
   var LISTS = ['tasks', 'goals', 'workouts', 'reminders', 'people', 'money', 'trackers'];
   function normalize(o, today) {
@@ -678,11 +1009,25 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   }
 
   /* ---------- levels ---------- */
+  /* Ranks: levels 1-10 are the named climb; then each tier covers a block of levels (10 apart, then 20, then 30). */
+  var RANK_BANDS = [ // [first level, name]
+    [1, 'Initiate'], [2, 'Climber'], [3, 'Trailblazer'], [4, 'Vanguard'], [5, 'Pathfinder'], [6, 'Summiteer'], [7, 'Ascendant'], [8, 'Luminary'], [9, 'Paragon'], [10, 'Apex'],
+    [11, 'F Rank'], [21, 'E Rank'], [31, 'D Rank'], [41, 'C Rank'], [51, 'B Rank'], [61, 'A Rank'], [71, 'S Rank'], [81, 'SS Rank'], [91, 'SSS Rank'], [101, 'X Rank'],
+    [111, 'Copper'], [121, 'Bronze'], [131, 'Silver'], [141, 'Gold'], [151, 'Platinum'], [161, 'Diamond'],
+    [171, 'Private'], [191, 'Corporal'], [211, 'Sergeant'], [231, 'Lieutenant'], [251, 'Captain'], [271, 'Major'], [291, 'Colonel'], [311, 'General'],
+    [331, 'First Order: Acolyte'], [361, 'First Order: Adept'], [391, 'First Order: Magister'], [421, 'First Order: Archon'], [451, 'First Order: Sovereign'], [481, 'First Order: Eternal']
+  ];  // Eternal runs from 481 to the top, level 500
+  function rankFor(L) { var r = RANK_BANDS[0][1]; for (var i = 0; i < RANK_BANDS.length; i++) if (L >= RANK_BANDS[i][0]) r = RANK_BANDS[i][1]; return r; }
+  /* XP to reach a level (old scale x4): the first ten levels cost 400 x level each; after that every level costs about 2,800 XP, rising slowly. */
+  function xpAt0(L) { if (L <= 10) return 50 * (L - 1) * L; var k = L - 10; return 4500 + 700 * k + 5 * k * (k - 1); }
+  function xpAt(L) { return xpAt0(L) * XM; }
   function levelInfo(xp) {
-    xp = Math.max(0, xp);
-    var L = Math.floor((1 + Math.sqrt(1 + xp * 0.08)) / 2);
-    var cur = 50 * (L - 1) * L, nxt = 50 * L * (L + 1);
-    return { L: L, rank: RANKS[Math.min(L - 1, RANKS.length - 1)], pct: Math.round((xp - cur) / (nxt - cur) * 100), toNext: nxt - xp, floor: cur, next: nxt };
+    xp = Math.max(0, xp); var x = xp / XM;
+    var L = x < 4500 ? Math.floor((1 + Math.sqrt(1 + x * 0.08)) / 2) : 10 + Math.floor((-695 + Math.sqrt(695 * 695 + 20 * (x - 4500))) / 10);
+    while (L < MAX_LEVEL && xpAt(L + 1) <= xp) L++; while (L > 1 && xpAt(L) > xp) L--;
+    if (L >= MAX_LEVEL) { L = MAX_LEVEL; return { L: L, rank: rankFor(L), pct: 100, toNext: 0, floor: xpAt(L), next: xpAt(L), max: true }; }
+    var cur = xpAt(L), nxt = xpAt(L + 1);
+    return { L: L, rank: rankFor(L), pct: Math.round((xp - cur) / (nxt - cur) * 100), toNext: nxt - xp, floor: cur, next: nxt, max: false };
   }
 
   /* ---------- trackers ---------- */
@@ -824,6 +1169,73 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   }
 
   /* ---------- XP events ---------- */
+
+  /* ---------- measured work: how much, how well, and did you improve ---------- */
+  var QF = [0, 0.6, 0.8, 1, 1.25, 1.5];            // quality 1 to 5
+  var QNAME = ['', 'Poor', 'Weak', 'Solid', 'Great', 'Excellent'];
+  function clampN(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function qOf(e) { return clampN(Math.round(e && e.q || 3), 1, 5); }
+  function medianOf(a) { if (!a.length) return 0; var b = a.slice().sort(function (x, y) { return x - y; }), m = Math.floor(b.length / 2); return b.length % 2 ? b[m] : (b[m - 1] + b[m]) / 2; }
+  function meanOf(a) { return a.length ? a.reduce(function (x, y) { return x + y; }, 0) / a.length : 0; }
+  /* compare this result with the average of your last three: up, flat or down */
+  function impFactor(prevScores, s) {
+    var last = prevScores.slice(-3); if (!last.length || !(s > 0)) return { imp: 1, tag: 'first', pct: 0 };
+    var avg = meanOf(last); if (!(avg > 0)) return { imp: 1, tag: 'first', pct: 0 };
+    var r = s / avg, pct = Math.round((r - 1) * 100);
+    if (r >= 1.05) return { imp: 1 + Math.min(0.5, r - 1), tag: 'up', pct: pct };
+    if (r >= 0.95) return { imp: 0.9, tag: 'flat', pct: pct };
+    return { imp: Math.max(0.7, r), tag: 'down', pct: pct };
+  }
+  function taskResults(t, before) {
+    var res = t.res || {}; return Object.keys(res).filter(function (d) { return (!before || d < before) && res[d] && res[d].n > 0; }).sort().map(function (d) { return { d: d, n: +res[d].n, q: qOf(res[d]) }; });
+  }
+  function taskBase(t) { var c = Math.round(+t.xp || 0); return c > 0 ? clampN(c, 1, XP_MAX) : (TASK_XP[t.prio || 2] || 40); }
+  function taskXpInfo(t, d) {
+    var base = taskBase(t), e = t.res && t.res[d];
+    if (!t.m || !e || !(+e.n > 0)) return { xp: base, base: base, measured: false, tag: 'none' };
+    var prev = taskResults(t, d).slice(-5), n = +e.n, q = QF[qOf(e)], target = +t.m.target || 0;
+    var ref = target > 0 ? target : (prev.length ? medianOf(prev.map(function (x) { return x.n; })) : n);
+    var vol = clampN(Math.sqrt(n / (ref || n)), 0.5, 1.5), score = n * q;
+    var im = impFactor(prev.map(function (x) { return x.n * QF[x.q]; }), score);
+    var xp = clampN(Math.round(base * q * vol * im.imp), 1, Math.min(XP_MAX, base * 3));
+    return { xp: xp, base: base, measured: true, q: qOf(e), qf: q, vol: vol, imp: im.imp, tag: im.tag, pct: im.pct, score: score };
+  }
+  function workoutXpInfo(S, w) {
+    var base = (15 + Math.min(25, Math.round(num(w.min) / 3))) * XM, q = w.q ? QF[qOf(w)] : 1;
+    var val = function (x) { return (num(x.km) > 0 ? num(x.km) : num(x.min)) * (x.q ? QF[qOf(x)] : 1); };
+    var prev = (S.workouts || []).filter(function (x) { return x.type === w.type && x.date < w.date && (num(x.km) > 0) === (num(w.km) > 0); }).sort(function (a, b) { return a.date < b.date ? -1 : 1; }).map(val);
+    var im = impFactor(prev, val(w)), xp = clampN(Math.round(base * q * im.imp), 3 * XM, base * 2);
+    return { xp: xp, base: base, tag: im.tag, pct: im.pct };
+  }
+  function trendOf(vals) { // vals oldest to newest
+    if (vals.length < 2) return { tag: 'first', pct: 0 };
+    var cut = Math.max(1, Math.min(3, Math.floor(vals.length / 2))), recent = vals.slice(-cut), before = vals.slice(Math.max(0, vals.length - 2 * cut), vals.length - cut), a = meanOf(recent), b = meanOf(before);
+    if (!(b > 0)) return { tag: 'first', pct: 0 };
+    var r = a / b, pct = Math.round((r - 1) * 100); return { tag: r >= 1.05 ? 'up' : r >= 0.95 ? 'flat' : 'down', pct: pct };
+  }
+  function improvementReport(S, today) {
+    var out = [];
+    (S.tasks || []).forEach(function (t) {
+      var r = taskResults(t); if (!t.m || r.length < 2) return;
+      var tr = trendOf(r.map(function (x) { return x.n * QF[x.q]; })), avgQ = meanOf(r.slice(-3).map(function (x) { return x.q; })), unit = t.m.unit || '';
+      var last = r[r.length - 1], tip;
+      if (tr.tag === 'up') tip = 'Up ' + tr.pct + '% on your earlier results. Keep the quality high, then raise your target a little.';
+      else if (tr.tag === 'flat') tip = 'No real change in your last entries. Change one thing: add about 10% more, or aim for a higher quality score.';
+      else tip = 'Down ' + Math.abs(tr.pct) + '%. Check sleep and timing, lower the amount for a few days, and rebuild with better quality.';
+      if (avgQ <= 2.2) tip += ' Your quality scores are low. Fewer done well earns more XP than many done poorly.';
+      out.push({ name: t.text, unit: unit, area: t.area, n: r.length, last: last.n, lastQ: last.q, tag: tr.tag, pct: tr.pct, tip: tip });
+    });
+    var types = {}; (S.workouts || []).forEach(function (w) { if (w.type) (types[w.type] = types[w.type] || []).push(w); });
+    Object.keys(types).forEach(function (ty) {
+      var ws = types[ty].sort(function (a, b) { return a.date < b.date ? -1 : 1; }), useKm = ws.filter(function (w) { return num(w.km) > 0; }).length >= 2;
+      var list = ws.filter(function (w) { return useKm ? num(w.km) > 0 : true; }); if (list.length < 2) return;
+      var tr = trendOf(list.map(function (w) { return (useKm ? num(w.km) : num(w.min)) * (w.q ? QF[qOf(w)] : 1); })), last = list[list.length - 1];
+      var tip = tr.tag === 'up' ? 'Up ' + tr.pct + '%. Nice. Add a little more each week, not each day.' : tr.tag === 'flat' ? 'Flat. Try a bit longer or a bit harder next session.' : 'Down ' + Math.abs(tr.pct) + '%. Rest well and repeat an easier session, then build back up.';
+      out.push({ name: ty, unit: useKm ? 'km' : 'min', area: 'physical', n: list.length, last: useKm ? num(last.km) : num(last.min), lastQ: last.q || 0, tag: tr.tag, pct: tr.pct, tip: tip });
+    });
+    var rank = { down: 0, flat: 1, up: 2, first: 3 }; out.sort(function (a, b) { return rank[a.tag] - rank[b.tag]; });
+    return out;
+  }
   var SRC_ORDER = ['task', 'workout', 'checkin', 'person', 'money', 'goal', 'track', 'pr', 'reach'];
   function late(item, d) { return !!(item && item.at && item.at - parse(d).getTime() > LATE_MS); }
 
@@ -831,14 +1243,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var ev = [];
     var add = function (d, a, xp, src, act, item) { if (!d || late(item, d)) return; ev.push({ d: d, a: a, xp: xp, src: src, act: act ? 1 : 0 }); };
     (S.tasks || []).forEach(function (t) {
-      var xp = TASK_XP[t.prio || 2];
-      if (t.repeat) (t.doneDates || []).forEach(function (d) { add(d, t.area, xp, 'task', 1); });
-      else if (t.done) add(t.doneOn || t.date, t.area, xp, 'task', 1);
+      if (t.repeat) (t.doneDates || []).forEach(function (d) { add(d, t.area, taskXpInfo(t, d).xp, 'task', 1); });
+      else if (t.done) { var dd = t.doneOn || t.date; add(dd, t.area, taskXpInfo(t, dd).xp, 'task', 1); }
     });
-    (S.workouts || []).forEach(function (w) { add(w.date, 'physical', 15 + Math.min(25, Math.round(num(w.min) / 3)), 'workout', 1, w); });
-    (S.checkins || []).forEach(function (c) { if (c.mood || c.sleep || c.note) add(c.date, 'mental', 5 + (c.note ? 5 : 0), 'checkin', 1); });
-    (S.people || []).forEach(function (p) { (p.log || []).forEach(function (d) { add(d, 'social', 8, 'person', 1); }); });
-    (S.money || []).forEach(function (m) { add(m.date, 'financial', m.kind === 'save' ? 6 : 3, 'money', 1, m); });
+    (S.workouts || []).forEach(function (w) { add(w.date, 'physical', workoutXpInfo(S, w).xp, 'workout', 1, w); });
+    (S.checkins || []).forEach(function (c) { if (c.mood || c.sleep || c.note) add(c.date, 'mental', (5 + (c.note ? 5 : 0)) * XM, 'checkin', 0); });
+    (S.people || []).forEach(function (p) { (p.log || []).forEach(function (d) { add(d, 'social', 8 * XM, 'person', 1); }); });
+    (S.money || []).forEach(function (m) { add(m.date, 'financial', (m.kind === 'save' ? 6 : 3) * XM, 'money', 1, m); });
     (S.goals || []).forEach(function (g) {
       (g.log || []).forEach(function (l) { add(l.d, g.area, GOAL_LOG_XP, 'goal', 1, l); });
       var gp = goalProgress(g, S, today || key(new Date()));
@@ -856,9 +1267,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     return ev;
   }
   function capEvents(ev) {
-    var used = {};
+    var used = {}, cnt = {};
     return ev.slice().sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : SRC_ORDER.indexOf(a.src) - SRC_ORDER.indexOf(b.src); }).map(function (e) {
-      var k = e.d + '|' + e.src, cap = SRC_CAP[e.src] || 50, got = used[k] || 0, xp = Math.max(0, Math.min(e.xp, cap - got));
+      var k = e.d + '|' + e.src, cap = e.src === 'task' ? Math.max(SRC_CAP.task, XP_MAX * 2) : (SRC_CAP[e.src] || 50), got = used[k] || 0, raw = e.xp;
+      if (e.src === 'task') { var c = cnt[k] = (cnt[k] || 0) + 1; raw = c <= 5 ? raw : c <= 10 ? Math.round(raw * 0.5) : Math.round(raw * 0.25); }   // doing lots of small things earns less and less
+      var xp = Math.max(0, Math.min(raw, cap - got));
       used[k] = got + xp;
       return { d: e.d, a: e.a, xp: xp, src: e.src, act: e.act };
     });
@@ -883,9 +1296,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   }
 
   function ledger(S, today) {
-    var ev = capEvents(rawEvents(S, today)), acts = {}, earned = {};
+    var ev = capEvents(rawEvents(S, today)), acts = {}, earned = {}, capped = {}, capOf = {};
     ev.forEach(function (e) {
-      earned[e.d] = (earned[e.d] || 0) + e.xp;
       if (e.act) { var m = acts[e.d] = acts[e.d] || {}; m[e.src] = (m[e.src] || 0) + 1; }
     });
     var nAct = function (d) { var m = acts[d], n = 0; if (!m) return 0; Object.keys(m).forEach(function (k) { n += Math.min(ACT_CAP, m[k]); }); return n; };
@@ -897,7 +1309,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       if (rest[d]) { run = 0; byDay[d] = { rest: true, penalty: 0, n: nAct(d), reasons: [] }; lastEval = d; continue; }
       var n = nAct(d), reasons = [], pen = 0;
       tasksScheduled(S, d).forEach(function (t) {
-        if (!taskDoneBy(t, d)) { var p = Math.ceil(TASK_XP[t.prio || 2] / 2); pen += p; reasons.push({ k: 'task', text: t.text, p: p, area: t.area }); }
+        if (!taskDoneBy(t, d)) { var p = Math.ceil(taskBase(t) / 2); pen += p; reasons.push({ k: 'task', text: t.text, p: p, area: t.area }); }
       });
       if (n < DAILY_MIN) { var p2 = SHORT_PER * (DAILY_MIN - n); pen += p2; reasons.push({ k: 'short', text: n + ' of ' + DAILY_MIN + ' daily actions', p: p2 }); }
       if (n === 0) { run++; var p3 = Math.min(IDLE_MAX, IDLE_STEP * run); pen += p3; reasons.push({ k: 'idle', text: run === 1 ? 'A day with nothing done' : run + ' empty days in a row', p: p3 }); }
@@ -906,9 +1318,28 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       byDay[d] = { penalty: pen, n: n, reasons: reasons };
       penaltyTotal += pen; lastEval = d;
     }
+    /* daily XP limit: walk the days in order; your level at the start of a day sets how much that day can pay.
+       Everything you do still counts as done (streaks, daily minimum, reviews); only the XP over the limit is not added. */
+    var spentBy = {}; (S.conv || []).forEach(function (c) { if (c.d) spentBy[c.d] = (spentBy[c.d] || 0) + Math.max(0, +c.xp || 0); });
+    var run2 = 0, curDay = '', dayGot = 0, dayCapNow = 0;
+    var closeDay = function (d) { run2 = Math.max(0, run2 + dayGot - ((byDay[d] && byDay[d].penalty) || 0) - (spentBy[d] || 0)); };
+    ev.forEach(function (e) {
+      if (e.d !== curDay) {
+        if (curDay) closeDay(curDay);
+        for (var gap = curDay ? shift(curDay, 1) : e.d; curDay && gap < e.d; gap = shift(gap, 1)) { dayGot = 0; closeDay(gap); }   // penalties on empty days
+        curDay = e.d; dayGot = 0; dayCapNow = dailyCap(levelInfo(run2).L, OWNER); capOf[e.d] = dayCapNow;
+      }
+      var room = Math.max(0, dayCapNow - dayGot), keep = Math.min(e.xp, room);
+      if (keep < e.xp) capped[e.d] = (capped[e.d] || 0) + (e.xp - keep);
+      e.xp = keep; dayGot += keep;
+      earned[e.d] = (earned[e.d] || 0) + keep;
+    });
     var earnedTotal = ev.reduce(function (a, e) { return a + e.xp; }, 0);
-    var xp = Math.max(0, earnedTotal - penaltyTotal);
-    return { events: ev, earned: earned, earnedTotal: earnedTotal, penaltyTotal: penaltyTotal, xp: xp, level: levelInfo(xp), byDay: byDay,
+    var spent = (S.conv || []).reduce(function (a, c) { return a + Math.max(0, +c.xp || 0); }, 0);   // XP turned into coins
+    var xp = Math.max(0, earnedTotal - penaltyTotal - spent);
+    var lv = levelInfo(xp);
+    return { events: ev, earned: earned, earnedTotal: earnedTotal, penaltyTotal: penaltyTotal, spent: spent, xp: xp, level: lv, byDay: byDay,
+      capped: capped, capOf: capOf, capToday: capOf[today] !== undefined ? capOf[today] : dailyCap(levelInfo(Math.max(0, xp - (earned[today] || 0))).L, OWNER), owner: OWNER,
       nAct: nAct, rest: rest, idleRun: lastEval === shift(today, -1) ? run : 0, start: start, today: today };
   }
 
@@ -918,7 +1349,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var n = L.nAct(today), exempt = today < shift(L.start, GRACE) || !!L.rest[today];
     var missed = tasksScheduled(S, today).filter(function (t) { return !taskDoneBy(t, today); });
     var pen = 0, short = Math.max(0, DAILY_MIN - n);
-    missed.forEach(function (t) { pen += Math.ceil(TASK_XP[t.prio || 2] / 2); });
+    missed.forEach(function (t) { pen += Math.ceil(taskBase(t) / 2); });
     pen += SHORT_PER * short;
     if (n === 0) pen += Math.min(IDLE_MAX, IDLE_STEP * (L.idleRun + 1));
     pen = Math.min(DAY_PEN_CAP, pen);
@@ -958,7 +1389,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
 
 
   /* ---------- life balance: each area slowly fades when it is neglected ---------- */
-  var BAL_DECAY = 0.82, BAL_DAYS = 30, BAL_FULL = 20;   // about 5 XP a day in an area keeps it around three quarters full
+  var BAL_DECAY = 0.82, BAL_DAYS = 30, BAL_FULL = 20 * XM;   // about 20 XP a day in an area keeps it around three quarters full
   function balanceAt(L, areas, day) {
     var out = {}, k = {}; areas.forEach(function (a) { out[a.id] = 0; k[a.id] = 1; });
     var first = areas[0] && areas[0].id;
@@ -1037,7 +1468,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   }
 
   /* ---------- merging two copies of the same account (nothing is lost when devices differ) ---------- */
-  var ID_LISTS = ['tasks', 'goals', 'workouts', 'reminders', 'people', 'money', 'trackers'];
+  var ID_LISTS = ['tasks', 'goals', 'workouts', 'reminders', 'people', 'money', 'trackers', 'conv', 'items'];
   function canon(o) {
     var walk = function (v) {
       if (Array.isArray(v)) {
@@ -1091,6 +1522,350 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     if (!out.startDate) out.startDate = older.startDate;
     return out;
   }
+
+
+  /* ---------- review: what you did, what you stick with, what is lacking ---------- */
+  /* one task on one day: null if it was not due, otherwise whether it was done (today only counts once it is done) */
+  function slotOn(t, d, today) {
+    if (t.repeat) { if (t.created > d) return null; var dn = (t.doneDates || []).indexOf(d) > -1; if (d === today && !dn) return null; return dn; }
+    if (t.date === d) { var dn2 = !!t.done && (t.doneOn || t.date) <= today; if (d === today && !dn2) return null; return dn2; }
+    return null;
+  }
+  /* everything about one day: what you did, what you missed, XP in and out, and how the day went */
+  function dayDetail(S, L, d, today) {
+    var did = [], miss = [], dueToday = 0, doneToday = 0;
+    (S.tasks || []).forEach(function (t) {
+      var x = slotOn(t, d, today); if (x === null) return;
+      if (x) did.push({ k: 'task', text: t.text, area: t.area }); else miss.push({ k: 'task', text: t.text, area: t.area });
+    });
+    if (d === today) (S.tasks || []).forEach(function (t) { if (t.repeat ? t.created <= d : t.date === d) { dueToday++; if (taskDoneBy(t, d)) doneToday++; } });
+    (S.workouts || []).forEach(function (w) { if (w.date === d) did.push({ k: 'workout', text: (w.type || 'Workout') + (w.km ? ' ' + w.km + ' km' : '') + (w.min ? ' ' + w.min + ' min' : ''), area: 'physical' }); });
+    (S.checkins || []).forEach(function (c) { if (c.date === d && (c.mood || c.sleep || c.note)) did.push({ k: 'checkin', text: 'Daily check-in', area: 'mental' }); });
+    (S.trackers || []).forEach(function (tr) { (tr.log || []).forEach(function (e) { if (e.d === d) did.push({ k: 'tracker', text: 'Logged ' + tr.name, area: tr.area }); }); });
+    (S.money || []).forEach(function (m) { if (m.date === d) did.push({ k: 'money', text: (m.kind === 'save' ? 'Saved ' : 'Money: ') + (m.note || m.amount || ''), area: 'financial' }); });
+    (S.people || []).forEach(function (p) { if ((p.log || []).indexOf(d) > -1) did.push({ k: 'person', text: 'Connected with ' + p.name, area: 'social' }); });
+    (S.goals || []).forEach(function (g) { (g.log || []).forEach(function (l) { if (l.d === d) did.push({ k: 'goal', text: 'Goal: ' + g.title, area: g.area }); }); });
+    var b = L.byDay[d], start = L.start || today, n = L.nAct(d), xp = L.earned[d] || 0, pen = (b && b.penalty) || 0;
+    var status;
+    if (d > today) status = 'future';
+    else if (d < start) status = 'before';
+    else if (L.rest[d] || (b && b.rest)) status = 'rest';
+    else if (d === today) status = n === 0 && !did.length ? 'today' : (n >= DAILY_MIN && doneToday === dueToday) ? 'full' : 'part';
+    else if (n === 0 && !did.length) status = 'skip';
+    else if (n >= DAILY_MIN && !miss.length) status = 'full';
+    else status = 'part';
+    return { d: d, did: did, missed: miss, xp: xp, penalty: pen, net: xp - pen, n: n, status: status, reasons: (b && b.reasons) || [], capped: (L.capped && L.capped[d]) || 0, cap: L.capOf && L.capOf[d] };
+  }
+  /* one month for the calendar. ym = 'YYYY-MM' */
+  function calendarMonth(S, L, ym, today) {
+    var p = ym.split('-').map(Number), first = new Date(p[0], p[1] - 1, 1), n = new Date(p[0], p[1], 0).getDate();
+    var days = [], sum = { full: 0, part: 0, skip: 0, rest: 0, xp: 0, penalty: 0, active: 0, tracked: 0 };
+    for (var i = 1; i <= n; i++) {
+      var d = key(new Date(p[0], p[1] - 1, i)), x = dayDetail(S, L, d, today); days.push(x);
+      if (sum[x.status] !== undefined) sum[x.status]++;
+      if (x.status === 'full' || x.status === 'part' || x.status === 'skip' || x.status === 'rest' || x.status === 'today') sum.tracked++;
+      if (x.n > 0) sum.active++;
+      sum.xp += x.xp; sum.penalty += x.penalty;
+    }
+    /* streaks of days with the daily minimum done (rest days do not break them) */
+    var best = 0, cur = 0, start = L.start || today;
+    for (var d2 = start, g = 0; d2 <= today && g < 3000; d2 = shift(d2, 1), g++) {
+      if (L.rest[d2]) continue;
+      if (L.nAct(d2) >= DAILY_MIN) { cur++; if (cur > best) best = cur; } else if (d2 !== today) cur = 0;
+    }
+    return { ym: ym, lead: (first.getDay() + 6) % 7, days: days, sum: sum, longest: best };
+  }
+
+  /* ---------- achievements and titles ----------
+     Every achievement is worked out from what you actually did, so it cannot be faked by typing a number.
+     tier: 1 bronze, 2 silver, 3 gold, 4 mythic. title: the title it unlocks (shown next to your name if you choose). */
+  var ACHIEVEMENTS = [
+    { id: 's3', group: 'Consistency', icon: 'flame', name: 'First Spark', what: 'Reach a 3-day streak', m: 'streak', n: 3, tier: 1 },
+    { id: 's7', group: 'Consistency', icon: 'flame', name: 'Week Warrior', what: 'Reach a 7-day streak', m: 'streak', n: 7, tier: 1, title: 'Week Warrior' },
+    { id: 's30', group: 'Consistency', icon: 'flame', name: 'Unbreakable', what: 'Reach a 30-day streak', m: 'streak', n: 30, tier: 2, title: 'Unbreakable' },
+    { id: 's100', group: 'Consistency', icon: 'flame', name: 'Relentless', what: 'Reach a 100-day streak', m: 'streak', n: 100, tier: 3, title: 'Relentless' },
+    { id: 's365', group: 'Consistency', icon: 'flame', name: 'Eternal Flame', what: 'Reach a 365-day streak', m: 'streak', n: 365, tier: 4, title: 'Eternal Flame' },
+    { id: 'phoenix', group: 'Consistency', icon: 'phoenix', name: 'Phoenix', what: 'Come back after 3 or more empty days and build a 7-day streak', m: 'phoenix', n: 1, tier: 2, title: 'Phoenix' },
+    { id: 'a30', group: 'Consistency', icon: 'cal', name: 'Devoted', what: 'Take action on 30 different days', m: 'active', n: 30, tier: 1 },
+    { id: 'a100', group: 'Consistency', icon: 'cal', name: 'Disciplined', what: 'Take action on 100 different days', m: 'active', n: 100, tier: 2, title: 'Disciplined' },
+    { id: 'a365', group: 'Consistency', icon: 'cal', name: 'Year of Ascension', what: 'Take action on 365 different days', m: 'active', n: 365, tier: 4, title: 'Ascended One' },
+    { id: 't1', group: 'Tasks', icon: 'check', name: 'First Step', what: 'Finish your first task', m: 'tasks', n: 1, tier: 1 },
+    { id: 't50', group: 'Tasks', icon: 'check', name: 'Doer', what: 'Finish 50 tasks', m: 'tasks', n: 50, tier: 1 },
+    { id: 't250', group: 'Tasks', icon: 'check', name: 'Iron Will', what: 'Finish 250 tasks', m: 'tasks', n: 250, tier: 2, title: 'Iron Will' },
+    { id: 't1000', group: 'Tasks', icon: 'check', name: 'Unstoppable', what: 'Finish 1,000 tasks', m: 'tasks', n: 1000, tier: 3, title: 'Unstoppable' },
+    { id: 't5000', group: 'Tasks', icon: 'check', name: 'Living Legend', what: 'Finish 5,000 tasks', m: 'tasks', n: 5000, tier: 4, title: 'Living Legend' },
+    { id: 'p1', group: 'Tasks', icon: 'star', name: 'Clean Sweep', what: 'Have a perfect day: every task done and the daily minimum reached', m: 'perfect', n: 1, tier: 1 },
+    { id: 'p10', group: 'Tasks', icon: 'star', name: 'Perfectionist', what: 'Have 10 perfect days', m: 'perfect', n: 10, tier: 2, title: 'Perfectionist' },
+    { id: 'p50', group: 'Tasks', icon: 'star', name: 'Flawless', what: 'Have 50 perfect days', m: 'perfect', n: 50, tier: 3, title: 'Flawless' },
+    { id: 'l10', group: 'Levels', icon: 'up', name: 'Double Digits', what: 'Reach level 10', m: 'level', n: 10, tier: 1 },
+    { id: 'l50', group: 'Levels', icon: 'up', name: 'Rising Power', what: 'Reach level 50', m: 'level', n: 50, tier: 2, title: 'Rising Power' },
+    { id: 'l110', group: 'Levels', icon: 'up', name: 'Beyond X', what: 'Reach level 110', m: 'level', n: 110, tier: 3, title: 'Transcendent' },
+    { id: 'l250', group: 'Levels', icon: 'up', name: 'Sovereign Path', what: 'Reach level 250', m: 'level', n: 250, tier: 3, title: 'Sovereign' },
+    { id: 'l500', group: 'Levels', icon: 'crown', name: 'Peak of Ascension', what: 'Reach level 500, the highest level', m: 'level', n: 500, tier: 4, title: 'Eternal' },
+    { id: 'b5', group: 'Balance', icon: 'orbit', name: 'Balanced Soul', what: 'Earn XP in 5 life areas within one week', m: 'balanced', n: 5, tier: 2, title: 'Balanced Soul' },
+    { id: 'b10', group: 'Balance', icon: 'orbit', name: 'Whole Life', what: 'Earn XP in all 10 life areas', m: 'areas', n: 10, tier: 3, title: 'Renaissance Soul' },
+    { id: 'w10', group: 'Body', icon: 'dumbbell', name: 'Athlete', what: 'Log 10 workouts', m: 'workouts', n: 10, tier: 1 },
+    { id: 'w100', group: 'Body', icon: 'dumbbell', name: 'Iron Body', what: 'Log 100 workouts', m: 'workouts', n: 100, tier: 3, title: 'Iron Body' },
+    { id: 'c7', group: 'Mind', icon: 'mind', name: 'Self-Aware', what: 'Do 7 daily check-ins', m: 'checkins', n: 7, tier: 1 },
+    { id: 'c60', group: 'Mind', icon: 'mind', name: 'Mindful', what: 'Do 60 daily check-ins', m: 'checkins', n: 60, tier: 2, title: 'Mindful' },
+    { id: 'pp10', group: 'People', icon: 'people', name: 'Connector', what: 'Log 10 times you connected with someone', m: 'people', n: 10, tier: 1 },
+    { id: 'pp100', group: 'People', icon: 'people', name: 'Charismatic', what: 'Log 100 times you connected with someone', m: 'people', n: 100, tier: 3, title: 'Charismatic' },
+    { id: 'm20', group: 'Money', icon: 'coin', name: 'Budgeter', what: 'Log money 20 times', m: 'money', n: 20, tier: 1 },
+    { id: 'g1', group: 'Goals', icon: 'flag', name: 'Goal Getter', what: 'Reach a goal', m: 'goals', n: 1, tier: 1 },
+    { id: 'g5', group: 'Goals', icon: 'flag', name: 'Architect', what: 'Reach 5 goals', m: 'goals', n: 5, tier: 3, title: 'Architect' },
+    { id: 'tr25', group: 'Growth', icon: 'chart', name: 'Measured', what: 'Log a tracker 25 times', m: 'tracks', n: 25, tier: 1 },
+    { id: 'pr10', group: 'Growth', icon: 'trophy', name: 'Record Breaker', what: 'Set 10 new personal records', m: 'records', n: 10, tier: 2, title: 'Record Breaker' }
+  ];
+  var TIER_NAMES = ['', 'Bronze', 'Silver', 'Gold', 'Mythic'];
+
+  /* everything the achievements measure, worked out in one pass */
+  function achvMetrics(S, L, today) {
+    var m = { tasks: 0, workouts: 0, checkins: 0, people: 0, money: 0, goals: 0, tracks: 0, records: 0, level: L.level.L, streak: 0, active: 0, perfect: 0, phoenix: 0, balanced: 0, areas: 0 };
+    var src = { task: 'tasks', workout: 'workouts', checkin: 'checkins', person: 'people', money: 'money', reach: 'goals', track: 'tracks', pr: 'records' };
+    var areaDays = {}, areaSet = {};
+    (L.events || []).forEach(function (e) {
+      if (src[e.src]) m[src[e.src]]++;
+      if (e.xp > 0) { areaSet[e.a] = 1; (areaDays[e.d] = areaDays[e.d] || {})[e.a] = 1; }
+    });
+    m.areas = Object.keys(areaSet).filter(function (a) { return a && a !== 'undefined'; }).length;
+    var start = L.start || today, cur = 0, gap = 0, back = false;
+    var tasks = S.tasks || [];
+    for (var d = start, g = 0; d <= today && g < 4000; d = shift(d, 1), g++) {
+      var n = L.nAct(d);
+      if (n > 0) m.active++;
+      if (L.rest[d]) continue;
+      if (n >= DAILY_MIN) {
+        if (gap >= 3) back = true;
+        gap = 0; cur++; if (cur > m.streak) m.streak = cur;
+        if (back && cur >= 7) m.phoenix = 1;
+        var missed = false;   // a perfect day: the minimum reached and nothing that was due left undone
+        for (var i = 0; i < tasks.length && !missed; i++) { var t = tasks[i], due = t.repeat ? t.created <= d : t.date === d; if (due && !taskDoneBy(t, d)) missed = true; }
+        if (!missed) m.perfect++;
+      } else if (d !== today) {
+        if (cur > 0) back = false;
+        cur = 0; if (n === 0) gap++; else gap = 0;
+      }
+    }
+    /* the most life areas with XP inside any 7 days in a row */
+    var days = Object.keys(areaDays).sort();
+    days.forEach(function (d0) {
+      var seen = {}; for (var k = 0; k < 7; k++) { var dd = shift(d0, k), s = areaDays[dd]; if (s) Object.keys(s).forEach(function (a) { seen[a] = 1; }); }
+      var c = Object.keys(seen).length; if (c > m.balanced) m.balanced = c;
+    });
+    return m;
+  }
+  /* the full list with progress; 'got' keeps anything already earned before (earned is earned) */
+  function achievementsOf(S, L, today, got) {
+    got = got || {};
+    var m = achvMetrics(S, L, today);
+    return ACHIEVEMENTS.map(function (a) {
+      var v = m[a.m] || 0, done = v >= a.n || !!got[a.id];
+      return { id: a.id, group: a.group, icon: a.icon, name: a.name, what: a.what, tier: a.tier, tierName: TIER_NAMES[a.tier], title: a.title || '', n: a.n, v: Math.min(v, a.n), pct: done ? 100 : Math.floor(Math.min(v, a.n) / a.n * 100), done: done, on: got[a.id] || '' };
+    });
+  }
+  function titleOf(id) { var a = ACHIEVEMENTS.filter(function (x) { return x.id === id; })[0]; return a && a.title ? a.title : ''; }
+
+  function reviewOf(S, L, today, days) {
+    days = days || 7;
+    var ar = S.areas || [], aName = {}; ar.forEach(function (a) { aName[a.id] = a.name; });
+    function win(n, off) { var o = []; for (var i = n - 1; i >= 0; i--) o.push(shift(today, -(i + (off || 0)))); return o; }
+    function taskSlots(t, ds) { // [{d, done}] for the days this task was due; today only counts if it is already done
+      var out = [];
+      ds.forEach(function (d) {
+        if (t.repeat) { if (t.created > d) return; var dn = (t.doneDates || []).indexOf(d) > -1; if (d === today && !dn) return; out.push({ d: d, done: dn }); }
+        else if (t.date === d) { var dn2 = !!t.done && (t.doneOn || t.date) <= today; if (d === today && !dn2) return; out.push({ d: d, done: dn2 }); }
+      });
+      return out;
+    }
+    function summary(ds) {
+      var sch = 0, dn = 0, act = {}, xp = 0, pen = 0;
+      (S.tasks || []).forEach(function (t) { taskSlots(t, ds).forEach(function (x) { sch++; if (x.done) dn++; }); });
+      ds.forEach(function (d) { xp += L.earned[d] || 0; pen += (L.byDay[d] && L.byDay[d].penalty) || 0; });
+      L.events.forEach(function (e) { if (e.act && ds.indexOf(e.d) > -1) act[e.d] = 1; });
+      var best = null; ds.forEach(function (d) { if ((L.earned[d] || 0) > (best ? best.xp : 0)) best = { d: d, xp: L.earned[d] }; });
+      return { scheduled: sch, done: dn, missed: sch - dn, rate: sch ? Math.round(dn / sch * 100) : null, xp: xp, penalty: pen, activeDays: Object.keys(act).length, days: ds.length, best: best };
+    }
+    var cur = win(days, 0), prv = win(days, days);
+    var out = { days: days, now: summary(cur), before: summary(prv) };
+    /* day by day */
+    out.log = cur.slice().reverse().map(function (d) { return dayDetail(S, L, d, today); });
+    /* habits: each repeating task, how it is going now against the period before */
+    var habits = [], oneMissed = [];
+    (S.tasks || []).forEach(function (t) {
+      var a = taskSlots(t, cur), b = taskSlots(t, prv);
+      if (!t.repeat) { a.forEach(function (x) { if (!x.done) oneMissed.push({ text: t.text, area: t.area, d: x.d }); }); return; }
+      var da = a.filter(function (x) { return x.done; }).length, db = b.filter(function (x) { return x.done; }).length;
+      var ra = a.length ? Math.round(da / a.length * 100) : null, rb = b.length ? Math.round(db / b.length * 100) : null;
+      var last = (t.doneDates || []).slice().sort().pop() || null, since = last ? diff(today, last) : null;
+      var st = 'new';
+      if (a.length >= 3) {
+        if (ra >= 70) st = (rb !== null && ra < rb - 20) ? 'slipping' : 'solid';
+        else if (da === 0 || (since !== null && since >= 14) || since === null) st = 'avoided';
+        else if (rb !== null && ra < rb - 20) st = 'slipping';
+        else if (ra < 35) st = 'avoided';
+        else st = 'mixed';
+      }
+      if (a.length >= 3 && since !== null && since >= 14) st = 'stopped';
+      habits.push({ id: t.id, text: t.text, area: t.area, scheduled: a.length, done: da, rate: ra, before: rb, last: last, since: since, status: st });
+    });
+    var rank = { stopped: 0, avoided: 1, slipping: 2, mixed: 3, new: 4, solid: 5 };
+    habits.sort(function (x, y) { return rank[x.status] - rank[y.status] || (x.rate || 0) - (y.rate || 0); });
+    out.habits = habits; out.neverDone = oneMissed.slice(0, 8);
+    /* areas and weekdays */
+    var ax = areaXp(L, ar, today, days, 0), ap = areaXp(L, ar, today, days, days);
+    out.areas = ar.map(function (a) {
+      var sch = 0, dn = 0; (S.tasks || []).forEach(function (t) { if (t.area === a.id) taskSlots(t, cur).forEach(function (x) { sch++; if (x.done) dn++; }); });
+      return { id: a.id, name: a.name, scheduled: sch, done: dn, rate: sch ? Math.round(dn / sch * 100) : null, xp: ax[a.id] || 0, before: ap[a.id] || 0 };
+    });
+    var wd = [0, 0, 0, 0, 0, 0, 0], wn = [0, 0, 0, 0, 0, 0, 0], span = win(Math.max(days, 28), 0);
+    (S.tasks || []).forEach(function (t) { taskSlots(t, span).forEach(function (x) { var w = parse(x.d).getDay(); wn[w]++; if (x.done) wd[w]++; }); });
+    out.weekdays = wd.map(function (v, i) { return { dow: i, scheduled: wn[i], done: v, rate: wn[i] ? Math.round(v / wn[i] * 100) : null }; });
+    /* lacking: the stats and areas that got the least in the last 14 days (and the last 30) */
+    var st = statsOf(L), a14 = areaXp(L, ar, today, 14, 0), a30 = areaXp(L, ar, today, 30, 0), lack = [];
+    /* only areas you actually use: you have had XP in it, or you have a task, tracker or goal in it */
+    var used = {};
+    (L.events || []).forEach(function (e) { if (e.xp > 0) used[e.a] = 1; });
+    ['tasks', 'trackers', 'goals'].forEach(function (k) { (S[k] || []).forEach(function (x) { if (x.area) used[x.area] = 1; }); });
+    out.unusedAreas = ar.filter(function (a) { return !used[a.id]; }).map(function (a) { return a.name; });
+    STATS.forEach(function (s) {
+      if (!aName[s.area] || !used[s.area]) return;
+      lack.push({ stat: s.id, name: s.name, area: s.area, areaName: aName[s.area], level: st[s.id].L, pct: st[s.id].pct, xp14: a14[s.area] || 0, xp30: a30[s.area] || 0, what: s.what });
+    });
+    var top = Math.max.apply(null, lack.map(function (x) { return x.xp14; }).concat([1]));
+    lack.forEach(function (x) { x.share = Math.round(x.xp14 / top * 100); x.level0 = x.xp14 === 0; });
+    lack.sort(function (x, y) { return x.xp14 - y.xp14 || x.level - y.level; });
+    out.lacking = lack.slice(0, 4).filter(function (x) { return x.share < 50; });
+    out.strongest = lack.length ? lack[lack.length - 1] : null;
+    return out;
+  }
+
+  /* ---------- hero: stat levels, coins, the shop, gear and combat numbers ---------- */
+  var STATS = [
+    { id: 'strength', name: 'Strength', area: 'physical', what: 'Fitness work' },
+    { id: 'focus', name: 'Focus', area: 'mental', what: 'Mentality work' },
+    { id: 'charisma', name: 'Charisma', area: 'social', what: 'Social work' },
+    { id: 'wealth', name: 'Wealth', area: 'financial', what: 'Money work' },
+    { id: 'ambition', name: 'Ambition', area: 'career', what: 'Career work' },
+    { id: 'intelligence', name: 'Intelligence', area: 'knowledge', what: 'Learning and study' },
+    { id: 'vitality', name: 'Vitality', area: 'health', what: 'Health work' },
+    { id: 'agility', name: 'Agility', area: 'lifestyle', what: 'Lifestyle work' },
+    { id: 'spirit', name: 'Spirit', area: 'spiritual', what: 'Spiritual work' },
+    { id: 'willpower', name: 'Willpower', area: 'growth', what: 'Personal growth work' }
+  ];
+  function statXpAt(L) { return 120 * (L - 1) * L; }           // total stat XP to reach a stat level: 240, 720, 1,440, 2,400 ...
+  function statLevel(xp) { xp = Math.max(0, xp); var L = 1; while (statXpAt(L + 1) <= xp) L++; return { L: L, floor: statXpAt(L), next: statXpAt(L + 1), pct: Math.round((xp - statXpAt(L)) / (statXpAt(L + 1) - statXpAt(L)) * 100) }; }
+  function statsOf(L) { // L = ledger. Stat XP is what you earned in the matching life area (never reduced by penalties or by buying coins).
+    var by = {}; (L.events || []).forEach(function (e) { by[e.a] = (by[e.a] || 0) + e.xp; });
+    var out = {}; STATS.forEach(function (st) { var xp = by[st.area] || 0, lv = statLevel(xp); out[st.id] = { id: st.id, name: st.name, area: st.area, what: st.what, xp: xp, L: lv.L, pct: lv.pct, floor: lv.floor, next: lv.next }; });
+    return out;
+  }
+  /* coins: converted from XP. Wealth makes the rate a little kinder. */
+  function coinRate(stats) { var w = stats && stats.wealth ? stats.wealth.L : 1; return Math.max(14, 20 - Math.floor((w - 1) / 2)); }
+  function walletOf(S, battleCoins) {
+    var got = (battleCoins || 0) + (S.conv || []).reduce(function (a, c) { return a + Math.max(0, +c.coins || 0); }, 0), paid = (S.items || []).reduce(function (a, i) { return a + Math.max(0, +i.cost || 0); }, 0);
+    return { got: got, paid: paid, coins: got - paid };
+  }
+  var SLOTS = { skill: 3, power: 1, helm: 1, chest: 1, boots: 1, trait: 2 };
+  var SLOT_NAME = { skill: 'Skills', power: 'Power', helm: 'Helmet', chest: 'Armor', boots: 'Boots', trait: 'Traits' };
+  var ITEMS = [
+    { id: 't_early', slot: 'trait', name: 'Early Riser', cost: 40, req: ['willpower', 2], fx: { spd: 3 }, desc: 'You start before the world does.' },
+    { id: 't_iron', slot: 'trait', name: 'Iron Will', cost: 90, req: ['willpower', 4], fx: { def: 4 }, desc: 'Hard to shake, hard to break.' },
+    { id: 't_learner', slot: 'trait', name: 'Quick Learner', cost: 90, req: ['intelligence', 3], fx: { mag: 4 }, desc: 'Lessons stick the first time.' },
+    { id: 't_tongue', slot: 'trait', name: 'Silver Tongue', cost: 90, req: ['charisma', 3], fx: { crit: 4 }, desc: 'Words land where they are aimed.' },
+    { id: 't_breath', slot: 'trait', name: 'Steady Breath', cost: 80, req: ['vitality', 3], fx: { hp: 25 }, desc: 'Calm lungs, long fights.' },
+    { id: 't_hustle', slot: 'trait', name: 'Hustler', cost: 80, req: ['ambition', 3], fx: { atk: 3 }, desc: 'Always one more push.' },
+    { id: 's_strike', slot: 'skill', name: 'Power Strike', cost: 70, req: ['strength', 2], fx: { atk: 6 }, desc: 'A heavy, honest blow.' },
+    { id: 's_step', slot: 'skill', name: 'Quick Step', cost: 70, req: ['agility', 2], fx: { spd: 6 }, desc: 'Move before they do.' },
+    { id: 's_burst', slot: 'skill', name: 'Focus Burst', cost: 110, req: ['focus', 3], fx: { crit: 6 }, desc: 'One clear moment, one clean hit.' },
+    { id: 's_shield', slot: 'skill', name: 'Mind Shield', cost: 140, req: ['intelligence', 4], fx: { def: 6 }, desc: 'Read the attack, blunt the attack.' },
+    { id: 's_rally', slot: 'skill', name: 'Rally', cost: 150, req: ['charisma', 4], fx: { hp: 40 }, desc: 'Draw strength from the crowd.' },
+    { id: 's_wind', slot: 'skill', name: 'Second Wind', cost: 200, req: ['vitality', 5], fx: { hp: 60 }, desc: 'Get back up.' },
+    { id: 'p_flame', slot: 'power', name: 'Flame Aura', cost: 300, req: ['strength', 6], fx: { atk: 14 }, aura: 'flame', desc: 'Your effort becomes fire.' },
+    { id: 'p_bolt', slot: 'power', name: 'Lightning Surge', cost: 300, req: ['agility', 6], fx: { spd: 14 }, aura: 'bolt', desc: 'Faster than the sound of it.' },
+    { id: 'p_lotus', slot: 'power', name: 'Lotus Calm', cost: 320, req: ['spirit', 6], fx: { def: 14 }, aura: 'lotus', desc: 'Stillness that cannot be pushed.' },
+    { id: 'p_mist', slot: 'power', name: 'Mist Veil', cost: 360, req: ['focus', 6], fx: { spd: 10, def: 6 }, aura: 'mist', desc: 'Hard to find, harder to hit.' },
+    { id: 'p_cosmic', slot: 'power', name: 'Cosmic Mind', cost: 600, req: ['intelligence', 8], fx: { mag: 20 }, aura: 'cosmic', desc: 'You see the whole board.' },
+    { id: 'h_cap', slot: 'helm', name: 'Iron Cap', cost: 80, req: ['strength', 2], fx: { def: 4 }, desc: 'Plain, solid, reliable.' },
+    { id: 'h_circlet', slot: 'helm', name: 'Scholar’s Circlet', cost: 170, req: ['intelligence', 4], fx: { mag: 8, def: 3 }, desc: 'Worn by those who read first.' },
+    { id: 'c_vest', slot: 'chest', name: 'Leather Vest', cost: 60, req: ['vitality', 1], fx: { def: 5 }, desc: 'Light cover for a light start.' },
+    { id: 'c_plate', slot: 'chest', name: 'Knight Plate', cost: 340, req: ['vitality', 6], fx: { def: 16, hp: 40 }, desc: 'Earned one rep at a time.' },
+    { id: 'b_runner', slot: 'boots', name: 'Runner Boots', cost: 90, req: ['agility', 3], fx: { spd: 5 }, desc: 'Built for the long road.' },
+    { id: 'b_wind', slot: 'boots', name: 'Windwalkers', cost: 300, req: ['agility', 7], fx: { spd: 12 }, desc: 'Barely touch the ground.' }
+  ];
+  function itemById(id) { for (var i = 0; i < ITEMS.length; i++) if (ITEMS[i].id === id) return ITEMS[i]; return null; }
+  function ownsItem(S, id) { return (S.items || []).some(function (i) { return i.id === id; }); }
+  function gearOf(S) { var g = (S.settings && S.settings.gear) || {}; return g; }
+  function equippedIds(S) { var g = gearOf(S), out = []; Object.keys(SLOTS).forEach(function (sl) { var v = g[sl]; (Array.isArray(v) ? v : (v ? [v] : [])).forEach(function (id) { if (ownsItem(S, id) && itemById(id) && itemById(id).slot === sl) out.push(id); }); }); return out; }
+  /* turn XP into coins: spends XP, so the level can go down */
+  function convertXp(S, L, xpAmount, today, uidFn) {
+    var st = statsOf(L), rate = coinRate(st), amt = Math.floor(xpAmount / rate) * rate;
+    if (!(amt >= rate)) return { ok: false, msg: 'Convert at least ' + rate + ' XP (that is 1 coin).' };
+    if (amt > L.xp) return { ok: false, msg: 'You only have ' + L.xp + ' XP.' };
+    (S.conv = S.conv || []).push({ id: (uidFn || uid)(), d: today, xp: amt, coins: amt / rate });
+    return { ok: true, xp: amt, coins: amt / rate, msg: amt + ' XP became ' + (amt / rate) + ' coins.' };
+  }
+  function buyItem(S, L, id, owner, today, extraCoins) {
+    var it = itemById(id); if (!it) return { ok: false, msg: 'That item does not exist.' };
+    if (ownsItem(S, id)) return { ok: false, msg: 'You already own this.' };
+    var st = statsOf(L), have = st[it.req[0]] ? st[it.req[0]].L : 1;
+    if (!owner && have < it.req[1]) return { ok: false, msg: 'Needs ' + st[it.req[0]].name + ' level ' + it.req[1] + '. Yours is ' + have + '.' };
+    var cost = owner ? 0 : it.cost, w = walletOf(S, extraCoins);
+    if (cost > w.coins) return { ok: false, msg: 'Not enough coins. You need ' + cost + ' and have ' + w.coins + '.' };
+    (S.items = S.items || []).push({ id: id, cost: cost, d: today });
+    return { ok: true, msg: it.name + (owner ? ' added (free for the creator).' : ' bought for ' + cost + ' coins.') };
+  }
+  function equipItem(S, id, on) {
+    var it = itemById(id); if (!it || !ownsItem(S, id)) return { ok: false, msg: 'You do not own this yet.' };
+    S.settings = S.settings || {}; var g = S.settings.gear = Object.assign({}, S.settings.gear || {}), cap = SLOTS[it.slot];
+    var cur = Array.isArray(g[it.slot]) ? g[it.slot].slice() : (g[it.slot] ? [g[it.slot]] : []);
+    cur = cur.filter(function (x) { return x !== id; });
+    if (on) { if (cur.length >= cap) { if (cap === 1) cur = []; else return { ok: false, msg: 'All ' + cap + ' ' + SLOT_NAME[it.slot].toLowerCase() + ' slots are full. Remove one first.' }; } cur.push(id); }
+    g[it.slot] = cur; return { ok: true, msg: on ? it.name + ' equipped.' : it.name + ' removed.' };
+  }
+  function combatOf(S, L) {
+    var st = statsOf(L), lv = function (id) { return st[id].L; };
+    var c = { hp: 100 + lv('vitality') * 10 + lv('willpower') * 5, atk: 10 + lv('strength') * 3 + lv('ambition'), def: 10 + lv('vitality') * 2 + lv('willpower') * 2, spd: 10 + lv('agility') * 3 + lv('focus'), mag: lv('intelligence') * 3 + lv('spirit') * 2, crit: Math.min(40, Math.round(lv('charisma') * 1.5)) };
+    equippedIds(S).forEach(function (id) { var fx = itemById(id).fx; Object.keys(fx).forEach(function (k) { c[k] = (c[k] || 0) + fx[k]; }); });
+    c.crit = Math.min(60, c.crit); c.power = Math.round(c.hp / 5 + c.atk * 2 + c.def * 2 + c.spd + c.mag * 1.5 + c.crit);
+    return c;
+  }
+  function gearAura(S) { var ids = equippedIds(S); for (var i = 0; i < ids.length; i++) { var it = itemById(ids[i]); if (it.aura) return it.aura; } return ''; }
+
+
+  /* ---------- the arena: fighter cards, a fair seeded fight, and coin rewards ---------- */
+  function movesOf(S) { return equippedIds(S).map(itemById).filter(function (i) { return i && (i.slot === 'skill' || i.slot === 'power'); }).map(function (i) { return { n: i.name, p: i.slot === 'power' ? 1 : 0 }; }); }
+  function cardOf(S, L, look) {
+    var c = combatOf(S, L);
+    return { v: 1, level: L.level.L, rank: L.level.rank, power: c.power, c: { hp: c.hp, atk: c.atk, def: c.def, spd: c.spd, mag: c.mag, crit: c.crit }, moves: movesOf(S), gear: equippedIds(S), look: look || {} };
+  }
+  function mulberry(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; var t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  function simBattle(A, B, seed) {
+    var rng = mulberry(seed | 0), F = [A, B], hp = [A.c.hp, B.c.hp], log = [], turns = [0, 0];
+    var cur = A.c.spd > B.c.spd ? 0 : B.c.spd > A.c.spd ? 1 : (rng() < 0.5 ? 0 : 1);
+    var swing = function (i) {
+      var at = F[i], df = F[1 - i], k = 'hit', name = 'Strike', dmg, crit = false; turns[i]++;
+      var dodgeP = Math.max(0, Math.min(0.2, (df.c.spd - at.c.spd) / (4 * Math.max(1, at.c.spd))));
+      var special = (at.moves || []).filter(function (m) { return m.p; })[0], skills = (at.moves || []).filter(function (m) { return !m.p; });
+      if (special && turns[i] % 3 === 0) { k = 'special'; name = special.n; dmg = at.c.atk * 1.8 - df.c.def * 0.3; }
+      else if (at.c.mag > 0 && turns[i] % 4 === 0) { k = 'magic'; name = 'Mind Blast'; dmg = at.c.mag * 1.5 + at.c.atk * 0.3; }
+      else { if (skills.length) name = skills[Math.floor(rng() * skills.length)].n; dmg = at.c.atk * (0.85 + rng() * 0.3) - df.c.def * 0.4; if (rng() * 100 < at.c.crit) { crit = true; dmg *= 1.6; } }
+      var dodged = k !== 'magic' && rng() < dodgeP; dmg = dodged ? 0 : Math.max(1, Math.round(dmg));
+      hp[1 - i] = Math.max(0, hp[1 - i] - dmg);
+      log.push({ s: i, k: k, n: name, d: dmg, crit: crit, dodge: dodged, hp: hp.slice() });
+    };
+    for (var r = 0; r < 40 && hp[0] > 0 && hp[1] > 0; r++) {
+      swing(cur); if (hp[1 - cur] <= 0) break;
+      var other = F[cur].c.spd, theirs = F[1 - cur].c.spd, extra = Math.max(0, Math.min(0.3, (other - theirs) / (2 * Math.max(1, theirs))));
+      if (rng() < extra) { swing(cur); if (hp[1 - cur] <= 0) break; }
+      cur = 1 - cur;
+    }
+    var winner = hp[0] <= 0 ? 1 : hp[1] <= 0 ? 0 : (hp[0] / A.c.hp >= hp[1] / B.c.hp ? 0 : 1);
+    return { winner: winner, log: log, hp: hp, max: [A.c.hp, B.c.hp] };
+  }
+  /* same numbers as the database: winner 10 coins (+1 for every 10 power the loser had over them, max 40), loser 2 */
+  function battleReward(winnerPower, loserPower) { return Math.min(40, 10 + Math.max(0, Math.floor((loserPower - winnerPower) / 10))); }
+  var BATTLES_PER_DAY = 5;
+  function battleCoins(rows, me) { return (rows || []).reduce(function (a, b) { return a + (b.challenger_id === me ? (+b.c_reward || 0) : b.defender_id === me ? (+b.d_reward || 0) : 0); }, 0); }
 
   /* ---------- what the creator and the community can see ---------- */
   function publicStats(S, today, L) {
@@ -1185,13 +1960,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     return best ? CLASSES[best] : 'Initiate';
   }
   return {
-    RANKS: RANKS, TASK_XP: TASK_XP, DAILY_MIN: DAILY_MIN, SHORT_PER: SHORT_PER, GRACE: GRACE, IDLE_STEP: IDLE_STEP, IDLE_MAX: IDLE_MAX, DAY_PEN_CAP: DAY_PEN_CAP,
+    STATS: STATS, ITEMS: ITEMS, SLOTS: SLOTS, SLOT_NAME: SLOT_NAME, statLevel: statLevel, statsOf: statsOf, coinRate: coinRate, walletOf: walletOf, itemById: itemById, ownsItem: ownsItem, equippedIds: equippedIds, convertXp: convertXp, buyItem: buyItem, equipItem: equipItem, combatOf: combatOf, gearAura: gearAura, cardOf: cardOf, simBattle: simBattle, battleReward: battleReward, battleCoins: battleCoins, BATTLES_PER_DAY: BATTLES_PER_DAY, QF: QF, QNAME: QNAME, taskBase: taskBase, setXpMax: setXpMax, xpCeiling: xpCeiling, xpMax: function () { return XP_MAX; }, taskXpInfo: taskXpInfo, workoutXpInfo: workoutXpInfo, taskResults: taskResults, improvementReport: improvementReport, RANKS: RANKS, RANK_BANDS: RANK_BANDS, rankFor: rankFor, xpAt: xpAt, TASK_XP: TASK_XP, XM: XM, DAILY_MIN: DAILY_MIN, SHORT_PER: SHORT_PER, GRACE: GRACE, IDLE_STEP: IDLE_STEP, IDLE_MAX: IDLE_MAX, DAY_PEN_CAP: DAY_PEN_CAP,
     ACT_CAP: ACT_CAP, SRC_CAP: SRC_CAP, TRACK_XP: TRACK_XP, PR_BONUS: PR_BONUS, GOAL_REACH_XP: GOAL_REACH_XP, GOAL_LOG_XP: GOAL_LOG_XP,
     pad: pad, key: key, parse: parse, shift: shift, diff: diff, weekStart: weekStart, uid: uid, num: num, baseAreas: baseAreas, empty: empty, normalize: normalize, LISTS: LISTS,
     levelInfo: levelInfo, score: score, sortedLog: sortedLog, trackerStats: trackerStats, suggest: suggest, stepFor: stepFor, fmtN: fmtN,
     goalProgress: goalProgress, rawEvents: rawEvents, capEvents: capEvents, ledger: ledger, dayRisk: dayRisk, streakOf: streakOf,
     CHAR_OPTS: CHAR_OPTS, CHAR_COLORS: CHAR_COLORS, CLASSES: CLASSES, charDefault: charDefault, charClean: charClean, charTier: charTier, charClass: charClass,
-    THEMES: THEMES, themeById: themeById, customTheme: customTheme, themeVars: themeVars, contrast: contrast, lum: lum, mix: mix, readable: readable, windowXp: windowXp, areaXp: areaXp, balanceAt: balanceAt, idleInfo: idleInfo, BAL_DECAY: BAL_DECAY, IDLE_WARN: IDLE_WARN, IDLE_LIMIT: IDLE_LIMIT, tasksScheduled: tasksScheduled, taskDoneBy: taskDoneBy, honoredRest: honoredRest,
+    THEMES: THEMES, themeById: themeById, customTheme: customTheme, themeVars: themeVars, contrast: contrast, lum: lum, mix: mix, readable: readable, windowXp: windowXp, areaXp: areaXp, reviewOf: reviewOf, balanceAt: balanceAt, idleInfo: idleInfo, BAL_DECAY: BAL_DECAY, IDLE_WARN: IDLE_WARN, IDLE_LIMIT: IDLE_LIMIT, tasksScheduled: tasksScheduled, achievementsOf: achievementsOf, titleOf: titleOf, ACHIEVEMENTS: ACHIEVEMENTS, dailyCap: dailyCap, XP_TIERS: XP_TIERS, MAX_LEVEL: MAX_LEVEL, dayDetail: dayDetail, calendarMonth: calendarMonth, taskDoneBy: taskDoneBy, honoredRest: honoredRest,
     canon: canon, mergeStates: mergeStates, publicStats: publicStats, isOnline: isOnline, TRACKER_TEMPLATES: TRACKER_TEMPLATES
   };
 });
@@ -1243,7 +2018,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
 
   /* ---------- who is using the app ---------- */
   var acct = { id: 'guest', email: '', handle: '', admin: false, guest: true, ready: true, hasProfile: false, share: true };
-  var ui = { tab: 'today', sub: 'pillars', pillar: '', psub: 'trackers', csub: 'learn', ctab: 'body', thread: '', mq: '', msub: 'reminders', crsub: 'members', gfilter: 'all', exportText: '', armed: false, guest: false, gate: '', gateMsg: '', busy: false, lesson: '', topic: 'all', feedKind: 'all', openPost: '', open: {}, member: '', hideYest: '' };
+  var ui = { tab: 'today', sub: 'pillars', pillar: '', psub: 'trackers', rv: '7', hsub: 'stats', csub: 'learn', ctab: 'body', thread: '', mq: '', msub: 'reminders', crsub: 'members', gfilter: 'all', exportText: '', armed: false, guest: false, gate: '', gateMsg: '', busy: false, lesson: '', topic: 'all', feedKind: 'all', openPost: '', open: {}, member: '', hideYest: '' };
   var TABS_BASE = [
     ['today', 'Today', '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'],
     ['progress', 'Progress', '<path d="M4 19V5"/><path d="M4 19h16"/><path d="M8 15l4-4 3 3 5-6"/>'],
@@ -1281,7 +2056,10 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   function persistLocal() { try { localStorage.setItem(storeKey(), JSON.stringify(S)); } catch (e) {} }
   function save() { S.updatedAt = Date.now(); persistLocal(); queuePush(); queuePresence(); try { scheduleNative(); } catch (e) {} }
   var _lg = { k: '', v: null };
-  function LG() { var k = [S.updatedAt, today(), acct.id, S.tasks.length].join('|'); if (_lg.k !== k || _lg.s !== S) { _lg = { k: k, s: S, v: E.ledger(S, today()) }; } return _lg.v; }
+  function xpLimit() { return E.xpCeiling(LG().level.L, !!(acct.admin && !acct.guest)); }
+  function limTxt(n) { return n === Infinity ? 'no limit' : fmtXp(n); }
+  function tierHelp() { return E.XP_TIERS.map(function (t, i) { var from = i ? E.XP_TIERS[i - 1][0] + 1 : 1; return 'levels ' + from + (t[0] === Infinity ? '+' : '–' + t[0]) + ': ' + fmtXp(t[1]) + ' per task, ' + fmtXp(t[2]) + ' a day'; }).join(' · '); }
+  function LG() { E.setXpMax(acct.admin && !acct.guest ? 5000 : 1000); var k = [S.updatedAt, today(), acct.id, S.tasks.length, acct.admin ? 1 : 0].join('|'); if (_lg.k !== k || _lg.s !== S) { _lg = { k: k, s: S, v: E.ledger(S, today()) }; } return _lg.v; }
 
   /* Reminder bookkeeping stays on each device, so a reminder rings on every device. */
   var FIRED_KEY = 'ascension-fired', FIRED = {};
@@ -1294,6 +2072,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   function chip(id, extra) { var a = area(id); return '<span class="chip" style="--c:' + a.color + '">' + esc(a.name) + (extra || '') + '</span>'; }
   function fmt(n) { return esc(S.settings.cur) + (Math.round(n * 100) / 100).toLocaleString(undefined, { maximumFractionDigits: 2 }); }
   function toast(m) { var t = $('#toast'); t.textContent = m; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(function () { t.hidden = true; }, 3200); }
+  function taskGot(t, day) { try { return E.taskXpInfo(t, day).xp; } catch (e) { return E.taskBase(t); } }
   function isDone(t, day) { return t.repeat ? (t.doneDates || []).indexOf(day) > -1 : !!t.done; }
   function tasksFor(day) {
     var now = today();
@@ -1367,11 +2146,17 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   var LOOK_KEY = 'ascension-look';
   var MOTIONS = [['calm', 'Calm', 'Slow breathing glow'], ['pulse', 'Pulse', 'Glowing borders and scanning light'], ['storm', 'Storm', 'Full System energy'], ['off', 'Off', 'No movement']];
   var reduced = false; try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  var look = { id: 'monarch', custom: null, motion: reduced ? 'off' : 'pulse' };
+  var look = { id: 'monarch', custom: null, motion: reduced ? 'off' : 'pulse', size: 'normal', corners: 'sharp', pattern: 'on', density: 'comfy' };
+  var STYLE_OPTS = { size: [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']], corners: [['sharp', 'Sharp'], ['soft', 'Rounded']], pattern: [['on', 'On'], ['off', 'Off']], density: [['comfy', 'Roomy'], ['compact', 'Compact']] };
+  function styleOk(k, v) { return STYLE_OPTS[k].some(function (o) { return o[0] === v; }); }
   function lookLoad() {
     try {
       var o = JSON.parse(localStorage.getItem(LOOK_KEY) || 'null');
-      if (o && typeof o.id === 'string') look = { id: o.id, custom: o.custom && typeof o.custom === 'object' ? o.custom : null, motion: MOTIONS.some(function (m) { return m[0] === o.motion; }) ? o.motion : look.motion };
+      if (o && typeof o.id === 'string') {
+        var keep = look;
+        look = { id: o.id, custom: o.custom && typeof o.custom === 'object' ? o.custom : null, motion: MOTIONS.some(function (m) { return m[0] === o.motion; }) ? o.motion : look.motion };
+        Object.keys(STYLE_OPTS).forEach(function (k) { look[k] = styleOk(k, o[k]) ? o[k] : keep[k]; });
+      }
       else if (localStorage.getItem(THEME_KEY) === 'light') look.id = 'celestial';   // people who had picked the old light theme
     } catch (e) {}
     if (look.id !== 'custom' && !E.THEMES.some(function (t) { return t.id === look.id; })) look.id = 'monarch';
@@ -1381,6 +2166,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var t = E.themeById(look.id, look.custom), v = E.themeVars(t), r = document.documentElement;
     Object.keys(v).forEach(function (k) { r.style.setProperty(k, v[k]); });
     r.setAttribute('data-motion', look.motion); r.setAttribute('data-theme', t.id); r.setAttribute('data-atmo', t.atmo); r.setAttribute('data-panel', t.panel);
+    r.setAttribute('data-size', look.size || 'normal'); r.setAttribute('data-corners', look.corners || 'sharp'); r.setAttribute('data-pattern', look.pattern || 'on'); r.setAttribute('data-density', look.density || 'comfy');
     var m = document.querySelector('meta[name=theme-color]'); if (m) m.setAttribute('content', t.bg);
   }
   function customNow() { return E.customTheme(look.custom || { bg: look.id === 'custom' ? undefined : E.themeById(look.id).bg, b1: E.themeById(look.id).b1, b2: E.themeById(look.id).b2, edge: E.themeById(look.id).edge, glow: E.themeById(look.id).glow }); }
@@ -1392,7 +2178,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   function tileHtml(t) {
     return '<button class="tile" data-act="look" data-id="' + t.id + '" aria-pressed="' + (look.id === t.id) + '" style="--tb:' + t.bg + ';--t2b:' + t.bg2 + ';--t1:' + t.b1 + ';--t2:' + t.b2 + ';--te:' + t.edge + ';--tf:' + t.fg + ';--tg:' + t.glow + '">' +
       '<span class="on">ACTIVE</span><b>' + esc(t.name) + '</b><span class="d">' + esc(t.line) + '</span>' +
+      '<span class="pv" aria-hidden="true"><span class="pv-r"><span class="pv-l">12</span><span class="pv-n">Level · F Rank</span></span><span class="pv-b"><i></i></span><span class="pv-t"><i class="dn"></i>Morning run<em>+40</em></span><span class="pv-t"><i></i>Read 20 pages<em>+40</em></span></span>' +
       '<span class="sw"><i style="--c:' + t.b1 + '"></i><i style="--c:' + t.b2 + '"></i><i style="--c:' + t.edge + '"></i></span></button>';
+  }
+  function styleGroup(k, label) {
+    return '<div class="opt-g"><span>' + label + '</span><div class="seg" style="--n:' + STYLE_OPTS[k].length + '">' + STYLE_OPTS[k].map(function (o) { return '<button data-act="lookstyle" data-k="' + k + '" data-v="' + o[0] + '" aria-pressed="' + (look[k] === o[0]) + '">' + o[1] + '</button>'; }).join('') + '</div></div>';
   }
   function subLook() {
     var cur = E.themeById(look.id, look.custom), cu = customNow(), g = Math.round(cur.glow * 100);
@@ -1405,6 +2195,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       '<div class="xpbar" style="height:12px"><i style="width:' + Math.max(6, li.pct) + '%"></i></div>' +
       '<div class="row"><button class="primary tiny" data-act="noop">Primary button</button><button class="tiny" data-act="noop">Button</button><span class="chip" style="--c:var(--b1)">Quest</span><span class="tag hot">Reward</span></div></div></section>' +
       '<section class="panel"><h3>Animation</h3><div class="small muted">How alive the System feels. Choose Off if you prefer it still or want to save battery.</div><div class="pick">' + MOTIONS.map(function (m) { return '<button class="opt" data-act="motion" data-v="' + m[0] + '" aria-pressed="' + (look.motion === m[0]) + '" title="' + m[2] + '">' + m[1] + '</button>'; }).join('') + '</div></section>' +
+      '<section class="panel"><h3>Style</h3><div class="small muted">Make the app easier to read or calmer to look at. These work with every theme.</div><div class="style-grid">' +
+        styleGroup('size', 'Text size') + styleGroup('corners', 'Corners') + styleGroup('pattern', 'Background pattern') + styleGroup('density', 'Spacing') + '</div></section>' +
       '<section class="panel"><h3>Themes</h3><div class="themes">' + tiles + '</div></section>' +
       '<section class="panel"><h3>Create your own</h3><div class="small muted">Change any colour and the glow. Your theme saves on this device and applies instantly.</div>' +
       '<div class="cust">' +
@@ -1855,10 +2647,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     if (!C3.script) C3.script = new Promise(function (ok, bad) { var s = document.createElement('script'); s.src = 'char/char3d.js'; s.onload = ok; s.onerror = function () { bad(new Error('The 3D engine could not be loaded.')); }; document.head.appendChild(s); });
     return C3.script;
   }
+  function gearLook() { var out = {}; E.equippedIds(S).forEach(function (id) { var it = E.itemById(id); if (it && (it.slot === 'helm' || it.slot === 'chest' || it.slot === 'boots')) out[it.slot] = id; }); return out; }
   function c3Look() {
     var c = charGet(), t = E.themeById(look.id, look.custom);
     return { skin: c.skin, hair: c.hairColor, eyes: c.eyeColor, top: c.top, bottom: c.bottomColor, shoes: c.shoeColor, height: c.height, build: c.build, pose: c.pose, theme: { b1: t.b1, b2: t.b2 },
-      aura: c.auraColor, auraKind: c.aura, tier: E.charTier(LG().level.L), motion: look.motion, custom: C3.custom && c.model === 'custom' };
+      aura: c.auraColor, auraKind: E.gearAura(S) || c.aura, gear: gearLook(), tier: E.charTier(LG().level.L), motion: look.motion, custom: C3.custom && c.model === 'custom' };
   }
   function c3Model() {
     var m = charGet().model;
@@ -2042,6 +2835,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     sync.state = st; sync.err = err || '';
     if (st === 'synced') setTimeout(inactivityCheck, 0);
     document.querySelectorAll('.sync-label').forEach(function (el) { el.textContent = SYNC_TEXT[st]; });
+    var sp = document.getElementById('sync-pill'); if (sp) sp.setAttribute('data-state', st);
     var pe = document.getElementById('sb-problem'); if (pe) pe.textContent = st === 'error' ? sb.lastErr : '';
   }
   function sbDescribe(e) {
@@ -2189,8 +2983,16 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     dbPost('profile_stats', { user_id: forId, last_seen: nowIso, stats: st }, 'user_id').then(function () {
       if (acct.id !== forId) return;
       return dbPatch('profiles', 'user_id=eq.' + forId, { level: st.level, xp: st.xp, streak: st.streak, week_xp: st.weekNet, updated_at: nowIso });
-    }).then(function () { pres.err = ''; }, function (e) { pres.err = sbDescribe(e); });
+    }).then(function () { pres.err = ''; pushTitle(); try { pushFighter().catch(function () {}); } catch (x) {} }, function (e) { pres.err = sbDescribe(e); });
   }
+  /* the title shown next to your name. Kept apart from the stats so an older database without the title column changes nothing else. */
+  var titleSent = null;
+  function pushTitle() {
+    if (!canPresence() || sbNoTitle) return;
+    var t = sharedTitle(); if (t === titleSent) return;
+    dbPatch('profiles', 'user_id=eq.' + acct.id, { title: t || null }).then(function () { titleSent = t; }, function (e) { if (e && (e.status === 400 || e.status === 404)) sbNoTitle = true; });
+  }
+  var sbNoTitle = false;
   setInterval(pushPresence, 60000);
 
   /* ---------- accounts ---------- */
@@ -2467,7 +3269,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     if (!isBlank()) return '';
     return '<section class="panel"><h2>Welcome to Ascension</h2><div class="muted">You are starting from zero. Nothing here is pre-filled. Add what matters to you, and your level grows as you act.</div>' +
       (acct.guest ? '' : '<div class="notice"><b>' + esc(acct.handle) + '</b>, your account is ready. Everything you add is saved to it and syncs to every device you sign in on.</div>') +
-      '<div class="notice"><b>How it works:</b> each day, finish at least <b>' + E.DAILY_MIN + ' actions</b> (tasks, workouts, check-ins, tracker entries and more). Miss that, skip tasks, or skip days and you <b>lose XP</b>. You get a 2-day warm-up first.</div>' +
+      '<div class="notice"><b>How it works:</b> each day, finish at least <b>' + E.DAILY_MIN + ' actions</b> (tasks, workouts, tracker entries and more; a mood check-in earns XP but does not count). Miss that, skip tasks, or skip days and you <b>lose XP</b>. You get a 2-day warm-up first.</div>' +
       '<div class="small muted">Start with one small thing: a task for today, a tracker for something you want to grow (like your bench press, pages read or clients landed), or a goal.</div>' +
       '<div class="row"><button class="primary" data-act="focus-task">Add my first task</button><button data-act="goto" data-tab="progress" data-sub="trackers">Track my growth</button><button data-act="goto" data-tab="progress" data-sub="goals">Set a goal</button></div>' +
       '</section>';
@@ -2490,12 +3292,14 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
         var past = toMin(r.time) < nm;
         return '<div class="item' + (past ? ' past' : '') + '"><span class="time">' + esc(r.time) + '</span><span class="bell">' + bell_svg + '</span><span class="txt">' + esc(r.r.text) + '</span>' + chip(r.r.area) + '</div>';
       }
-      var x = r.x, d = r.done, a = area(x.area), pen = Math.ceil(E.TASK_XP[x.prio || 2] / 2);
-      return '<div class="item task' + (d ? ' done' : '') + '">' + (x.time ? '<span class="time">' + esc(x.time) + '</span>' : '') +
+      var x = r.x, d = r.done, a = area(x.area), base = E.taskBase(x), pen = Math.ceil(base / 2), got = d ? taskGot(x, t) : 0;
+      return '<div class="item task' + (d ? ' done' : '') + '" style="--c:' + a.color + '">' +
         '<button class="check" style="--c:' + a.color + '" data-act="toggle" data-id="' + x.id + '" aria-pressed="' + d + '" aria-label="Mark ' + esc(x.text) + ' as done">' + tick_svg + '</button>' +
-        '<span class="txt">' + esc(x.text) + (x.prio === 3 ? ' <span class="tag hot">high</span>' : '') + '</span>' +
-        (x.repeat ? '<span class="tag">daily</span>' : (x.date < t ? '<span class="tag hot">from ' + short(x.date) + '</span>' : '')) + (d ? '' : '<span class="tag" title="XP lost if missed">−' + pen + '</span>') + chip(x.area) +
-        '<button class="ghost tiny danger" data-act="del" data-coll="tasks" data-id="' + x.id + '" aria-label="Delete task">✕</button></div>';
+        '<span class="txt">' + esc(x.text) + '</span>' +
+        '<span class="meta">' + (x.time ? '<span class="time">' + esc(x.time) + '</span>' : '') + chip(x.area) + (x.prio === 3 ? '<span class="tag hot">big</span>' : x.prio === 4 ? '<span class="tag hot">huge</span>' : x.prio === 5 ? '<span class="tag hot">extreme</span>' : x.prio === 1 ? '<span class="tag">light</span>' : '') + measTag(x, d, t) +
+        (x.repeat ? '<span class="tag">daily</span>' : (x.date < t ? '<span class="tag hot">from ' + short(x.date) + '</span>' : '')) + (d ? '' : '<span class="tag miss" title="XP lost if this is not done today">−' + fmtXp(pen) + ' if missed</span>') + '</span>' +
+        '<span class="rew' + (d ? ' got' : '') + '" title="' + (d ? 'XP earned' : 'XP for finishing') + '">' + (d ? '+' + fmtXp(got) : '+' + fmtXp(base)) + '<small>XP</small></span>' +
+        '<button class="ghost tiny danger del" data-act="del" data-coll="tasks" data-id="' + x.id + '" aria-label="Delete task">✕</button></div>';
     }).join('');
     var ci = S.checkins.filter(function (c) { return c.date === t; })[0];
     var ax = E.areaXp(L, S.areas, t, 7, 0), low = S.areas[0];
@@ -2520,30 +3324,56 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
         yest.reasons.slice(0, 6).map(function (r) { return esc(r.text) + ' (−' + r.p + ')'; }).join(' · ') + '</div></div>';
     }
     var restBtn = canRestToday(L) ? '<div class="row small muted"><span>Sick, travelling or truly need a break?</span><button class="tiny" data-act="rest-today">Use my rest day (1 per week)</button></div>' : (L.rest[t] ? '<div class="row small"><button class="tiny ghost" data-act="rest-undo">Cancel today’s rest day</button></div>' : '');
-    return '<div class="stack">' + welcome() +
-      '<section class="hero"><div class="hi">' + greet + (who ? ', ' + esc(who) : '') + (acct.admin ? ' <span class="badge" style="background:rgba(27,18,8,.85);color:#F2B93B">Creator</span>' : '') + '</div>' +
-      '<div class="lv"><b>' + li.L + '</b><span>' + li.rank + '</span></div>' +
-      '<div class="xpbar" role="img" aria-label="' + li.pct + ' percent to next level"><i style="width:' + li.pct + '%"></i></div>' +
-      '<div class="meta"><span><b>' + L.xp + '</b> XP</span><span><b>' + li.toNext + '</b> to level ' + (li.L + 1) + '</span><span><b>+' + xpToday + '</b> today</span><span><b>' + E.streakOf(S, t, L) + '</b> day streak</span>' +
-      (wk.penalty ? '<span class="loss"><b>−' + wk.penalty + '</b> lost this week</span>' : '') + '</div></section>' +
-      '<div class="cols"><div class="stack">' + yestBox +
-      '<section class="panel"><div class="row between"><h3>Daily minimum</h3><span class="row"><span class="dots" role="img" aria-label="' + risk.n + ' of ' + E.DAILY_MIN + ' actions done">' + dots + '</span><span class="small mono">' + risk.n + ' / ' + E.DAILY_MIN + '</span></span></div>' + riskBox +
-      '<div class="small muted">Counts: tasks done, workouts, check-ins, tracker entries, goal progress, people contacted, money logged.</div>' + restBtn + '</section>' +
-      '<section class="panel"><div class="row between"><h2>Your day</h2><span class="small muted">' + done + ' of ' + list.length + ' tasks done</span></div>' +
-      (items ? '<div class="list">' + items + '</div>' : '<div class="empty">Nothing scheduled yet. Add your first task.</div>') + '</section>' +
-      '<section class="panel"><h3>Add to your day</h3><form data-form="task" class="row">' +
+    var streak = E.streakOf(S, t, L), best = 0;
+    try { best = Math.max(streak, (ACH().filter(function (a) { return a.id === 's365'; })[0] || {}).v || 0); } catch (x) { best = streak; }
+    var title = myTitle(), capPct = L.capToday === Infinity ? 0 : Math.min(100, Math.round(xpToday / L.capToday * 100));
+    var status = '<section class="hero status">' +
+      '<div class="st-head"><span class="hi">' + greet + (who ? ', ' + esc(who) : '') + '</span><span class="st-reset">Day resets in <b class="mono" id="day-reset">' + resetIn() + '</b></span></div>' +
+      '<div class="st-body"><div class="st-lv"><span>Level</span><b>' + li.L + '</b></div>' +
+      '<div class="st-id"><div class="st-rank">' + li.rank + '</div><div class="st-tags">' + titleTag(title) + (acct.admin && !acct.guest ? '<span class="badge">Creator</span>' : '') + '</div>' +
+      '<div class="st-xp"><b class="mono">' + fmtXp(L.xp) + '</b><span class="mono">' + (li.max ? ' XP · max level' : ' / ' + fmtXp(li.next) + ' XP') + '</span></div></div></div>' +
+      '<div class="st-bar"><div class="xpbar" role="img" aria-label="' + li.pct + ' percent to next level"><i style="width:' + li.pct + '%"></i></div><span class="mono">' + li.pct + '%</span></div>' +
+      '<div class="st-sub">' + (li.max ? 'You have reached the highest level.' : '<b class="mono">' + fmtXp(li.toNext) + '</b> XP to level ' + (li.L + 1)) + '</div>' +
+      '<div class="st-grid">' +
+        '<div class="st-cell"><span>Today</span><b class="mono">+' + fmtXp(xpToday) + '</b><em>' + (L.capToday === Infinity ? 'XP · no daily limit' : 'of ' + fmtXp(L.capToday) + ' XP') + '</em>' + (L.capToday === Infinity ? '' : '<div class="mini"><i style="width:' + capPct + '%"></i></div>') + '</div>' +
+        '<div class="st-cell"><span>Streak</span><b class="mono"><svg class="fl" viewBox="0 0 24 24" aria-hidden="true">' + ACH_ICONS.flame + '</svg>' + streak + '</b><em>day' + (streak === 1 ? '' : 's') + ' · best ' + best + '</em></div>' +
+        '<div class="st-cell"><span>Daily minimum</span><b class="mono">' + Math.min(risk.n, E.DAILY_MIN) + ' / ' + E.DAILY_MIN + '</b><span class="dots" role="img" aria-label="' + risk.n + ' of ' + E.DAILY_MIN + ' actions done">' + dots + '</span></div>' +
+        '<div class="st-cell"><span>Last 7 days</span><b class="mono ' + (wk.earned - wk.penalty >= 0 ? 'pos' : 'neg') + '">' + (wk.earned - wk.penalty >= 0 ? '+' : '−') + fmtXp(Math.abs(wk.earned - wk.penalty)) + '</b><em>' + (wk.penalty ? fmtXp(wk.penalty) + ' XP lost' : 'nothing lost') + '</em></div>' +
+      '</div>' +
+      (L.capped[t] ? '<div class="small st-note">Daily XP limit reached. Everything else you finish today still counts for your streak and your daily minimum.</div>' : '') + '</section>';
+    var limitsHelp = acct.admin && !acct.guest ? 'Creator: no limit on task XP and no daily XP limit.' : 'Your limit now: <b>' + fmtXp(xpLimit()) + ' XP</b> per task and <b>' + fmtXp(LG().capToday) + ' XP</b> a day. Both grow with your level.' +
+      '<ul class="lim">' + E.XP_TIERS.map(function (tr, k) { var from = k ? E.XP_TIERS[k - 1][0] + 1 : 1; return '<li><span>Levels ' + from + (tr[0] === Infinity ? '+' : '–' + tr[0]) + '</span><b class="mono">' + fmtXp(tr[1]) + '</b><b class="mono">' + fmtXp(tr[2]) + '/day</b></li>'; }).join('') + '</ul>XP over the daily limit is not added, but the task still counts as done.';
+    var addForm = '<section class="panel" id="add-panel"><h3>Add to your day</h3><form data-form="task" class="row">' +
       '<label class="f" style="flex-basis:100%">What needs doing<input type="text" id="t-text" required maxlength="140" autocomplete="off" placeholder="e.g. Pay the electricity bill"></label>' +
       '<label class="f">Time (optional)<input type="time" id="t-time"></label>' +
       '<label class="f">Life area<select id="t-area">' + areaOpts('') + '</select></label>' +
-      '<label class="f">Priority<select id="t-prio"><option value="1">Low</option><option value="2" selected>Normal</option><option value="3">High</option></select></label>' +
-      '<label class="row small" style="flex:1 1 150px;gap:8px"><input type="checkbox" id="t-repeat"> Repeat every day</label>' +
-      '<label class="row small" style="flex:1 1 150px;gap:8px"><input type="checkbox" id="t-remind"> Remind me at the time</label>' +
-      '<button class="primary" type="submit">Add</button></form><div class="small muted">Low = 5 XP, Normal = 10, High = 20. Missing a task costs half its XP.</div></section></div>' +
-      '<div class="stack">' + plan + nudge +
-      '<section class="panel"><h3>How are you today?</h3><div class="mood">' + MOODS.map(function (m, i) {
+      '<label class="f">Size (the XP it is worth)<select id="t-prio"><option value="1">Light · 20 XP</option><option value="2" selected>Normal · 40 XP</option><option value="3">Big · 80 XP</option><option value="4">Huge · 100 XP</option><option value="5">Extreme · 200 XP</option></select></label>' +
+      '<label class="f">Or your own XP (' + (xpLimit() === Infinity ? 'no limit' : 'up to ' + fmtXp(xpLimit())) + ')<input type="number" id="t-xp" min="1"' + (xpLimit() === Infinity ? '' : ' max="' + xpLimit() + '"') + ' step="1" placeholder="e.g. 150"></label>' +
+      '<label class="f">Measure it (optional)<input type="text" id="t-unit" list="units" maxlength="16" autocomplete="off" placeholder="km, pages, minutes"></label><datalist id="units"><option value="km"><option value="pages"><option value="minutes"><option value="people"><option value="reps"><option value="words"><option value="calls"><option value="sessions"></datalist>' +
+      '<label class="f">Target each time (optional)<input type="number" id="t-target" min="0" step="any" placeholder="e.g. 10"></label>' +
+      '<div class="add-foot"><label class="row small" style="gap:8px"><input type="checkbox" id="t-repeat"> Repeat every day</label>' +
+      '<label class="row small" style="gap:8px"><input type="checkbox" id="t-remind"> Remind me at the time</label>' +
+      '<button class="primary" type="submit">Add task</button></div></form>' +
+      '<details class="more"><summary>How task XP works</summary><div class="small muted help">' + limitsHelp + '<p>Size sets the XP: 20, 40, 80, 100 or 200. Missing a task costs half. If you measure a task, each time you log how much and how well: more, better and improving earns up to 3 times its size, while repeating the same with no improvement earns less.</p></div></details></section>';
+    var dayPanel = '<section class="panel day"><div class="row between"><h2>Your day</h2><span class="day-count"><b class="mono">' + done + '</b> / ' + list.length + ' done</span></div>' +
+      (list.length ? '<div class="bar day-bar"><i style="width:' + Math.round(done / list.length * 100) + '%"></i></div>' : '') +
+      (items ? '<div class="list">' + items + '</div>' : '<div class="empty">Nothing scheduled yet. Add your first task.</div>') + '</section>';
+    var minPanel = '<section class="panel t-min"><div class="row between"><h3>Daily minimum</h3><span class="row"><span class="dots" aria-hidden="true">' + dots + '</span><span class="small mono">' + risk.n + ' / ' + E.DAILY_MIN + '</span></span></div>' + riskBox +
+      '<div class="small muted">Counts: tasks done, workouts, tracker entries, goal progress, people contacted, money logged.</div>' + restBtn + '</section>';
+    var moodPanel = '<section class="panel t-mood"><h3>How are you today?</h3><div class="mood">' + MOODS.map(function (m, i) {
         return '<button data-act="mood" data-v="' + (i + 1) + '" aria-pressed="' + (!!ci && ci.mood === i + 1) + '"><b>' + (i + 1) + '</b>' + m + '</button>';
-      }).join('') + '</div><div class="small muted">Add sleep and a note in Life, then Mind.</div></section></div></div></div>';
+      }).join('') + '</div><div class="small muted">Add sleep and a note in Life, then Mind.</div></section>';
+    var nx = ACH().filter(function (a) { return !a.done; }).sort(function (a, b) { return b.pct - a.pct || a.tier - b.tier; })[0];
+    var awardPanel = nx ? '<section class="panel t-award"><div class="row between"><h3>Next achievement</h3><button class="tiny ghost" data-act="goto" data-tab="progress" data-sub="awards">All awards</button></div>' +
+      '<div class="aw-nx">' + aMedal(nx, 44) + '<div class="grow"><div class="row between"><b>' + esc(nx.name) + '</b><span class="small mono muted">' + fmtXp(nx.v) + ' / ' + fmtXp(nx.n) + '</span></div><div class="small muted">' + esc(nx.what) + (nx.title ? ' · unlocks the title <b>' + esc(nx.title) + '</b>' : '') + '</div><div class="bar" style="margin-top:6px"><i style="width:' + nx.pct + '%"></i></div></div></div></section>' : '';
+    return '<div class="stack">' + welcome() + status +
+      '<div class="tgrid"><div class="tmain">' + dayPanel + resForm() + addForm + '</div>' +
+      '<div class="tside">' + yestBox.replace('<div class="notice warn">', '<div class="notice warn t-yest">') + minPanel + plan + nudge + awardPanel + moodPanel + '</div></div></div>';
   }
+  /* time left until midnight, when the day's XP and penalties are settled */
+  function resetIn() { var n = new Date(), m = new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1), s = Math.max(0, Math.floor((m - n) / 1000)); return pad2(Math.floor(s / 3600)) + ':' + pad2(Math.floor(s / 60) % 60) + ':' + pad2(s % 60); }
+  function pad2(x) { return (x < 10 ? '0' : '') + x; }
+  setInterval(function () { var el = document.getElementById('day-reset'); if (el) el.textContent = resetIn(); }, 1000);
 
   /* ---------- Progress: trackers, goals, growth ---------- */
   function seg(items, cur, act) {
@@ -2673,19 +3503,133 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       return '<div class="item block" style="gap:4px"><div class="row between"><b>' + short(d) + '</b><span class="neg mono">−' + b.penalty + ' XP</span></div><div class="small muted">' + b.reasons.map(function (r) { return esc(r.text) + ' (−' + r.p + ')'; }).join(' · ') + '</div></div>';
     }).join('');
     var rules = '<details class="more"><summary>How XP works</summary><div class="small stack" style="gap:8px;margin-top:6px">' +
-      '<div><b>You earn:</b> tasks 5 / 10 / 20 (by priority), workouts 15 to 40, tracker entries ' + E.TRACK_XP + ', a new personal record +' + E.PR_BONUS + ', check-ins 5 to 10, people 8, money 3 to 6, goal progress ' + E.GOAL_LOG_XP + ', reaching a goal +' + E.GOAL_REACH_XP + '. Each kind has a daily cap so spamming does not pay.</div>' +
+      '<div><b>You earn:</b> tasks 20 / 40 / 80 / 100 / 200 (the size you choose; measured tasks pay more for more, better and improving work, and less for repeating the same) or your own XP up to your limit, workouts 60 to 160 (rate your effort, beat your last session for a bonus), tracker entries ' + E.TRACK_XP + ', a new personal record +' + E.PR_BONUS + ', check-ins 20 to 40, people 32, money 12 to 24, goal progress ' + E.GOAL_LOG_XP + ', reaching a goal +' + E.GOAL_REACH_XP + '. Each kind has a daily cap so spamming does not pay.</div>' +
       '<div><b>You lose:</b> half a task’s XP when you miss it, ' + E.SHORT_PER + ' XP for every action short of the daily minimum of ' + E.DAILY_MIN + ', and an extra ' + E.IDLE_STEP + ' XP (growing each day, up to ' + E.IDLE_MAX + ') for each day in a row with nothing done. The most you can lose in one day is ' + E.DAY_PEN_CAP + '.</div>' +
+      '<div><b>Limits:</b> ' + tierHelp() + '. XP over the daily limit is not added, but what you did still counts. The highest level is ' + E.MAX_LEVEL + '.</div>' +
       '<div><b>Fair play:</b> your first ' + E.GRACE + ' days are free. One rest day per week is allowed. Entries logged more than 4 days after their date earn nothing. Your level can go down, and it climbs back as you act.</div></div></details>';
-    return '<div class="cols"><div class="stack"><section class="panel"><h2>Life balance</h2><div class="small muted">How strong each area is right now. Every day you skip an area it fades, and a missed task pulls its area down. Doing something in it brings it back up.</div>' + radar(vals) + '<div class="stack" style="gap:12px">' + bars + '</div></section>' +
-      '<section class="panel"><h3>XP earned per day</h3>' + chart(dxp, 'XP earned per day', Math.max(40, Math.max.apply(null, dxp)), function (v) { return v; }, days) + '</section>' +
-      (Math.max.apply(null, dls) > 0 ? '<section class="panel"><h3>XP lost per day</h3>' + chart(dls, 'XP lost per day', Math.max(20, Math.max.apply(null, dls)), function (v) { return '−' + v; }, days, 'loss') + '</section>' : '') + '</div>' +
+    return '<div class="cols"><div class="stack">' + improvePanel() + '<section class="panel"><h2>Life balance</h2><div class="small muted">How strong each area is right now. Every day you skip an area it fades, and a missed task pulls its area down. Doing something in it brings it back up.</div>' + radar(vals) + '<div class="stack" style="gap:12px">' + bars + '</div></section>' +
+      '<section class="panel"><h3>XP earned per day</h3>' + chart(dxp, 'XP earned per day', Math.max(160, Math.max.apply(null, dxp)), function (v) { return v; }, days) + '</section>' +
+      (Math.max.apply(null, dls) > 0 ? '<section class="panel"><h3>XP lost per day</h3>' + chart(dls, 'XP lost per day', Math.max(80, Math.max.apply(null, dls)), function (v) { return '−' + v; }, days, 'loss') + '</section>' : '') + '</div>' +
       '<div class="stack"><section class="panel"><h3>Your climb</h3><div class="stats"><div class="stat"><b>' + li.L + '</b><span>level, ' + li.rank + '</span></div><div class="stat"><b>' + L.xp + '</b><span>XP now</span></div><div class="stat"><b>' + E.streakOf(S, t, L) + '</b><span>day streak</span></div><div class="stat"><b>' + tasksDone + '</b><span>tasks completed</span></div>' +
       '<div class="stat"><b class="pos">+' + L.earnedTotal + '</b><span>XP earned, all time</span></div><div class="stat"><b class="neg">−' + L.penaltyTotal + '</b><span>XP lost, all time</span></div></div>' + rules + '</section>' +
+      '<section class="panel"><h3>Rank ladder</h3><div class="small muted">Your next rank starts at level ' + (function () { for (var i = 0; i < E.RANK_BANDS.length; i++) if (E.RANK_BANDS[i][0] > li.L) return E.RANK_BANDS[i][0] + ' (' + E.RANK_BANDS[i][1] + ')'; return '–'; })() + '.</div><details><summary class="small">Show all ranks</summary><div class="list ladder">' + E.RANK_BANDS.map(function (b, i) { var nx = E.RANK_BANDS[i + 1], hi = nx ? nx[0] - 1 : null, on = li.rank === b[1]; return '<div class="item' + (on ? ' me' : '') + '"><span class="txt">' + esc(b[1]) + (on ? ' <span class="badge">You</span>' : '') + '</span><span class="small mono muted">Lv ' + b[0] + (hi && hi > b[0] ? '–' + hi : (hi ? '' : '+')) + ' · ' + fmtXp(E.xpAt(b[0])) + ' XP</span></div>'; }).join('') + '</div></details></section>' +
       '<section class="panel"><h3>Recent XP losses</h3>' + (plog || '<div class="empty">No XP lost yet. Keep it that way.</div>') + '</section></div></div>';
   }
+  function fmtXp(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  function measTag(x, d, t) {
+    if (!x.m) return '';
+    var rs = E.taskResults(x), last = rs[rs.length - 1], u = esc(x.m.unit || '');
+    if (d) { var info = E.taskXpInfo(x, t); return '<span class="tag">' + (x.res && x.res[t] ? esc(x.res[t].n) + ' ' + u : '') + ' · +' + info.xp + ' XP' + (info.tag === 'up' ? ' ▲' : info.tag === 'flat' ? ' ＝' : info.tag === 'down' ? ' ▼' : '') + '</span>'; }
+    return '<span class="tag">' + (x.m.target ? 'aim ' + esc(x.m.target) + ' ' + u : 'measured: ' + u) + (last ? ' · last ' + last.n : '') + '</span>';
+  }
+  function resForm() {
+    var x = ui.logTask && S.tasks.filter(function (y) { return y.id === ui.logTask; })[0]; if (!x || !x.m) return '';
+    var rs = E.taskResults(x), last = rs[rs.length - 1], u = esc(x.m.unit || ''), prev = x.res && last && x.res[last.d] || {};
+    var qs = [1, 2, 3, 4, 5].map(function (i) { return '<label class="chip"><input type="radio" name="r-q" value="' + i + '"' + (i === 3 ? ' checked' : '') + '>' + i + ' ' + E.QNAME[i] + '</label>'; }).join('');
+    return '<form data-form="tres" data-id="' + x.id + '" class="panel resform"><h3>Log: ' + esc(x.text) + '</h3>' +
+      '<div class="small muted">' + (last ? 'Last time: ' + last.n + ' ' + u + ', quality ' + last.q + '.' : 'First time: this sets your starting point.') + (x.m.target ? ' Your aim is ' + esc(x.m.target) + ' ' + u + '.' : '') + '</div>' +
+      (prev.next ? '<div class="notice"><b>Last time you planned to:</b> ' + esc(prev.next) + '</div>' : '') +
+      '<label class="f">How much? (' + (u || 'amount') + ')<input type="number" id="r-n" min="0" step="any" required placeholder="' + (last ? last.n : '') + '"></label>' +
+      '<div class="f">How well did you do it?<div class="row" style="gap:6px;flex-wrap:wrap">' + qs + '</div><div class="small muted">Be honest. Quality multiplies your XP.</div></div>' +
+      '<label class="f">What did you do or learn? (optional)<input type="text" id="r-note" maxlength="200" autocomplete="off"></label>' +
+      '<label class="f">What will you improve next time? (optional)<input type="text" id="r-next" maxlength="200" autocomplete="off"></label>' +
+      '<div class="row"><button class="primary" type="submit">Save and mark done</button><button type="button" class="ghost" data-act="res-cancel">Cancel</button></div></form>';
+  }
+  function improvePanel() {
+    var rep = E.improvementReport(S, today());
+    if (!rep.length) return '<section class="panel"><h3>Where you are improving</h3><div class="empty">Measure a task (give it a unit like km or pages when you add it) and log it a few times. Ascension then shows whether you are improving, flat or slipping, and what to try.</div></section>';
+    var lab = { up: '▲ improving', flat: '＝ flat', down: '▼ slipping' };
+    return '<section class="panel"><h3>Where you are improving</h3><div class="list">' + rep.map(function (r) {
+      return '<div class="item block"><div class="row between"><span class="txt"><b>' + esc(r.name) + '</b> ' + chip(r.area) + '</span><span class="tag ' + (r.tag === 'up' ? '' : 'hot') + '">' + lab[r.tag] + (r.tag !== 'flat' ? ' ' + (r.pct > 0 ? '+' : '') + r.pct + '%' : '') + '</span></div>' +
+        '<div class="small muted">Last: ' + r.last + ' ' + esc(r.unit) + (r.lastQ ? ', quality ' + r.lastQ : '') + ' · ' + r.n + ' entries</div><div class="small">' + esc(r.tip) + '</div></div>';
+    }).join('') + '</div></section>';
+  }
+  /* ---------- achievements, titles and the Awards screen ---------- */
+  var ACH_ICONS = {
+    flame: '<path d="M12 21c-3.9 0-6.5-2.600-6.5-6.200 0-3.300 2.300-5.400 3.600-7.600.4 1.900 1.200 3 2.400 3.700C11.300 7.600 12.600 5 15 3c-.3 3 1.200 4.600 2.400 6.300 1 1.400 1.600 3 1.600 4.900C19 18.200 16 21 12 21z"/><path d="M12 21c-1.700 0-2.800-1.200-2.800-2.800 0-1.800 1.600-2.800 2.300-4.300.8 1.200 3.300 2.300 3.300 4.300 0 1.600-1.200 2.800-2.800 2.800z"/>',
+    phoenix: '<path d="M12 20c-1.800-1.600-2.600-3.800-2.400-6.200"/><path d="M12 20c1.800-1.600 2.600-3.800 2.400-6.200"/><path d="M9.600 13.800C6.400 13.600 3.600 11.400 3 7.500c2.600 1.400 4.600 1.700 6.300 1.200"/><path d="M14.400 13.800c3.200-.2 6-2.400 6.600-6.300-2.600 1.400-4.600 1.700-6.300 1.200"/><path d="M12 10.500l-1.400-2.600L12 4l1.400 3.900z"/>',
+    cal: '<rect x="3.500" y="5" width="17" height="15" rx="2"/><path d="M3.500 9.500h17M8 3v4M16 3v4"/><path d="M8.500 14.500l2.200 2 4.800-4.500"/>',
+    check: '<circle cx="12" cy="12" r="8.500"/><path d="M8 12.300l2.700 2.600L16.200 9.300"/>',
+    star: '<path d="M12 3.500l2.600 5.400 5.900.8-4.300 4.100 1 5.800L12 16.800l-5.200 2.800 1-5.800-4.300-4.100 5.900-.8z"/>',
+    up: '<path d="M5 19l7-7 7 7"/><path d="M5 12l7-7 7 7"/>',
+    crown: '<path d="M4 17.500L3 7.500l5 4 4-6.500 4 6.500 5-4-1 10z"/><path d="M4.500 20.500h15"/>',
+    orbit: '<circle cx="12" cy="12" r="2.600"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(30 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="4" transform="rotate(-30 12 12)"/>',
+    dumbbell: '<path d="M6.500 8v8M17.500 8v8M3.500 10v4M20.500 10v4M6.500 12h11"/>',
+    mind: '<path d="M9 20v-3.200C6.600 15.700 5 13.400 5 10.700 5 6.900 8.100 4 12 4s7 2.900 7 6.700c0 1.300-.4 2.300-1 3.300l1 2.500-2.300.6V20"/><path d="M10 9.500c.4-1 1.200-1.500 2.200-1.500 1.400 0 2.300 1 2.300 2.200 0 1.900-2.500 2-2.500 3.800"/>',
+    people: '<circle cx="9" cy="9" r="3"/><circle cx="17" cy="10" r="2.400"/><path d="M3.500 19c.6-3 2.700-4.600 5.500-4.600s4.900 1.600 5.500 4.600M15 15c2.600-.4 4.700.8 5.500 3.500"/>',
+    coin: '<circle cx="12" cy="12" r="8.500"/><path d="M14.800 9.200c-.5-.9-1.500-1.400-2.800-1.400-1.700 0-2.800.9-2.800 2.100 0 2.900 5.800 1.400 5.800 4.200 0 1.300-1.200 2.200-3 2.200-1.400 0-2.500-.6-3-1.600M12 6v1.800M12 16.300V18"/>',
+    flag: '<path d="M5.500 21V4"/><path d="M5.500 4.500h11l-2 4 2 4h-11"/>',
+    chart: '<path d="M4 20V4M4 20h16"/><path d="M7.500 15.500l4-4 3 3 5-6"/>',
+    trophy: '<path d="M8 4h8v5a4 4 0 01-8 0z"/><path d="M8 6H4.500c0 3 1.500 4.500 3.700 4.700M16 6h3.500c0 3-1.500 4.500-3.700 4.700M12 13v4M8.500 20.500h7M9.500 17h5"/>'
+  };
+  var _ach = { k: '', v: null };
+  function ACH() {
+    var L = LG(), k = _lg.k + '|' + JSON.stringify(S.settings.achv || {});
+    if (_ach.k !== k) _ach = { k: k, v: E.achievementsOf(S, L, today(), S.settings.achv || {}) };
+    return _ach.v;
+  }
+  function myTitle() { var id = S.settings.title; return id && (S.settings.achv || {})[id] ? E.titleOf(id) : ''; }
+  function sharedTitle() { return S.settings.showTitle === false ? '' : myTitle(); }
+  function aMedal(a, size) {
+    return '<span class="amedal t' + a.tier + (a.done ? ' got' : '') + '" style="--s:' + (size || 52) + 'px"' + (a.done ? '' : ' aria-hidden="true"') + '>' +
+      '<svg viewBox="0 0 24 24" aria-hidden="true">' + (ACH_ICONS[a.icon] || ACH_ICONS.star) + '</svg></span>';
+  }
+  function titleTag(t) { return t ? '<span class="ttl">' + esc(t) + '</span>' : ''; }
+  /* new achievements: remember the day, then celebrate (the very first check only records what was already earned) */
+  function checkAchv() {
+    try {
+      var list = ACH(), got = S.settings.achv || {}, fresh = list.filter(function (a) { return a.done && !got[a.id]; });
+      if (S.settings.achvInit && !fresh.length) return;
+      var first = !S.settings.achvInit, d = today();
+      S.settings.achv = Object.assign({}, got); fresh.forEach(function (a) { S.settings.achv[a.id] = d; });
+      S.settings.achvInit = 1; save();
+      if (!first && fresh.length) { var a = fresh[fresh.length - 1]; awardFx(a); toast('Achievement unlocked: ' + a.name + (a.title ? '. New title: ' + a.title : '') + (fresh.length > 1 ? ' (and ' + (fresh.length - 1) + ' more)' : '') + '.'); }
+    } catch (e) {}
+  }
+  function awardFx(a) {
+    if (document.getElementById('awfx')) return;
+    var d = document.createElement('div'); d.id = 'awfx'; d.setAttribute('aria-hidden', 'true');
+    d.innerHTML = '<div class="awfx-card">' + aMedal(a, 76) + '<span class="sys-tag">Achievement unlocked</span><b>' + esc(a.name) + '</b>' + (a.title ? '<span>New title: ' + esc(a.title) + '</span>' : '') + '</div>';
+    document.body.appendChild(d);
+    setTimeout(function () { d.classList.add('out'); }, look.motion === 'off' ? 1800 : 2400);
+    setTimeout(function () { d.remove(); }, look.motion === 'off' ? 2100 : 2900);
+  }
+  function subAwards() {
+    var list = ACH(), got = list.filter(function (a) { return a.done; }), titles = got.filter(function (a) { return a.title; });
+    var cur = S.settings.title && (S.settings.achv || {})[S.settings.title] ? S.settings.title : '';
+    var tiers = [1, 2, 3, 4].map(function (t) { var all = list.filter(function (a) { return a.tier === t; }); return '<div class="stat"><b>' + all.filter(function (a) { return a.done; }).length + '<small> / ' + all.length + '</small></b><span>' + ['', 'Bronze', 'Silver', 'Gold', 'Mythic'][t] + '</span></div>'; }).join('');
+    var pick = '<label class="f">Your title<select id="title-pick">' +
+      '<option value="">No title</option>' + titles.map(function (a) { return '<option value="' + a.id + '"' + (a.id === cur ? ' selected' : '') + '>' + esc(a.title) + ' (' + esc(a.name) + ')</option>'; }).join('') + '</select></label>';
+    var show = '<label class="row small" style="gap:8px"><input type="checkbox" id="title-show"' + (S.settings.showTitle !== false ? ' checked' : '') + '> Show my title next to my name in Community</label>';
+    var head = '<section class="panel aw-head"><div class="row between"><h2>Achievements</h2><span class="aw-count"><b>' + got.length + '</b> / ' + list.length + ' earned</span></div>' +
+      '<div class="aw-me"><div class="aw-title">' + (myTitle() ? '<span class="sys-tag">Your title</span><b>' + esc(myTitle()) + '</b>' : '<span class="sys-tag">No title yet</span><b class="muted">' + (titles.length ? 'Choose one below' : 'Earn one to wear it') + '</b>') + '</div>' +
+      '<div class="stats">' + tiers + '</div></div>' +
+      (titles.length ? '<div class="row" style="align-items:flex-end">' + pick + '</div>' + show : '<div class="small muted">Titles come from achievements marked with a title. Once you earn one, you can wear it here' + (acct.guest ? ' and, after you sign in, next to your name in Community.' : ' and next to your name in Community.') + '</div>') +
+      (acct.guest && titles.length ? '<div class="small muted">Sign in to show your title in Community.</div>' : '') + '</section>';
+    var next = list.filter(function (a) { return !a.done; }).sort(function (a, b) { return b.pct - a.pct || a.tier - b.tier; }).slice(0, 3);
+    var nextBox = next.length ? '<section class="panel"><h3>Closest to unlocking</h3><div class="aw-next">' + next.map(function (a) {
+      return '<div class="aw-nx">' + aMedal(a, 44) + '<div class="grow"><div class="row between"><b>' + esc(a.name) + '</b><span class="small mono muted">' + fmtXp(a.v) + ' / ' + fmtXp(a.n) + '</span></div><div class="small muted">' + esc(a.what) + '</div><div class="bar" style="margin-top:6px"><i style="width:' + a.pct + '%"></i></div></div></div>';
+    }).join('') + '</div></section>' : '';
+    var grpOf = function (a) { return ['Consistency', 'Tasks', 'Levels'].indexOf(a.group) > -1 ? a.group : 'Life areas'; };
+    var groups = []; list.forEach(function (a) { if (groups.indexOf(grpOf(a)) < 0) groups.push(grpOf(a)); });
+    var grid = groups.map(function (g) {
+      return '<section class="panel"><h3>' + esc(g) + '</h3><div class="aw-grid">' + list.filter(function (a) { return grpOf(a) === g; }).map(function (a) {
+        return '<div class="aw' + (a.done ? ' got' : '') + ' t' + a.tier + '">' + aMedal(a) + '<div class="aw-t"><b>' + esc(a.name) + '</b><span class="small muted">' + esc(a.what) + '</span>' +
+          '<span class="aw-foot"><span class="aw-tier t' + a.tier + '">' + a.tierName + '</span>' + (a.title ? '<span class="aw-gives">Title: ' + esc(a.title) + '</span>' : '') + '</span>' +
+          (a.done ? '<span class="small pos">Earned' + (a.on ? ' ' + short(a.on) : '') + '</span>' : '<div class="bar" aria-label="' + a.pct + ' percent"><i style="width:' + a.pct + '%"></i></div><span class="small mono muted">' + fmtXp(a.v) + ' / ' + fmtXp(a.n) + '</span>') + '</div></div>';
+      }).join('') + '</div></section>';
+    }).join('');
+    return '<div class="stack">' + head + nextBox + grid + '</div>';
+  }
+  document.addEventListener('change', function (e) {
+    var el = e.target; if (!el || (el.id !== 'title-pick' && el.id !== 'title-show')) return;
+    if (el.id === 'title-pick') S.settings.title = el.value; else S.settings.showTitle = el.checked;
+    save(); pushTitle(); render();
+    toast(el.id === 'title-pick' ? (el.value ? 'You are now wearing the title ' + E.titleOf(el.value) + '.' : 'Title removed.') : (el.checked ? 'Your title shows in Community.' : 'Your title is hidden in Community.'));
+  });
   function viewProgress() {
-    var sub = ui.psub === 'goals' ? subGoals() : ui.psub === 'growth' ? subGrowth() : subTrackers();
-    return '<div class="stack">' + seg([['trackers', 'Trackers'], ['goals', 'Goals'], ['growth', 'Growth']], ui.psub, 'psub') + sub + '</div>';
+    var sub = ui.psub === 'goals' ? subGoals() : ui.psub === 'growth' ? subGrowth() : ui.psub === 'hero' ? subHero() : ui.psub === 'review' ? subReview() : ui.psub === 'awards' ? subAwards() : subTrackers();
+    return '<div class="stack">' + seg([['trackers', 'Trackers'], ['goals', 'Goals'], ['growth', 'Growth'], ['review', 'Review'], ['awards', 'Awards'], ['hero', 'Hero']], ui.psub, 'psub') + sub + '</div>';
   }
 
   /* ---------- Life ---------- */
@@ -2709,6 +3653,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       '<label class="f">Date<input type="date" id="w-date" value="' + today() + '" required></label>' +
       '<label class="f">Minutes<input type="number" id="w-min" min="1" step="any" required placeholder="30"></label>' +
       '<label class="f">Distance km (optional)<input type="number" id="w-km" min="0" step="any" placeholder="5"></label>' +
+      '<label class="f">Effort and quality (optional)<select id="w-q"><option value="">Not rated</option><option value="1">1 Poor</option><option value="2">2 Weak</option><option value="3">3 Solid</option><option value="4">4 Great</option><option value="5">5 Excellent</option></select></label>' +
       '<label class="f" style="flex-basis:100%">Note<input type="text" id="w-note" maxlength="80" placeholder="How did it feel?"></label>' +
       '<button class="primary" type="submit">Save workout</button></form></section>' + ideas('physical') + '</div>' +
       '<div class="stack"><section class="panel"><h3>Weekly plan</h3><div class="row">' + plan + '</div><div class="small muted">Today’s planned workout appears on the Today tab.</div></section>' +
@@ -2878,6 +3823,326 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     return '<div class="stack">' + seg([['reminders', 'Reminders'], ['char', 'Character'], ['look', 'Appearance'], ['settings', 'Account']], ui.msub, 'msub') + sub + '</div>';
   }
 
+  /* ---------- Hero: your stat levels, coins, the shop and your gear (Progress > Hero) ---------- */
+  var HSUBS = [['stats', 'Stats'], ['shop', 'Shop'], ['gear', 'Gear']];
+  function walletNow() { return E.walletOf(S, (C && C.bcoins) || 0); }
+  function heroOwner() { return !!(acct.admin && !acct.guest); }
+  function fxTags(fx) {
+    var nm = { hp: 'HP', atk: 'Attack', def: 'Defence', spd: 'Speed', mag: 'Magic', crit: 'Crit %' };
+    return Object.keys(fx).map(function (k) { return '<span class="tag">+' + fx[k] + ' ' + nm[k] + '</span>'; }).join('');
+  }
+  function combatPanel(L) {
+    var c = E.combatOf(S, L);
+    return '<section class="panel"><h3>Battle numbers</h3><div class="stats">' +
+      [['power', 'Battle power'], ['hp', 'HP'], ['atk', 'Attack'], ['def', 'Defence'], ['spd', 'Speed'], ['mag', 'Magic'], ['crit', 'Crit %']].map(function (x) { return '<div class="stat"><b>' + c[x[0]] + '</b><span>' + x[1] + '</span></div>'; }).join('') +
+      '</div><div class="small muted">Built from your stat levels plus the gear you wear. Battles against other members come next.</div></section>';
+  }
+  function walletPanel(L) {
+    var w = walletNow(), st = E.statsOf(L), rate = E.coinRate(st), own = heroOwner();
+    var after = function (xp) { return E.levelInfo(Math.max(0, L.xp - xp)); };
+    return '<section class="panel wallet"><div class="row between"><h3>Coins</h3><span class="coinbal"><b>' + w.coins + '</b> coins</span></div>' +
+      (own ? '<div class="notice good"><b>Creator:</b> everything in the shop is free for you. You never need coins.</div>' : '') +
+      '<div class="small muted">You turn XP into coins. At your Wealth level, <b>' + rate + ' XP = 1 coin</b>. This spends XP, so your level can drop. Your stat levels never drop.</div>' +
+      '<form data-form="convert" class="row"><label class="f">XP to convert<input type="number" id="cv-xp" min="' + rate + '" step="' + rate + '" max="' + L.xp + '" placeholder="e.g. ' + rate * 10 + '"></label>' +
+      '<button class="primary" type="submit">Convert</button></form>' +
+      '<div class="row" style="gap:6px;flex-wrap:wrap">' + [10, 25, 50].map(function (n) { var xp = n * rate; return xp <= L.xp ? '<button class="tiny" data-act="cv-quick" data-xp="' + xp + '">' + n + ' coins · ' + xp + ' XP</button>' : ''; }).join('') + '</div>' +
+      '<div class="small muted">You have ' + L.xp + ' XP (level ' + L.level.L + '). Converting all of it would drop you to level ' + after(L.xp).L + '.</div></section>';
+  }
+  function statsView(L) {
+    var st = E.statsOf(L);
+    var rows = E.STATS.map(function (d) {
+      var s = st[d.id];
+      return '<div class="item block"><div class="row between"><span class="txt"><b>' + esc(s.name) + '</b> ' + chip(d.area) + '</span><span class="mono">Lv ' + s.L + '</span></div>' +
+        '<div class="xpbar" role="img" aria-label="' + s.pct + ' percent to next level"><i style="width:' + s.pct + '%"></i></div>' +
+        '<div class="small muted">' + s.xp + ' XP · ' + (s.next - s.xp) + ' to level ' + (s.L + 1) + ' · grows from ' + esc(s.what.toLowerCase()) + '</div></div>';
+    }).join('');
+    return '<div class="cols"><div class="stack"><section class="panel"><h2>Your stats</h2><div class="small muted">Each stat levels up from the work you do in its life area: tasks, workouts, trackers and more. Main level shows overall progress. Stat levels unlock skills, powers, armor and traits.</div><div class="list">' + rows + '</div></section></div>' +
+      '<div class="stack">' + walletPanel(L) + combatPanel(L) + '</div></div>';
+  }
+  function itemCard(it, L, st) {
+    var own = E.ownsItem(S, it.id), have = st[it.req[0]].L, met = have >= it.req[1] || heroOwner(), w = walletNow(), cost = heroOwner() ? 0 : it.cost;
+    var btn = own ? '<span class="badge">Owned</span>' : !met ? '<button class="tiny" disabled>Locked</button>' : '<button class="tiny primary" data-act="buy" data-id="' + it.id + '"' + (cost > w.coins ? ' disabled' : '') + '>' + (cost ? 'Buy · ' + cost : 'Take · free') + '</button>';
+    return '<div class="item block shopcard"><div class="row between"><span class="txt"><b>' + esc(it.name) + '</b></span>' + btn + '</div><div class="small muted">' + esc(it.desc) + '</div>' +
+      '<div class="row" style="gap:6px;flex-wrap:wrap">' + fxTags(it.fx) + (it.aura ? '<span class="tag">Aura: ' + it.aura + '</span>' : '') + '<span class="tag' + (met ? '' : ' hot') + '">' + esc(st[it.req[0]].name) + ' Lv ' + it.req[1] + '</span>' + (own ? '' : '<span class="tag">' + (heroOwner() ? 'free' : it.cost + ' coins') + '</span>') + '</div></div>';
+  }
+  function shopView(L) {
+    var st = E.statsOf(L), groups = ['trait', 'skill', 'power', 'helm', 'chest', 'boots'];
+    return '<div class="cols"><div class="stack">' + walletPanel(L) + '</div><div class="stack">' + groups.map(function (g) {
+      return '<section class="panel"><h3>' + E.SLOT_NAME[g] + '</h3><div class="list">' + E.ITEMS.filter(function (i) { return i.slot === g; }).map(function (i) { return itemCard(i, L, st); }).join('') + '</div></section>';
+    }).join('') + '</div></div>';
+  }
+  function gearView(L) {
+    var eq = E.equippedIds(S), owned = (S.items || []).map(function (i) { return E.itemById(i.id); }).filter(Boolean), slots = Object.keys(E.SLOTS);
+    var body = slots.map(function (sl) {
+      var mine = owned.filter(function (i) { return i.slot === sl; });
+      return '<section class="panel"><div class="row between"><h3>' + E.SLOT_NAME[sl] + '</h3><span class="small muted">' + eq.filter(function (id) { return E.itemById(id).slot === sl; }).length + ' of ' + E.SLOTS[sl] + ' worn</span></div>' +
+        (mine.length ? '<div class="list">' + mine.map(function (i) {
+          var on = eq.indexOf(i.id) > -1;
+          return '<div class="item block"><div class="row between"><span class="txt"><b>' + esc(i.name) + '</b></span><button class="tiny' + (on ? '' : ' primary') + '" data-act="equip" data-id="' + i.id + '" data-on="' + (on ? 0 : 1) + '">' + (on ? 'Remove' : 'Wear') + '</button></div><div class="row" style="gap:6px;flex-wrap:wrap">' + fxTags(i.fx) + (i.aura ? '<span class="tag">Aura: ' + i.aura + '</span>' : '') + '</div></div>';
+        }).join('') + '</div>' : '<div class="empty">Nothing owned here yet. Visit the Shop.</div>') + '</section>';
+    }).join('');
+    return '<div class="cols"><div class="stack">' + body + '</div><div class="stack">' + combatPanel(L) + '<section class="panel"><h3>On your avatar</h3><div class="small muted">A worn power changes your avatar’s aura (' + (E.gearAura(S) || 'none') + ' right now). More gear on the avatar itself is coming.</div></section></div></div>';
+  }
+  function subHero() {
+    var L = LG(), sub = ui.hsub || 'stats';
+    return seg(HSUBS, sub, 'hsub') + '<div class="small muted" style="margin:6px 2px">Coins: ' + walletNow().coins + ' · Main level ' + L.level.L + ' ' + esc(L.level.rank) + '</div>' + (sub === 'shop' ? shopView(L) : sub === 'gear' ? gearView(L) : statsView(L));
+  }
+  function heroAct(a, b) {
+    var L = LG(), r;
+    if (a === 'cv-quick') { return heroConvert(+b.getAttribute('data-xp')); }
+    if (a === 'buy') { r = E.buyItem(S, L, b.getAttribute('data-id'), heroOwner(), today(), (C && C.bcoins) || 0); toast(r.msg); if (r.ok) { save(); } render(); return true; }
+    if (a === 'equip') { r = E.equipItem(S, b.getAttribute('data-id'), b.getAttribute('data-on') === '1'); toast(r.msg); if (r.ok) save(); render(); return true; }
+    return false;
+  }
+  function heroConvert(xp) {
+    var L = LG(), rate = E.coinRate(E.statsOf(L)), amt = Math.floor(xp / rate) * rate;
+    if (!(amt >= rate)) { toast('Convert at least ' + rate + ' XP (that is 1 coin).'); return true; }
+    if (amt > L.xp) { toast('You only have ' + L.xp + ' XP.'); return true; }
+    var after = E.levelInfo(L.xp - amt);
+    if (after.L < L.level.L && !window.confirm('Converting ' + amt + ' XP drops you from level ' + L.level.L + ' to level ' + after.L + '. Continue?')) return true;
+    var r = E.convertXp(S, L, amt, today(), uid); toast(r.msg); if (r.ok) save(); render(); return true;
+  }
+
+  /* ---------- Arena: challenge a member; the fight is replayed with both 3D avatars ---------- */
+  var AR = { wrap: [null, null], st: [null, null], key: ['', ''], i: 0, hp: [0, 0], lines: [], timer: 0, rep: null, busy: false, msg: '', need3d: false };
+  function fighterLook() {
+    var c = charGet(), t = E.themeById(look.id, look.custom), g = gearLook();
+    return { model: c.model === 'custom' ? 'seed' : c.model, skin: c.skin, hair: c.hairColor, eyes: c.eyeColor, top: c.top, bottom: c.bottomColor, shoes: c.shoeColor, height: c.height, build: c.build, aura: c.auraColor, auraKind: E.gearAura(S) || c.aura, tier: E.charTier(LG().level.L), theme: { b1: t.b1, b2: t.b2 }, gear: g };
+  }
+  function myCard() { return E.cardOf(S, LG(), fighterLook()); }
+  function pushFighter() {
+    if (!communityReady()) return Promise.resolve();
+    var card = myCard(); return dbPost('fighters', { user_id: acct.id, power: card.power, card: card }, 'user_id').then(function () { return card; });
+  }
+  function loadArena(quiet) {
+    if (!communityReady() || C.loading.arena) return Promise.resolve();
+    C.loading.arena = true;
+    var prof = C.profiles ? Promise.resolve() : loadRanks(true).catch(function () {});
+    return Promise.all([prof, pushFighter().catch(function () {}), null]).then(function () {
+      return Promise.all([dbGet('fighters?select=user_id,handle,power,card,updated_at&order=power.desc&limit=100'), dbGet('battles?select=*&order=created_at.desc&limit=60')]);
+    }).then(function (r) {
+      C.fighters = r[0] || []; C.battles = r[1] || []; C.bcoins = E.battleCoins(C.battles, acct.id); C.at.arena = Date.now(); C.loading.arena = false; C.err = '';
+      softRender();
+    }, function (e) { C.loading.arena = false; if (!quiet) cerr(e, 'arena'); else C.fail.arena = Date.now(); });
+  }
+  function usedToday() { var cut = Date.now() - 864e5; return (C.battles || []).filter(function (b) { return b.challenger_id === acct.id && Date.parse(b.created_at) > cut; }).length; }
+  function foughtRecently(id) { var cut = Date.now() - 36e5; return (C.battles || []).some(function (b) { return Date.parse(b.created_at) > cut && ((b.challenger_id === acct.id && b.defender_id === id) || (b.challenger_id === id && b.defender_id === acct.id)); }); }
+
+  function barHtml(i) {
+    var max = AR.rep ? AR.rep.sim.max[i] : 1, pc = Math.max(0, Math.round(AR.hp[i] / max * 100));
+    return '<div class="hpbar" role="img" aria-label="' + pc + ' percent health"><i style="width:' + pc + '%"></i></div><div class="small mono">' + Math.max(0, Math.round(AR.hp[i])) + ' / ' + max + '</div>';
+  }
+  function replayHtml() {
+    var R = AR.rep; if (!R) return '';
+    var done = AR.i >= R.sim.log.length, meWon = R.winnerId === acct.id, nm = R.names;
+    var lines = AR.lines.slice(-7).map(function (l) { return '<div class="blog ' + (l.s === R.meSide ? 'me' : 'them') + '">' + l.t + '</div>'; }).join('');
+    return '<section class="panel arena-rep"><div class="row between"><h3>' + esc(nm[0]) + ' vs ' + esc(nm[1]) + '</h3><span class="row"><button class="tiny" data-act="rep-skip">' + (done ? 'Replay' : 'Skip') + '</button><button class="tiny ghost" data-act="rep-close">Close</button></span></div>' +
+      '<div class="arena-field"><div class="fighter"><div class="arena-stage" id="ar-a"></div>' + barHtml(0) + '<b>' + esc(nm[0]) + '</b></div><div class="vs">VS</div><div class="fighter"><div class="arena-stage" id="ar-b"></div>' + barHtml(1) + '<b>' + esc(nm[1]) + '</b></div></div>' +
+      (AR.need3d ? '<div class="small muted">3D is not available on this device, so the fight is shown as text.</div>' : '') + '<div class="blogs" role="log" aria-live="polite">' + lines + '</div>' +
+      (done ? '<div class="notice ' + (meWon ? 'good' : 'warn') + '"><b>' + (meWon ? 'You won!' : esc(R.winnerName) + ' won.') + '</b> ' + (R.reward !== null ? 'You earned ' + R.reward + ' coin' + (R.reward === 1 ? '' : 's') + '.' : '') + '</div>' : '') + '</section>';
+  }
+  function describe(l, R) {
+    var at = R.names[l.s], df = R.names[1 - l.s];
+    if (l.dodge) return esc(df) + ' dodges ' + esc(at) + '’s ' + esc(l.n) + '.';
+    return esc(at) + ' uses <b>' + esc(l.n) + '</b>' + (l.crit ? ' (critical!)' : '') + ' on ' + esc(df) + ' for <b>' + l.d + '</b>.';
+  }
+  function openReplay(b) {
+    var mine = b.challenger_id === acct.id, sim = E.simBattle(b.c_card, b.d_card, b.seed), side = mine ? 0 : 1;
+    var winnerId = sim.winner === 0 ? b.challenger_id : b.defender_id, reward = mine ? b.c_reward : b.d_reward;
+    stopReplayTimer(); AR.rep = { b: b, sim: sim, names: [b.c_handle, b.d_handle], meSide: side, winnerId: winnerId, winnerName: sim.winner === 0 ? b.c_handle : b.d_handle, reward: (b.challenger_id === acct.id || b.defender_id === acct.id) ? reward : null };
+    AR.i = 0; AR.hp = [b.c_card.c.hp, b.d_card.c.hp]; AR.lines = [{ s: 0, t: 'The fight begins.' }]; AR.fresh = true;
+    render(); startFighters(); AR.timer = setTimeout(stepReplay, 1100);
+  }
+  function stopReplayTimer() { clearTimeout(AR.timer); AR.timer = 0; }
+  function stepReplay() {
+    var R = AR.rep; if (!R) return; AR.timer = 0;
+    if (AR.i >= R.sim.log.length) { finishReplay(); return; }
+    var l = R.sim.log[AR.i++]; AR.hp = l.hp.slice(); AR.lines.push({ s: l.s, t: describe(l, R) });
+    if (AR.st[l.s]) AR.st[l.s].play('attack'); if (AR.st[1 - l.s]) AR.st[1 - l.s].play(l.dodge ? 'dodge' : 'hit');
+    render();
+    AR.timer = setTimeout(stepReplay, 950);
+  }
+  function finishReplay() {
+    var R = AR.rep; if (!R) return; var loser = R.sim.winner === 0 ? 1 : 0; if (AR.st[loser]) AR.st[loser].play('ko'); render();
+  }
+  function startFighters() {
+    var R = AR.rep; if (!R) return; var cards = [R.b.c_card, R.b.d_card];
+    AR.need3d = false;
+    c3Script().then(function () {
+      if (!window.AscChar3D || !window.AscChar3D.ok()) { AR.need3d = true; render(); return; }
+      [0, 1].forEach(function (i) {
+        var lk = cards[i].look || {}, key = lk.model && /^(seed|aria|kai|fumi|vita|darkness|victoria|vivi)$/.test(lk.model) ? lk.model : 'seed';
+        if (!AR.wrap[i]) { AR.wrap[i] = document.createElement('div'); AR.wrap[i].className = 'stage3d-in'; }
+        arAttach();
+        if (AR.st[i]) { AR.st[i].dispose(); AR.st[i] = null; AR.wrap[i].innerHTML = ''; }
+        AR.st[i] = window.AscChar3D.mount(AR.wrap[i], {}); AR.key[i] = key;
+        AR.st[i].load('char/' + key + '.vrm', key).then(function () {
+          AR.st[i].apply({ skin: lk.skin, hair: lk.hair, eyes: lk.eyes, top: lk.top, bottom: lk.bottom, shoes: lk.shoes, height: lk.height, build: lk.build, pose: 'ready', theme: lk.theme, aura: lk.aura, auraKind: lk.auraKind, tier: lk.tier, gear: lk.gear || {}, motion: 'on', baseYaw: i === 0 ? 0.75 : -0.75 });
+          AR.st[i].play('revive');
+        }, function () { AR.need3d = true; });
+      });
+    }, function () { AR.need3d = true; render(); });
+  }
+  function arAttach() { [0, 1].forEach(function (i) { var ph = document.getElementById(i === 0 ? 'ar-a' : 'ar-b'); if (ph && AR.wrap[i]) { ph.appendChild(AR.wrap[i]); if (AR.st[i]) AR.st[i].resize(); } }); }
+  function arenaAfter() { if (AR.rep && ui.tab === 'community' && ui.csub === 'arena') arAttach(); }
+  function closeReplay() { stopReplayTimer(); AR.rep = null; [0, 1].forEach(function (i) { if (AR.st[i]) { AR.st[i].dispose(); AR.st[i] = null; } if (AR.wrap[i]) { AR.wrap[i].remove(); AR.wrap[i] = null; } }); }
+
+  function challenge(oppId) {
+    if (AR.busy) return; var opp = (C.fighters || []).filter(function (f) { return f.user_id === oppId; })[0];
+    if (!opp) { toast('That person has not entered the Arena yet.'); return; }
+    if (usedToday() >= E.BATTLES_PER_DAY) { toast('You have used your ' + E.BATTLES_PER_DAY + ' challenges for today.'); return; }
+    if (foughtRecently(oppId)) { toast('You two fought within the last hour.'); return; }
+    AR.busy = true; render();
+    pushFighter().then(function (mine) {
+      return dbGet('fighters?select=card&user_id=eq.' + oppId).then(function (r) {
+        var oc = r && r[0] && r[0].card; if (!oc || !oc.c) throw new Error('That fighter card is not ready.');
+        var seed = Math.floor(Math.random() * 2147483000) + 1, sim = E.simBattle(mine, oc, seed), win = sim.winner === 0 ? acct.id : oppId;
+        return dbPost('battles', { challenger_id: acct.id, defender_id: oppId, seed: seed, winner_id: win });
+      });
+    }).then(function () { return dbGet('battles?select=*&order=created_at.desc&limit=60'); }).then(function (rows) {
+      AR.busy = false; C.battles = rows || []; C.bcoins = E.battleCoins(C.battles, acct.id); openReplay(C.battles[0]);
+    }, function (e) { AR.busy = false; toast(sbDescribe(e)); render(); });
+  }
+  function arenaAct(a, b) {
+    if (a === 'arena-open') { ui.tab = 'community'; ui.csub = 'arena'; ui.opp = b.getAttribute('data-id'); markStale(); render(); return true; }
+    if (a === 'challenge') { challenge(b.getAttribute('data-id')); return true; }
+    if (a === 'replay') { var bt = (C.battles || []).filter(function (x) { return x.id === b.getAttribute('data-id'); })[0]; if (bt) openReplay(bt); return true; }
+    if (a === 'rep-close') { closeReplay(); render(); return true; }
+    if (a === 'rep-skip') { var R = AR.rep; if (!R) return true; if (AR.i >= R.sim.log.length) { openReplay(R.b); return true; } stopReplayTimer(); R.sim.log.slice(AR.i).forEach(function (l) { AR.lines.push({ s: l.s, t: describe(l, R) }); }); var last = R.sim.log[R.sim.log.length - 1]; AR.i = R.sim.log.length; AR.hp = last ? last.hp.slice() : AR.hp; finishReplay(); return true; }
+    return false;
+  }
+  function subArena() {
+    if (!communityReady()) return '<section class="panel"><h2>Arena</h2><div class="muted">Sign in to your account to enter the Arena.</div></section>';
+    if (C.battles === undefined || C.battles === null) return errBox() + loadingBox('the Arena');
+    var L = LG(), c = E.combatOf(S, L), used = usedToday(), left = Math.max(0, E.BATTLES_PER_DAY - used), me = acct.id;
+    var others = (C.fighters || []).filter(function (f) { return f.user_id !== me && f.card && f.card.c; }).sort(function (a, b) { return Math.abs(a.power - c.power) - Math.abs(b.power - c.power); });
+    if (ui.opp) { var pin = others.filter(function (f) { return f.user_id === ui.opp; })[0]; if (pin) others = [pin].concat(others.filter(function (f) { return f !== pin; })); }
+    var rows = others.slice(0, 25).map(function (f) {
+      var fought = foughtRecently(f.user_id), dis = left < 1 || fought || AR.busy;
+      return '<div class="item"><div class="txt"><b>' + esc(f.handle) + '</b> <span class="small muted">Lv ' + f.card.level + ' ' + esc(f.card.rank || '') + '</span></div><span class="tag">Power ' + f.power + '</span><button class="tiny primary" data-act="challenge" data-id="' + f.user_id + '"' + (dis ? ' disabled' : '') + '>' + (fought ? 'Fought' : 'Challenge') + '</button></div>';
+    }).join('');
+    var hist = (C.battles || []).slice(0, 10).map(function (b) {
+      var mine = b.challenger_id === me, opp = mine ? b.d_handle : b.c_handle, won = b.winner_id === me, rw = mine ? b.c_reward : b.d_reward;
+      return '<div class="item"><div class="txt"><b>' + (won ? 'Won' : 'Lost') + '</b> vs ' + esc(opp) + ' <span class="small muted">' + ago(b.created_at) + (mine ? '' : ' · they challenged you') + '</span></div><span class="tag' + (won ? '' : ' hot') + '">+' + rw + ' coins</span><button class="tiny" data-act="replay" data-id="' + b.id + '">Replay</button></div>';
+    }).join('');
+    return errBox() + (AR.rep ? replayHtml() : '') + '<div class="cols"><div class="stack"><section class="panel"><h2>Arena</h2>' +
+      '<div class="stats"><div class="stat"><b>' + c.power + '</b><span>your power</span></div><div class="stat"><b>' + left + '</b><span>challenges left today</span></div><div class="stat"><b>' + walletNow().coins + '</b><span>coins</span></div></div>' +
+      '<div class="small muted">Pick a member and challenge them. Your stats and gear fight their stats and gear. The winner earns coins, and an underdog win pays more (up to 40). The loser still gets 2. Raise your stats and wear better gear in Progress > Hero. You can challenge 5 times a day and each person once an hour.</div>' + (AR.busy ? '<div class="small">Fighting…</div>' : '') + '</section>' +
+      '<section class="panel"><h3>Challenge someone</h3>' + (rows ? '<div class="list">' + rows + '</div>' : '<div class="empty">No other fighters yet. Members appear here once they open the Arena.</div>') + '</section></div>' +
+      '<div class="stack"><section class="panel"><h3>Your battles</h3>' + (hist ? '<div class="list">' + hist + '</div>' : '<div class="empty">No battles yet.</div>') + '</section></div></div>';
+  }
+
+  /* ---------- Progress > Review: what you did, what you keep, what is lacking ---------- */
+  var RV_STATUS = { solid: ['Sticking with it', 'pos'], mixed: ['Up and down', ''], slipping: ['Slipping', 'neg'], avoided: ['Avoiding it', 'neg'], stopped: ['Stopped', 'neg'], new: ['Too new to judge', ''] };
+  function rvDay(d) { var dt = parse(d); return DOW[dt.getDay()] + ' ' + short(d); }
+  function rvDelta(a, b, unit, goodUp) {
+    if (a === null || b === null || a === undefined || b === undefined) return '';
+    var x = a - b; if (!x) return '<span class="muted">same as before</span>';
+    return '<span class="' + ((x > 0) === (goodUp !== false) ? 'pos' : 'neg') + '">' + (x > 0 ? '+' : '−') + fmtXp(Math.abs(x)) + (unit || '') + ' vs before</span>';
+  }
+  /* ---------- Progress > Review: a calendar of every day ---------- */
+  var CAL_TXT = { full: 'Did it all', part: 'Partly done', skip: 'Skipped', rest: 'Rest day', today: 'Today', before: 'Before you started', future: '' };
+  var MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  function calendarPanel(t, L) {
+    var thisM = t.slice(0, 7), first = (L.start || t).slice(0, 7), ym = ui.calM || thisM;
+    if (ym > thisM) ym = thisM; if (ym < first) ym = first;
+    var M = E.calendarMonth(S, L, ym, t), p = ym.split('-').map(Number);
+    var sel = ui.calD && ui.calD.slice(0, 7) === ym ? ui.calD : (ym === thisM ? t : '');
+    var cells = '';
+    for (var i = 0; i < M.lead; i++) cells += '<span class="cal-d blank"></span>';
+    M.days.forEach(function (x) {
+      var dn = +x.d.slice(8), live = x.status !== 'future' && x.status !== 'before';
+      var net = !live ? '' : (x.net > 0 ? '+' + fmtXp(x.net) : x.net < 0 ? '−' + fmtXp(-x.net) : '0');
+      var aria = dn + ' ' + MONTHS[p[1] - 1] + ': ' + (CAL_TXT[x.status] || 'not yet') + (net ? ', ' + net + ' XP' : '');
+      cells += '<button class="cal-d s-' + x.status + (x.d === sel ? ' on' : '') + (x.d === t ? ' now' : '') + '"' + (live ? ' data-act="cal-day" data-v="' + x.d + '"' : ' disabled') +
+        ' aria-label="' + aria + '" aria-pressed="' + (x.d === sel) + '"><b>' + dn + '</b><span>' + net + '</span></button>';
+    });
+    var prevOk = ym > first, nextOk = ym < thisM;
+    var head = '<div class="row between"><h3>Calendar</h3><span class="row" style="gap:6px"><button class="tiny" data-act="cal-m" data-v="-1"' + (prevOk ? '' : ' disabled') + ' aria-label="Previous month">‹</button>' +
+      '<b class="small" style="min-width:118px;text-align:center">' + MONTHS[p[1] - 1] + ' ' + p[0] + '</b><button class="tiny" data-act="cal-m" data-v="1"' + (nextOk ? '' : ' disabled') + ' aria-label="Next month">›</button></span></div>';
+    var sm = M.sum, streak = E.streakOf(S, t, L);
+    var sumTxt = '<div class="stats"><div class="stat"><b class="pos">' + sm.full + '</b><span>days you did it all</span></div><div class="stat"><b>' + sm.part + '</b><span>partly done</span></div>' +
+      '<div class="stat"><b class="neg">' + sm.skip + '</b><span>days skipped</span></div><div class="stat"><b>' + sm.rest + '</b><span>rest days</span></div></div>' +
+      '<div class="small muted">This month: <span class="pos">+' + fmtXp(sm.xp) + '</span>' + (sm.penalty ? ' <span class="neg">−' + fmtXp(sm.penalty) + '</span>' : '') + ' XP. Current streak <b>' + streak + '</b> day' + (streak === 1 ? '' : 's') + ', longest ever <b>' + M.longest + '</b>.</div>';
+    var legend = '<div class="cal-key small muted"><span><i class="s-full"></i>Did it all</span><span><i class="s-part"></i>Partly done</span><span><i class="s-skip"></i>Skipped</span><span><i class="s-rest"></i>Rest day</span></div>';
+    var detail = '';
+    var x = sel ? M.days.filter(function (y) { return y.d === sel; })[0] : null;
+    if (x) {
+      var items = x.did.map(function (d) { return '<div class="small">✓ ' + esc(d.text) + ' ' + chip(d.area) + '</div>'; }).join('') +
+        x.missed.map(function (d) { return '<div class="small muted">✗ ' + esc(d.text) + ' ' + chip(d.area) + ' <i>(not done)</i></div>'; }).join('');
+      var lost = x.reasons.filter(function (r) { return r.k !== 'task'; }).map(function (r) { return esc(r.text) + ' (−' + r.p + ')'; }).join(' · ');
+      var empty = x.status === 'rest' ? 'Rest day. Nothing was needed.' : x.status === 'today' ? 'Nothing done yet today.' : 'Nothing recorded on this day.';
+      detail = '<div class="cal-detail"><div class="row between"><b>' + rvDay(x.d) + (x.d === t ? ' (today)' : '') + '</b><span class="small ' + (x.status === 'full' ? 'pos' : x.status === 'skip' ? 'neg' : 'muted') + '">' + (CAL_TXT[x.status] || '') + '</span></div>' +
+        '<div class="small" style="margin:2px 0 6px">' + x.did.length + ' done' + (x.missed.length ? ', ' + x.missed.length + ' missed' : '') + ' · <span class="pos">+' + fmtXp(x.xp) + '</span>' + (x.penalty ? ' <span class="neg">−' + fmtXp(x.penalty) + '</span>' : '') + ' XP' +
+        (x.capped ? ' · <span class="muted">' + fmtXp(x.capped) + ' over the daily limit, not added</span>' : '') + '</div>' +
+        '<div class="stack" style="gap:3px">' + (items || '<div class="small muted">' + empty + '</div>') + '</div>' +
+        (lost ? '<div class="small neg" style="margin-top:6px">' + lost + '</div>' : '') + '</div>';
+    }
+    return '<section class="panel">' + head + '<div class="cal"><div class="cal-h">' + ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(function (d) { return '<span>' + d + '</span>'; }).join('') + '</div>' +
+      '<div class="cal-g">' + cells + '</div></div>' + legend + detail + sumTxt + '</section>';
+  }
+  function subReview() {
+    var n = +ui.rv || 7, t = today(), L = LG(), R = E.reviewOf(S, L, t, n), now = R.now, bf = R.before;
+    var per = seg([['7', '7 days'], ['30', '30 days'], ['90', '90 days']], String(n), 'rvp');
+    var head = per + '<div class="stats">' +
+      '<div class="stat"><b>' + (now.rate === null ? '–' : now.rate + '%') + '</b><span>of planned tasks finished</span></div>' +
+      '<div class="stat"><b>' + now.done + '/' + now.scheduled + '</b><span>tasks done</span></div>' +
+      '<div class="stat"><b>' + now.activeDays + '/' + n + '</b><span>days you took action</span></div>' +
+      '<div class="stat"><b class="pos">+' + fmtXp(now.xp) + '</b><span>XP earned</span></div></div>' +
+      '<div class="small" style="margin-top:8px">' + (now.rate === null ? '' : 'Finish rate: ' + rvDelta(now.rate, bf.rate, ' points') + '. ') + 'XP: ' + rvDelta(now.xp, bf.xp, '') + '.' + (now.penalty ? ' <span class="neg">Lost ' + fmtXp(now.penalty) + ' XP.</span>' : '') + (now.best ? ' Best day: <b>' + rvDay(now.best.d) + '</b> (+' + fmtXp(now.best.xp) + ').' : '') + '</div>';
+    /* trend bars */
+    var trend;
+    if (n === 7) {
+      var ds = R.log.slice().reverse().map(function (x) { return x.d; }), vals = R.log.slice().reverse().map(function (x) { return x.xp; });
+      trend = '<h3>XP each day</h3>' + chart(vals, 'XP earned each day', Math.max(160, Math.max.apply(null, vals)), fmtXp, ds);
+    } else {
+      /* the period cut into blocks of 7 days, newest ending today; the oldest block holds what is left so the rows cover exactly n days */
+      var rows = [], wk = Math.ceil(n / 7);
+      for (var i = wk - 1; i >= 0; i--) {
+        var size = Math.min(7, n - 7 * i), end = shift(t, -7 * i), from = shift(end, -(size - 1)), w = E.reviewOf(S, L, end, size).now;
+        var label = i === 0 ? 'Last 7 days' : short(from) + (size > 1 ? ' – ' + short(end) : '');
+        rows.push('<div class="row between small"><span>' + label + '</span><span class="mono">' + (w.rate === null ? 'no tasks' : w.rate + '% · ' + w.done + '/' + w.scheduled) + '</span></div><div class="bar"><i style="width:' + (w.rate || 0) + '%"></i></div>');
+      }
+      trend = '<h3>Tasks finished, 7 days at a time</h3><div class="stack" style="gap:5px">' + rows.join('') + '</div>';
+    }
+    /* habits */
+    var hb = R.habits.length ? R.habits.map(function (h) {
+      var s = RV_STATUS[h.status]; return '<div class="item block" style="gap:3px"><div class="row between"><b>' + esc(h.text) + '</b><span class="small ' + s[1] + '">' + s[0] + '</span></div>' +
+        '<div class="row between small muted"><span>' + chip(h.area) + '</span><span>' + (h.rate === null ? '' : 'done ' + h.done + ' of ' + h.scheduled + ' (' + h.rate + '%)') + (h.since !== null ? ' · last ' + (h.since === 0 ? 'today' : h.since + ' day' + (h.since === 1 ? '' : 's') + ' ago') : ' · never done') + '</span></div></div>';
+    }).join('') : '<div class="empty">Make a task repeat to see how well you keep a habit.</div>';
+    var nd = R.neverDone.length ? '<div class="small muted" style="margin-top:8px"><b>One-off tasks you did not finish:</b> ' + R.neverDone.map(function (x) { return esc(x.text) + ' (' + rvDay(x.d) + ')'; }).join(', ') + '</div>' : '';
+    var liked = R.habits.filter(function (h) { return h.status === 'solid'; }).slice(0, 3), dropped = R.habits.filter(function (h) { return h.status === 'avoided' || h.status === 'stopped' || h.status === 'slipping'; }).slice(0, 3);
+    var talk = '<div class="stack" style="gap:6px">' + (liked.length ? '<div>👍 <b>You keep doing:</b> ' + liked.map(function (h) { return esc(h.text); }).join(', ') + '.</div>' : '') +
+      (dropped.length ? '<div>⚠ <b>You are drifting away from:</b> ' + dropped.map(function (h) { return esc(h.text); }).join(', ') + '. Make it smaller, move it to a better time, or remove it if it no longer fits.</div>' : '') +
+      (!liked.length && !dropped.length ? '<div class="muted">Not enough repeating tasks yet to tell what you like. Keep logging for a few days.</div>' : '') + '</div>';
+    /* days */
+    var shown = R.log.slice(0, 14).map(function (x, i) {
+      var items = x.did.map(function (d) { return '<div class="small">✓ ' + esc(d.text) + ' ' + chip(d.area) + '</div>'; }).join('') + x.missed.map(function (d) { return '<div class="small muted">✗ ' + esc(d.text) + ' ' + chip(d.area) + ' <i>(not done)</i></div>'; }).join('');
+      return '<details class="more"' + (i < 3 ? ' open' : '') + '><summary>' + rvDay(x.d) + (x.d === t ? ' (today)' : '') + ' · ' + x.did.length + ' done' + (x.missed.length ? ', ' + x.missed.length + ' missed' : '') + ' · <span class="pos">+' + x.xp + '</span>' + (x.penalty ? ' <span class="neg">−' + x.penalty + '</span>' : '') + '</summary><div class="stack" style="gap:3px;margin:4px 0 8px">' + (items || '<div class="small muted">Nothing recorded.</div>') + '</div></details>';
+    }).join('');
+    /* areas */
+    var maxX = Math.max.apply(null, R.areas.map(function (a) { return a.xp; }).concat([1]));
+    var areas = R.areas.map(function (a) {
+      return '<div class="stack" style="gap:3px"><div class="row between small"><span>' + esc(a.name) + '</span><span class="mono">' + fmtXp(a.xp) + ' XP' + (a.rate === null ? '' : ' · ' + a.rate + '% tasks') + '</span></div><div class="bar" style="--c:' + area(a.id).color + '"><i style="width:' + Math.round(a.xp / maxX * 100) + '%"></i></div></div>';
+    }).join('');
+    var wdTotal = R.weekdays.filter(function (w) { return w.rate !== null; });
+    var bestW = wdTotal.slice().sort(function (a, b) { return b.rate - a.rate; })[0], worstW = wdTotal.slice().sort(function (a, b) { return a.rate - b.rate; })[0];
+    var wdTxt = wdTotal.length > 2 && bestW.rate !== worstW.rate ? '<div class="small" style="margin-top:8px">Your best day for finishing tasks is <b>' + DOW[bestW.dow] + '</b> (' + bestW.rate + '%). Your weakest is <b>' + DOW[worstW.dow] + '</b> (' + worstW.rate + '%).</div>' : '';
+    /* lacking */
+    var lack = R.lacking.length ? R.lacking.map(function (x) {
+      return '<div class="item block" style="gap:3px"><div class="row between"><b>' + esc(x.name) + ' · level ' + x.level + '</b><span class="small neg">' + (x.level0 ? 'nothing for 14 days' : x.share + '% of your top area') + '</span></div><div class="small muted">' + esc(x.what) + ' feeds it. Add one small repeating ' + esc(x.areaName.toLowerCase()) + ' task (Size: small) and do it a few times this week.</div></div>';
+    }).join('') : '<div class="empty">Nothing is badly behind. Your effort is spread well across your life areas.</div>';
+    if (R.unusedAreas && R.unusedAreas.length) lack += '<div class="small muted" style="margin-top:4px">Not counted, because you do not use them yet: ' + R.unusedAreas.map(esc).join(', ') + '. Add a task in one to include it.</div>';
+    var strong = R.strongest && R.strongest.xp14 > 0 ? '<div class="small muted" style="margin-top:8px">Strongest right now: <b>' + esc(R.strongest.name) + '</b> (level ' + R.strongest.level + ').</div>' : '';
+    return '<div class="cols"><div class="stack"><section class="panel"><h2>Your review</h2><div class="small muted">Last ' + n + ' days compared with the ' + n + ' before.</div>' + head + '</section>' + calendarPanel(t, L) +
+      '<section class="panel">' + trend + '</section>' +
+      '<section class="panel"><h3>What you like, what you drop</h3>' + talk + '</section>' +
+      '<section class="panel"><h3>Day by day</h3>' + shown + (n > 14 ? '<div class="small muted">Showing the last 14 days.</div>' : '') + '</section></div>' +
+      '<div class="stack"><section class="panel"><h3>Stats that are lacking</h3><div class="small muted">The stats that got the least from you in the last 14 days.</div><div class="stack" style="gap:8px;margin-top:6px">' + lack + '</div>' + strong + '</section>' +
+      '<section class="panel"><h3>Habits</h3><div class="stack" style="gap:8px">' + hb + '</div>' + nd + '</section>' +
+      '<section class="panel"><h3>Effort by life area</h3><div class="stack" style="gap:8px">' + areas + '</div>' + wdTxt + '</section></div></div>';
+  }
+
   /* ---------- community: lessons, feed, ranks, and the creator dashboard ---------- */
   function communityReady() { return !acct.guest && acct.hasProfile && !!sb.sess; }
   function cerr(e, name) { if (name) C.fail[name] = Date.now(); C.err = sbDescribe(e); softRender(); }
@@ -2919,9 +4184,20 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     if (!communityReady()) return Promise.resolve();
     return dbGet('profiles?select=user_id,handle,level,xp,streak,week_xp,share_progress&order=week_xp.desc&limit=100').then(function (rows) {
       C.profiles = rows || []; C.at.ranks = Date.now(); C.pmap = {}; C.profiles.forEach(function (p) { C.pmap[p.user_id] = p; });
+      loadTitles();
       if (!quiet) softRender();
     }, function (e) { if (!quiet) cerr(e, 'ranks'); });
   }
+  /* titles people chose to show (a separate read, so the ranks still load if the database has no title column yet) */
+  function loadTitles() {
+    if (!communityReady() || sbNoTitle || (C.titlesAt && Date.now() - C.titlesAt < 60000)) return;
+    C.titlesAt = Date.now();
+    dbGet('profiles?select=user_id,title&title=not.is.null&limit=1000').then(function (rows) {
+      C.titles = {}; (rows || []).forEach(function (r) { if (r.title) C.titles[r.user_id] = String(r.title).slice(0, 40); });
+      softRender();
+    }, function (e) { if (e && (e.status === 400 || e.status === 404)) sbNoTitle = true; else C.titlesAt = Date.now() - 30000; });
+  }
+  function titleFor(id) { if (id === acct.id) return sharedTitle(); return (C && C.titles && C.titles[id]) || ''; }
   function loadMembers() {
     if (!acct.admin || !communityReady() || C.loading.members) return; C.loading.members = true;
     Promise.all([
@@ -2941,9 +4217,11 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var need = function (n, val) { return (val === null || !C.at[n]) && okToLoad(n); };
     if (!C.at.msgs && !C.loading.msgs && okToLoad('msgs')) loadMsgs(true);
     if (ui.tab === 'community') {
+      loadTitles();
       if (ui.csub === 'learn' && need('lessons', C.lessons)) loadLessons();
       if (ui.csub === 'feed' && need('feed', C.posts)) loadFeed();
       if (ui.csub === 'ranks' && need('ranks', C.profiles)) loadRanks();
+      if (ui.csub === 'arena' && need('arena', C.battles)) loadArena();
       if (ui.csub === 'messages' && need('msgs', C.msgs)) loadMsgs();
       if (ui.csub === 'messages' && (!C.at.ranks || Date.now() - C.at.ranks > 30000) && !C.loading.ranks) { C.loading.ranks = true; loadRanks(true).then(function () { C.loading.ranks = false; softRender(); }, function () { C.loading.ranks = false; }); }
     }
@@ -2964,7 +4242,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   function loadingBox(what) { return '<section class="panel"><div class="empty">Loading ' + what + '…</div></section>'; }
   function authorLine(id, handle) {
     var p = C.pmap && C.pmap[id], adm = C.adminIds && C.adminIds[id];
-    return '<b>' + esc(handle) + '</b>' + (adm ? ' <span class="badge">Creator</span>' : '') + (p ? ' <span class="pill">Lv ' + p.level + '</span>' : '');
+    return '<b>' + esc(handle) + '</b>' + (adm ? ' <span class="badge">Creator</span>' : '') + titleTag(titleFor(id)) + (p ? ' <span class="pill">Lv ' + p.level + '</span>' : '');
   }
   function helpfulBtn(id) {
     var r = C.reacts[id] || { n: 0, mine: false };
@@ -3047,7 +4325,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var rows = list.map(function (p, i) {
       var li = levelInfo(p.xp), me = p.user_id === acct.id;
       return '<div class="item' + (me ? ' me' : '') + '"><span class="pos-n">' + (i + 1) + '</span><div class="txt">' + authorLine(p.user_id, p.handle).replace(/ <span class="pill">Lv \d+<\/span>/, '') + ' <span class="small muted">' + li.rank + '</span></div>' +
-        '<span class="tag">Lv ' + p.level + '</span><span class="tag">' + p.streak + ' day streak</span><span class="mono" style="min-width:64px;text-align:right">' + (by === 'level' ? p.xp + ' XP' : '+' + p.week_xp) + '</span>' + (me ? '' : '<button class="tiny ghost" data-act="thread-open" data-id="' + p.user_id + '">Message</button>') + '</div>';
+        (me ? '' : '<button class="tiny" data-act="arena-open" data-id="' + p.user_id + '" aria-label="Challenge ' + esc(p.handle) + '">⚔</button>') + '<span class="tag">Lv ' + p.level + '</span><span class="tag">' + p.streak + ' day streak</span><span class="mono" style="min-width:64px;text-align:right">' + (by === 'level' ? p.xp + ' XP' : '+' + p.week_xp) + '</span>' + (me ? '' : '<button class="tiny ghost" data-act="thread-open" data-id="' + p.user_id + '">Message</button>') + '</div>';
     }).join('');
     return errBox() + '<div class="cols"><section class="panel lb"><div class="row between"><h2>Ranks</h2><span class="row"><button class="tiny" data-act="rank-by" data-v="week" aria-pressed="' + (by === 'week') + '">This week</button><button class="tiny" data-act="rank-by" data-v="level" aria-pressed="' + (by === 'level') + '">All time</button></span></div>' +
       '<div class="small muted">' + (by === 'week' ? 'XP earned minus XP lost over the last 7 days. Consistency beats one big day.' : 'Total XP. Members who hide their progress are not listed.') + '</div>' +
@@ -3056,9 +4334,9 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   }
 
   function viewCommunity() {
-    var un = unreadCount(), head = seg([['learn', 'Learn'], ['feed', 'Feed'], ['ranks', 'Ranks'], ['messages', 'Messages' + (un ? ' (' + un + ')' : '')]], ui.csub, 'csub');
+    var un = unreadCount(), head = seg([['learn', 'Learn'], ['feed', 'Feed'], ['ranks', 'Ranks'], ['arena', 'Arena'], ['messages', 'Messages' + (un ? ' (' + un + ')' : '')]], ui.csub, 'csub');
     if (acct.guest) return '<div class="stack">' + guestCta('Lessons from the creator, tips from other members, debates about philosophy and teachings, and a weekly ranking. Everyone here is growing: physically, mentally, spiritually, socially and financially.') + '</div>';
-    var body = ui.csub === 'feed' ? subFeed() : ui.csub === 'ranks' ? subRanks() : ui.csub === 'messages' ? subMessages() : subLearn();
+    var body = ui.csub === 'feed' ? subFeed() : ui.csub === 'ranks' ? subRanks() : ui.csub === 'arena' ? subArena() : ui.csub === 'messages' ? subMessages() : subLearn();
     return '<div class="stack">' + head + body + '</div>';
   }
 
@@ -3261,7 +4539,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   function checkLevel() {
     try {
       var L = LG().level.L, k = 'ascension-lastlevel:' + acct.id, prev = +(localStorage.getItem(k) || 0);
-      if (prev && L !== prev) if (L > prev) levelFx(L); toast(L > prev ? 'Level up! You are now level ' + L + ', ' + LG().level.rank + '.' : 'You dropped to level ' + L + '. Earn it back today.');
+      if (prev && L !== prev) { if (L > prev) levelFx(L); toast(L > prev ? 'Level up! You are now level ' + L + ', ' + LG().level.rank + '.' : 'You dropped to level ' + L + '. Earn it back today.'); }
       if (prev !== L) localStorage.setItem(k, String(L));
     } catch (e) {}
   }
@@ -3287,12 +4565,14 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       return '<button data-act="tab" data-tab="' + t[0] + '"' + (t[0] === ui.tab ? ' aria-current="page"' : '') + '><svg viewBox="0 0 24 24" aria-hidden="true">' + t[2] + '</svg>' + t[1] + (nb ? '<i class="nbadge">' + (nb > 9 ? '9+' : nb) + '</i>' : '') + '</button>';
     }).join('');
     var li = LG().level;
-    $('#side-foot').textContent = (acct.guest ? '' : acct.handle + ' · ') + 'Level ' + li.L + ' · ' + li.rank;
+    var stt = myTitle();
+    $('#side-foot').innerHTML = '<div class="sf"><span class="sf-lv">' + li.L + '</span><div class="sf-t"><b>' + esc(acct.guest ? (S.settings.name || 'Level ' + li.L) : acct.handle) + '</b><span>' + li.rank + (stt ? ' · ' + esc(stt) : '') + '</span></div></div><div class="xpbar sf-bar"><i style="width:' + li.pct + '%"></i></div>';
     $('#acct-chip').innerHTML = acct.guest ? '' : '<span class="mini-av" data-act="goto-char">' + miniChar() + '</span><b>' + esc(acct.handle) + '</b>' + (acct.admin ? ' <span class="badge">Creator</span>' : '');
     $('#today-label').textContent = new Date().toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
     document.querySelectorAll('.sync-label').forEach(function (el) { el.textContent = SYNC_TEXT[sync.state]; });
+    var sp = document.getElementById('sync-pill'); if (sp) sp.setAttribute('data-state', sync.state);
     window.scrollTo(0, y);
-    checkLevel(); ensureTab(); if (!tourOpen) { tourSoon(); hintSoon(); } msgAfter(); charAfter();
+    checkLevel(); checkAchv(); ensureTab(); if (!tourOpen) { tourSoon(); hintSoon(); } msgAfter(); charAfter(); arenaAfter();
   }
   function go(t) { bootFx(); ui.tab = t; ui.lesson = ''; try { history.replaceState(null, '', '#' + t); } catch (e) {} render(); window.scrollTo(0, 0); }
   function msg(m) { var e = $('#msg2') || $('#msg'); if (e) e.textContent = m; }
@@ -3310,19 +4590,22 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var b = e.target.closest('[data-act]'); if (!b) return;
     var a = b.getAttribute('data-act'), id = b.getAttribute('data-id'), v = b.getAttribute('data-v'), t = today();
     if (a === 'tab') { markStale(); return go(b.getAttribute('data-tab')); }
-    if (a === 'sub' || a === 'psub' || a === 'csub' || a === 'msub' || a === 'crsub') { bootFx(); ui[a] = v; if (a === 'csub') { ui.lesson = ''; ui.thread = ''; } if (a === 'csub' || a === 'crsub') markStale(); render(); return; }
+    if (a === 'cal-day') { ui.calD = v; render(); return; }
+    if (a === 'cal-m') { var cm = (ui.calM || t.slice(0, 7)).split('-').map(Number), nd = new Date(cm[0], cm[1] - 1 + (+v), 1); ui.calM = nd.getFullYear() + '-' + String(nd.getMonth() + 1).padStart(2, '0'); ui.calD = ''; render(); return; }
+    if (a === 'sub' || a === 'psub' || a === 'hsub' || a === 'rvp' || a === 'csub' || a === 'msub' || a === 'crsub') { bootFx(); ui[a === 'rvp' ? 'rv' : a] = v; if (a === 'csub') { ui.lesson = ''; ui.thread = ''; } if (a === 'csub' || a === 'crsub') markStale(); render(); return; }
     if (a === 'goto') { var tb = b.getAttribute('data-tab'), sb2 = b.getAttribute('data-sub'); if (tb === 'progress' && sb2) ui.psub = sb2; if (tb === 'life' && sb2) ui.sub = sb2; if (tb === 'community' && sb2) { ui.csub = sb2; markStale(); } go(tb); return; }
     if (a === 'focus-task') { var ti = document.getElementById('t-text'); if (ti) { ti.scrollIntoView({ behavior: 'smooth', block: 'center' }); ti.focus(); } return; }
     if (a === 'gfilter') { ui.gfilter = b.getAttribute('data-area'); render(); return; }
     if (a === 'goto-char') { ui.msub = 'char'; go('more'); return; }
     if (a === 'motion') { setMotion(v); return; }
+    if (a === 'lookstyle') { var sk = b.getAttribute('data-k'); if (STYLE_OPTS[sk] && styleOk(sk, v)) { look[sk] = v; lookSave(); applyLook(); render(); } return; }
     if (a === 'char-set') { charSet(b.getAttribute('data-k'), v); return; }
     if (a === 'char-random') { charRandom(); return; }
     if (a === 'ctab') { ui.ctab = v; render(); return; }
     if (a === 'vrm-remove') { idbDel(vrmKey()).then(function () { C3.custom = false; C3.msg = 'Removed.'; var c = charGet(); c.model = 'seed'; charStore(c); save(); render(); }); return; }
     if (a === 'char-reset') { S.settings.char = E.charDefault(); save(); render(); return; }
     if (a === 'look') { setLook(id); render(); return; }
-    if (a === 'look-reset') { look = { id: 'monarch', custom: null, motion: look.motion }; lookSave(); applyLook(); render(); return; }
+    if (a === 'look-reset') { look = { id: 'monarch', custom: null, motion: look.motion, size: look.size, corners: look.corners, pattern: look.pattern, density: look.density }; lookSave(); applyLook(); render(); return; }
     if (a === 'look-open' || a === 'theme') { ui.tab = 'more'; ui.msub = 'look'; try { history.replaceState(null, '', '#more'); } catch (x) {} render(); window.scrollTo(0, 0); return; }
     if (a === 'noop') return;
     if (a === 'pillar') { ui.pillar = id; render(); window.scrollTo(0, 0); return; }
@@ -3353,8 +4636,13 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     if (a === 'del-lesson') { if (!window.confirm('Delete this lesson?')) return; afterWrite(dbDelete('lessons', 'id=eq.' + id), function () { C.lessons = (C.lessons || []).filter(function (l) { return l.id !== id; }); ui.lesson = ''; softRender(); toast('Lesson removed.'); }); return; }
     if (a === 'approve-lesson') { afterWrite(dbPatch('lessons', 'id=eq.' + id, { status: 'published' }), function () { ui.lesson = ''; C.lessons = null; loadLessons(); toast('Lesson published for everyone.'); }); return; }
     /* your own data */
+    if ((a === 'buy' || a === 'equip' || a === 'cv-quick') && heroAct(a, b)) return;
+    if ((a === 'arena-open' || a === 'challenge' || a === 'replay' || a === 'rep-close' || a === 'rep-skip') && arenaAct(a, b)) return;
     if (a === 'toggle' || a === 'al-done') {
       var k = S.tasks.filter(function (x) { return x.id === id; })[0]; if (!k) return;
+      var wasDone = k.repeat ? (k.doneDates || []).indexOf(t) > -1 : !!k.done;
+      if (k.m && !wasDone) { ui.logTask = id; ui.tab = 'today'; if (a === 'al-done') alerts = alerts.filter(function (x) { return x.k !== b.getAttribute('data-k'); }); render(); setTimeout(function () { var el = document.getElementById('r-n'); if (el) { el.scrollIntoView({ block: 'center' }); el.focus(); } }, 60); return; }
+      if (k.m && wasDone && k.res) delete k.res[t];
       if (k.repeat) { k.doneDates = k.doneDates || []; var i = k.doneDates.indexOf(t); if (i > -1) k.doneDates.splice(i, 1); else k.doneDates.push(t); }
       else { k.done = !k.done; k.doneOn = k.done ? t : null; }
       if (a === 'al-done') alerts = alerts.filter(function (x) { return x.k !== b.getAttribute('data-k'); });
@@ -3365,6 +4653,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       if (item) { snoozed.push({ d: item, until: Date.now() + 600000 }); alerts = alerts.filter(function (x) { return x.k !== kk; }); renderAlerts(); toast('Snoozed for 10 minutes.'); }
       return;
     }
+    else if (a === 'res-cancel') { ui.logTask = ''; render(); return; }
     else if (a === 'del') { var c = b.getAttribute('data-coll'); S[c] = S[c].filter(function (x) { return x.id !== id; }); S.tomb[id] = Date.now(); }
     else if (a === 'del-log') {
       var tr = S.trackers.filter(function (x) { return x.id === id; })[0]; if (!tr) return;
@@ -3446,10 +4735,21 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     if (f === 'task') {
       if (!v('t-text')) return;
       var rep = document.getElementById('t-repeat').checked;
-      var tk = { id: uid(), text: v('t-text'), area: v('t-area') || S.areas[0].id, prio: +v('t-prio') || 2, time: v('t-time'), remind: document.getElementById('t-remind').checked && !!v('t-time'), repeat: rep };
+      var cx = Math.round(num(v('t-xp'))), tk = { id: uid(), text: v('t-text'), area: v('t-area') || S.areas[0].id, prio: Math.max(1, Math.min(5, +v('t-prio') || 2)), time: v('t-time'), remind: document.getElementById('t-remind').checked && !!v('t-time'), repeat: rep };
+      if (cx > 0) { var lim = xpLimit(); tk.xp = Math.min(cx, lim); if (cx > lim) toast('Your limit is ' + fmtXp(lim) + ' XP per task right now, so this task was set to ' + fmtXp(lim) + '.'); }
+      if (v('t-unit')) { tk.m = { unit: v('t-unit').slice(0, 16) }; var tg = num(v('t-target')); if (tg > 0) tk.m.target = tg; tk.res = {}; }
       if (rep) { tk.created = t; tk.doneDates = []; } else { tk.date = t; tk.done = false; }
-      S.tasks.push(tk); ['t-text', 't-time'].forEach(function (i) { document.getElementById(i).value = ''; });
+      S.tasks.push(tk); ['t-text', 't-time', 't-unit', 't-target', 't-xp'].forEach(function (i) { document.getElementById(i).value = ''; });
       document.getElementById('t-repeat').checked = false; document.getElementById('t-remind').checked = false;
+    } else if (f === 'convert') { heroConvert(num(v('cv-xp'))); return;
+    } else if (f === 'tres') {
+      var rk = S.tasks.filter(function (x) { return x.id === e.target.getAttribute('data-id'); })[0]; if (!rk || !rk.m) return;
+      var rn = num(v('r-n')); if (!(rn > 0)) { toast('Enter how much you did.'); return; }
+      var rq = e.target.querySelector('input[name="r-q"]:checked'); rk.res = rk.res || {};
+      rk.res[t] = { n: rn, q: rq ? +rq.value : 3 }; if (v('r-note')) rk.res[t].note = v('r-note').slice(0, 200); if (v('r-next')) rk.res[t].next = v('r-next').slice(0, 200);
+      if (rk.repeat) { rk.doneDates = rk.doneDates || []; if (rk.doneDates.indexOf(t) < 0) rk.doneDates.push(t); } else { rk.done = true; rk.doneOn = t; }
+      var ri = E.taskXpInfo(rk, t); ui.logTask = '';
+      toast('+' + ri.xp + ' XP' + (ri.tag === 'up' ? ' · up ' + ri.pct + '% on your recent results' : ri.tag === 'flat' ? ' · same as before, try to beat it next time' : ri.tag === 'down' ? ' · below your recent results' : ' · starting point set') + '.');
     } else if (f === 'tracker') {
       var kn = v('k-name'); if (!kn) return; var kind = v('k-kind') || 'best';
       S.trackers.push({ id: uid(), name: kn, area: v('k-area') || S.areas[0].id, unit: v('k-unit'), kind: kind, dir: v('k-dir') === 'down' ? 'down' : 'up', reps: kind === 'best' && document.getElementById('k-reps').checked, created: t, log: [] });
@@ -3474,7 +4774,8 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
       ['g-title', 'g-target', 'g-unit', 'g-due'].forEach(function (i) { document.getElementById(i).value = ''; });
     } else if (f === 'workout') {
       var mn = num(v('w-min')); if (!mn) return; var ty = v('w-type'), wd = v('w-date') || t; if (wd > t) wd = t;
-      S.workouts.push({ id: uid(), type: ty, date: wd, min: mn, km: DIST[ty] ? num(v('w-km')) : 0, note: v('w-note'), at: Date.now() });
+      var wk = { id: uid(), type: ty, date: wd, min: mn, km: DIST[ty] ? num(v('w-km')) : 0, note: v('w-note'), at: Date.now() };
+      if (+v('w-q') >= 1) wk.q = +v('w-q'); S.workouts.push(wk);
       ['w-min', 'w-km', 'w-note'].forEach(function (i) { document.getElementById(i).value = ''; }); toast('Workout saved.');
     } else if (f === 'checkin') {
       var ci = S.checkins.filter(function (x) { return x.date === t; })[0]; if (!ci) { ci = { date: t, mood: 3, sleep: 0, note: '' }; S.checkins.push(ci); }
@@ -3514,7 +4815,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   })();
   /* test hooks: only exist when the test server sets window.ASCENSION_TEST (never in the real app) */
   if (window.ASCENSION_TEST) {
-    window.__asc = { c3: function () { return C3; }, charSvg: function (c, l) { return charSvg(c, l, {}); }, levelFx: function (n) { levelFx(n); }, go: function (t) { go(t); }, view: function (t, m) { ui.tab = t; if (m) ui.msub = m; render(); }, setLook: function (i) { setLook(i); }, pull: function () { sbPull(); }, presence: pushPresence, state: function () { return S; }, setState: function (o) { S = E.normalize(o, today()); S.updatedAt = Date.now(); persistLocal(); render(); },
+    window.__asc = { walletCoins: function () { return walletNow().coins; }, c3: function () { return C3; }, charSvg: function (c, l) { return charSvg(c, l, {}); }, levelFx: function (n) { levelFx(n); }, go: function (t) { go(t); }, view: function (t, m) { ui.tab = t; if (m) ui.msub = m; render(); }, setLook: function (i) { setLook(i); }, pull: function () { sbPull(); }, presence: pushPresence, state: function () { return S; }, setState: function (o) { S = E.normalize(o, today()); S.updatedAt = Date.now(); persistLocal(); render(); },
       acct: function () { return acct; }, ledger: function () { return LG(); }, render: render, save: save, tick: tick, E: E, sync: function () { return sync; }, cache: function () { return C; }, push: push, loadMembers: loadMembers };
   }
 

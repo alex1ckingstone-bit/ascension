@@ -1,24 +1,41 @@
-# Update to version 12: the Arena (battles) and gear on your avatar
+# Ascension v15 update
 
-You must do TWO things this time: one in Supabase, one on GitHub.
+## 1. Upload the app files
+1. Open your repository on GitHub, then the **Ascension** folder.
+2. **Add file > Upload files**: drag in `package.json` from this zip's **Ascension** folder. Commit.
+3. Open **Ascension/www**, **Add file > Upload files**, drag in `index.html`. Commit.
 
-**Step 1: Supabase (about 2 minutes)**
-1. Open your Supabase project, click **SQL Editor** on the left, then **New query**.
-2. Open the file `supabase-setup.sql` from this zip with Notepad. Press Ctrl+A, then Ctrl+C.
-3. Paste it into the Supabase query box (Ctrl+V) and click **Run**. It is safe to run again: it only adds the new Arena tables.
-4. You should see "Success". If you see an error, send me a screenshot.
+If you have not uploaded v14.1 yet (new icon and the fixed workflow), also upload the icon files and replace the workflow as below:
+- **Ascension/assets/**: `icon-only.png`, `icon-foreground.png`, `icon-background.png` (delete any other icon files there, such as `logo.png`)
+- **Ascension/build/**: `icon.png`
+- **Ascension/www/**: `icon-192.png`, `icon-512.png`, `apple-touch-icon.png`
+- Workflow: open your workflow file in **.github/workflows**, click the pencil, replace everything with the contents of **.github/workflows/build.yml** from this zip. Do not upload it as a second file.
 
-**Step 2: GitHub (3 small files)**
-1. Open `Ascension` > `www` on GitHub. Upload `index.html`. Commit changes.
-2. Open `Ascension` > `www` > `char`. Upload `char3d.js`. Commit changes.
-3. Open `Ascension`. Upload `package.json`. Commit changes.
-4. Actions tab: wait for the green tick (about 10 minutes). Install the new APK / Setup.exe, or reopen your link.
+## 2. Turn on titles in Community (one time)
+1. Open your Supabase project, then **SQL Editor**.
+2. Paste everything from `supabase-v15-titles.sql` and click **Run**.
 
-**New**
-- **Community > Arena:** pick a member and challenge them. Your stats and gear fight theirs. The fight is replayed with both 3D avatars, an HP bar for each, and a blow-by-blow log. Winner earns coins (10, or more for beating a stronger player, up to 40). The loser still gets 2.
-- **Limits (set by the server):** 5 challenges a day, and the same two people can fight once an hour. Results cannot be edited.
-- **Ranks:** a sword button next to each member jumps straight to challenging them.
-- **Coins from battles** are added to your wallet and can be spent in Progress > Hero > Shop.
-- **Gear on your avatar:** helmet, shoulder armour and neck guard, and boots now appear on the 3D character, and follow its poses. A worn power still sets your aura.
-- **Fixed:** the "You dropped to level N" pop-up no longer appears every time the app refreshes.
-- Members only show up in the Arena after they have opened the Arena once (this publishes their fighter card).
+Until you do this, achievements and titles still work in the app; titles just do not appear next to names in Community.
+
+## What is new
+### Achievements and titles (Progress > Awards)
+- 35 achievements in Bronze, Silver, Gold and Mythic: streaks, tasks, perfect days, levels, balance across life areas, workouts, check-ins, people, money, goals and trackers.
+- They are worked out from what you actually did, so they cannot be faked. Once earned, they stay earned.
+- 20 of them unlock a title. Pick one to wear; it shows on Today, in the sidebar and next to your name in Community.
+- "Show my title next to my name in Community" lets each person show or hide theirs. It is on by default.
+- Unlocking one plays a short celebration. Today shows the achievement you are closest to.
+- Achievements you already earned before this update are recorded quietly the first time you open v15.
+
+### New look
+- Today has a new status window: big level, rank, title, XP to the next level, a live "day resets in" countdown, and tiles for today's XP against your daily limit, streak (with your best), daily minimum and the last 7 days.
+- On wide screens Today uses two columns: your tasks on the left, daily minimum, alerts, next achievement and mood on the right. On phones the most important parts come first.
+- Each task shows the XP it is worth (green once earned), a colour stripe for its life area, and a quieter "if missed" label. The delete button only appears when you hover on a computer.
+- The add-task form is shorter; the XP rules and level limits fold away under "How task XP works".
+- Phone header is one compact line with a sync status dot and an Appearance button.
+- The sidebar shows your level, rank, title and XP bar.
+- Messages appear in the bottom-right corner on computers, above the tab bar on phones.
+- Banner titles stay readable over any picture.
+
+### Appearance
+- New **Style** options that work with every theme: text size (Small, Normal, Large), corners (Sharp or Rounded), background pattern (On or Off) and spacing (Roomy or Compact).
+- Theme cards now show a small preview of the app in that theme.
