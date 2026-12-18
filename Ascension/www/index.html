@@ -2170,7 +2170,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   var LOOK_KEY = 'ascension-look';
   var MOTIONS = [['calm', 'Calm', 'Slow breathing glow'], ['pulse', 'Pulse', 'Glowing borders and scanning light'], ['storm', 'Storm', 'Full System energy'], ['off', 'Off', 'No movement']];
   var reduced = false; try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  var APP_VERSION = '15.1.0';   // shown in the sidebar and in More > Account, so you can check which version is running
+  var APP_VERSION = '15.2.0';   // shown in the sidebar and in More > Account, so you can check which version is running
   var look = { id: 'monarch', custom: null, motion: reduced ? 'off' : 'pulse', size: 'normal', corners: 'sharp', pattern: 'on', density: 'comfy' };
   var STYLE_OPTS = { size: [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']], corners: [['sharp', 'Sharp'], ['soft', 'Rounded']], pattern: [['on', 'On'], ['off', 'Off']], density: [['comfy', 'Roomy'], ['compact', 'Compact']] };
   function styleOk(k, v) { return STYLE_OPTS[k].some(function (o) { return o[0] === v; }); }
@@ -2995,7 +2995,12 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     sync.ref = sbRef; setSync('connecting'); sbPull();
     sb.poll = setInterval(sbPull, 20000);
   }
-  document.addEventListener('visibilitychange', function () { if (!document.hidden) { sbPull(); pushPresence(); } });
+  /* coming back to the app (for example after the laptop wakes up): fetch the latest, and refresh the screen so a new day shows straight away */
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) return;
+    sbPull(); pushPresence();
+    try { tick(); var a = document.activeElement; if (shellVisible() && (!a || a === document.body)) render(); } catch (e) {}
+  });
   window.addEventListener('online', function () { sbPull(); pushPresence(); });
 
   /* ---------- presence and progress summary (what the creator can see) ---------- */
