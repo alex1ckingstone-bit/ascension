@@ -2170,7 +2170,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   var LOOK_KEY = 'ascension-look';
   var MOTIONS = [['calm', 'Calm', 'Slow breathing glow'], ['pulse', 'Pulse', 'Glowing borders and scanning light'], ['storm', 'Storm', 'Full System energy'], ['off', 'Off', 'No movement']];
   var reduced = false; try { reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) {}
-  var APP_VERSION = '15.2.0';   // shown in the sidebar and in More > Account, so you can check which version is running
+  var APP_VERSION = '16.0.0';   // shown in the sidebar and in More > Account, so you can check which version is running
   var look = { id: 'monarch', custom: null, motion: reduced ? 'off' : 'pulse', size: 'normal', corners: 'sharp', pattern: 'on', density: 'comfy' };
   var STYLE_OPTS = { size: [['small', 'Small'], ['normal', 'Normal'], ['large', 'Large']], corners: [['sharp', 'Sharp'], ['soft', 'Rounded']], pattern: [['on', 'On'], ['off', 'Off']], density: [['comfy', 'Roomy'], ['compact', 'Compact']] };
   function styleOk(k, v) { return STYLE_OPTS[k].some(function (o) { return o[0] === v; }); }
@@ -3248,6 +3248,33 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
   }
 
   /* ---------- Android: real reminders that ring even when the app is closed ---------- */
+  /* ---------- phone extras (Android app only): home screen widget, pinned progress, open-the-app reminders ---------- */
+  function ascNative() { return window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.AscensionNative; }
+  function phoneOpts() {
+    if (!ascNative()) return '';
+    var box = function (k, label) { return '<label class="row small" style="gap:8px"><input type="checkbox" data-set="' + k + '"' + (S.settings[k] !== false ? ' checked' : '') + '> ' + label + '</label>'; };
+    return '<h3 style="margin-top:6px">On this phone</h3>' +
+      box('phonePinned', 'Show today\'s progress as a pinned notification') +
+      box('phoneBoot', 'Remind me to open Ascension after the phone restarts') +
+      box('phoneUnlock', 'Remind me to open Ascension when I unlock the phone (at most every 3 hours, not once today is done)') +
+      '<div class="small muted">Home screen widget: press and hold an empty spot on your home screen, choose <b>Widgets</b>, then find <b>Ascension</b> and drag it onto the screen.</div>';
+  }
+  /* send today's numbers to the phone so the widget and notifications can show them even when the app is closed */
+  function pushNativeSoon() { if (!ascNative()) return; clearTimeout(pushNativeSoon.t); pushNativeSoon.t = setTimeout(pushNative, 800); }
+  function pushNative() {
+    var N = ascNative(); if (!N || !shellVisible()) return;
+    try {
+      var L = LG(), li = L.level, t = today(), list = tasksFor(t), risk = E.dayRisk(S, t, L);
+      var tasks = list.map(function (x) { return { t: String(x.text || '').slice(0, 60), d: !!isDone(x, t) }; }).sort(function (a, b) { return a.d - b.d; }).slice(0, 6);
+      var best = 0; try { best = (ACH().filter(function (a) { return a.id === 's365'; })[0] || {}).v || 0; } catch (x) {}
+      N.update({
+        date: t, level: li.L, rank: li.rank, title: myTitle(), xp: Math.round(L.xp), next: li.max ? 0 : Math.round(li.next), pct: li.pct,
+        today: Math.round(L.earned[t] || 0), streak: E.streakOf(S, t, L), best: best, minDone: risk.n, minNeed: E.DAILY_MIN,
+        tasksDone: list.filter(function (x) { return isDone(x, t); }).length, tasksTotal: list.length, tasks: tasks,
+        pinned: S.settings.phonePinned !== false, unlock: S.settings.phoneUnlock !== false, boot: S.settings.phoneBoot !== false
+      }).catch(function () {});
+    } catch (e) {}
+  }
   function scheduleNative() {
     var LN = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications;
     if (!LN) return;
@@ -3806,7 +3833,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     var timed = S.tasks.filter(function (x) { return x.time && x.remind; }).length;
     return '<div class="cols"><section class="panel"><h2>Reminders</h2>' + (items ? '<div class="list">' + items + '</div>' : '<div class="empty">No reminders yet.</div>') +
       '<div class="small muted">' + timed + ' timed task' + (timed === 1 ? '' : 's') + ' also remind you.</div>' +
-      '<label class="row small" style="gap:8px"><input type="checkbox" data-set="riskAlert" id="s-risk"' + (S.settings.riskAlert !== false ? ' checked' : '') + '> Warn me at ' + RISK_TIME + ' if I still have XP at risk today</label></section>' +
+      '<label class="row small" style="gap:8px"><input type="checkbox" data-set="riskAlert" id="s-risk"' + (S.settings.riskAlert !== false ? ' checked' : '') + '> Warn me at ' + RISK_TIME + ' if I still have XP at risk today</label>' + phoneOpts() + '</section>' +
       '<div class="stack"><section class="panel"><h3>New reminder</h3><form data-form="reminder" class="row">' +
       '<label class="f" style="flex-basis:100%">Remind me to<input type="text" id="r-text" required maxlength="100" placeholder="e.g. Take vitamins"></label>' +
       '<label class="f">Time<input type="time" id="r-time" required value="08:00"></label>' +
@@ -4602,7 +4629,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     document.querySelectorAll('.sync-label').forEach(function (el) { el.textContent = SYNC_TEXT[sync.state]; });
     var sp = document.getElementById('sync-pill'); if (sp) sp.setAttribute('data-state', sync.state);
     window.scrollTo(0, y);
-    checkLevel(); checkAchv(); ensureTab(); if (!tourOpen) { tourSoon(); hintSoon(); } msgAfter(); charAfter(); arenaAfter();
+    checkLevel(); checkAchv(); pushNativeSoon(); ensureTab(); if (!tourOpen) { tourSoon(); hintSoon(); } msgAfter(); charAfter(); arenaAfter();
   }
   function go(t) { bootFx(); ui.tab = t; ui.lesson = ''; try { history.replaceState(null, '', '#' + t); } catch (e) {} render(); window.scrollTo(0, 0); }
   function msg(m) { var e = $('#msg2') || $('#msg'); if (e) e.textContent = m; }
@@ -4741,7 +4768,7 @@ if ('serviceWorker' in navigator && location.protocol === 'https:' && !/^(localh
     }
     var s = el.getAttribute && el.getAttribute('data-set');
     if (s) {
-      if (s === 'budget') S.budget = num(el.value); else if (s === 'sound' || s === 'riskAlert') S.settings[s] = el.checked; else S.settings[s] = el.value.trim();
+      if (s === 'budget') S.budget = num(el.value); else if (s === 'sound' || s === 'riskAlert' || s === 'phonePinned' || s === 'phoneUnlock' || s === 'phoneBoot') S.settings[s] = el.checked; else S.settings[s] = el.value.trim();
       save(); render();
     }
   });
