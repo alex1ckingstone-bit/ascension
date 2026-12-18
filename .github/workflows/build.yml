@@ -64,10 +64,21 @@ jobs:
         run: sed -i "s/versionCode 1/versionCode ${{ github.run_number }}/; s/versionName \"1.0\"/versionName \"2.0.${{ github.run_number }}\"/" android/app/build.gradle
       - name: Copy the app into Android
         run: npx cap sync android
+      - name: Add the home screen widget and phone notifications
+        run: node native/android/apply.js
       - name: Build the APK
+        id: apk
+        continue-on-error: true
         working-directory: Ascension/android
         run: |
           chmod +x gradlew
+          ./gradlew assembleDebug
+      - name: If the phone extras did not build, build the app without them
+        if: steps.apk.outcome == 'failure'
+        run: |
+          echo "::warning::The widget and phone notifications did not build, so this APK is the plain app. Send the 'Build the APK' log to get it fixed."
+          node native/android/apply.js --undo
+          cd android
           ./gradlew assembleDebug
       - name: Name the APK
         run: cp android/app/build/outputs/apk/debug/app-debug.apk Ascension.apk
